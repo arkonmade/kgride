@@ -1,0 +1,112 @@
+import type { Road } from "./roads";
+import type { Batch } from "./architecture";
+type P = [number, number];
+// Clip convex ribbons at terrain grid lines and cell diagonals. The resulting
+// triangles follow precisely the height plane under each portion of the paint.
+function clip(poly: P[], distance: (p: P) => number) {
+  const out: P[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i],
+      b = poly[(i + 1) % poly.length],
+      u = distance(a),
+      v = distance(b);
+    if (u >= 0) out.push(a);
+    if (u < 0 !== v < 0) {
+      const t = u / (u - v);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  return out;
+}
+export function markings(
+  batch: Batch,
+  roads: Road[],
+  west: number,
+  north: number,
+  height: (x: number, z: number) => number,
+) {
+  const degree = new Map<string, number>();
+  for (const [a, b, c, d, w] of roads)
+    if (w >= 4)
+      for (const key of [a + "," + b, c + "," + d])
+        degree.set(key, (degree.get(key) ?? 0) + 1);
+  function drape(poly: P[], rise: number, color: number) {
+    const xs = poly.map((p) => p[0]),
+      zs = poly.map((p) => p[1]);
+    const minX = Math.max(west, Math.floor(Math.min(...xs) / 25) * 25);
+    const minZ = Math.max(north, Math.floor(Math.min(...zs) / 25) * 25);
+    const maxX = Math.min(west + 250, Math.max(...xs)),
+      maxZ = Math.min(north + 250, Math.max(...zs));
+    for (let x = minX; x < maxX; x += 25)
+      for (let z = minZ; z < maxZ; z += 25) {
+        let cell = clip(poly, (p) => p[0] - x);
+        cell = clip(cell, (p) => p[1] - z);
+        cell = clip(cell, (p) => x + 25 - p[0]);
+        cell = clip(cell, (p) => z + 25 - p[1]);
+        for (const sign of [-1, 1]) {
+          const face = clip(cell, (p) => sign * (p[0] - x - p[1] + z)).map(
+            ([a, b]) => [a, height(a, b) + rise, b],
+          );
+          for (let i = 2; i < face.length; i++)
+            batch.tri(color, face[0], face[i - 1], face[i]);
+        }
+      }
+  }
+  for (const [a, b, c, d, w, name] of roads) {
+    if (w < 6) continue;
+    const len = Math.hypot(c - a, d - b),
+      dx = (c - a) / len,
+      dz = (d - b) / len;
+    const start = (degree.get(a + "," + b) || 0) > 2,
+      end = (degree.get(c + "," + d) || 0) > 2;
+    const lo = start ? 7 : 0,
+      hi = len - (end ? 7 : 0);
+    const p = (s: number, t: number): P => [
+      a + dx * s - dz * t,
+      b + dz * s + dx * t,
+    ];
+    function stripe(
+      s: number,
+      e: number,
+      t: number,
+      u: number,
+      y = 0.018,
+      color = 0xfaf2dc,
+    ) {
+      if (e > s) drape([p(s, t), p(s, u), p(e, u), p(e, t)], y, color);
+    }
+    for (const side of [-1, 1]) {
+      const edge = (side * w) / 2;
+      stripe(lo, hi, edge - 0.38 * side, edge - 0.25 * side);
+      stripe(lo, hi, edge, edge + 0.23 * side, 0.115, 0xdecfb7);
+      for (let s = lo; s < hi; s += 1) {
+        const [x, z] = p(s, edge),
+          [X, Z] = p(Math.min(hi, s + 1), edge);
+        if (
+          (x + X) / 2 < west ||
+          (x + X) / 2 >= west + 250 ||
+          (z + Z) / 2 < north ||
+          (z + Z) / 2 >= north + 250
+        )
+          continue;
+        const y = height(x, z),
+          Y = height(X, Z);
+        batch.quad(
+          0x958777,
+          [x, y - 0.05, z],
+          [x, y + 0.115, z],
+          [X, Y + 0.115, Z],
+          [X, Y - 0.05, Z],
+        );
+      }
+    }
+    if (w >= 8 || name.includes("Avenue"))
+      for (let s = lo; s < hi; s += 6)
+        stripe(s, Math.min(s + 2.6, hi), -0.09, 0.09);
+    if (len > 22)
+      for (const s of [start ? 7 : -1, end ? len - 10 : -1])
+        if (s > 0)
+          for (let t = -w / 2 + 0.55; t < w / 2 - 0.6; t += 0.85)
+            stripe(s, s + 2.8, t, t + 0.46, 0.024);
+  }
+}

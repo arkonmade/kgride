@@ -1,4 +1,4 @@
-﻿"""Run from the repository root. X east, Z south, metres."""
+"""Run from the repository root. X east, Z south, metres."""
 import json, math, sys, urllib.request
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -52,7 +52,7 @@ for w in root.findall("way"):
         seed=int(w.get("id"))%97
         try: h=float(t["height"].rstrip(" m")) if "height" in t else 3.3*float(t.get("building:levels",1+seed%3))
         except ValueError: h=5
-        tiles[key].append([pts,round(max(3,min(90,h)),1),seed])
+        tiles[key].append([pts,round(max(3,min(90,h)),1),seed,t["building"]])
     kind=t.get("highway")
     if not kind or kind=="steps": continue
     width={"primary":10,"trunk":10,"secondary":8,"residential":6,"footway":2,"path":2,"cycleway":2}.get(kind,4)
@@ -69,8 +69,21 @@ if (cache/"places.json").exists():
     places=[[*project(lon,lat),json.loads(label)["primary"] if label.startswith("{") else label] for lon,lat,label in json.loads((cache/"places.json").read_text()) if label]
 def save(key,obj):
     (out/(key+".json")).write_text(json.dumps(obj,separators=(",",":"),allow_nan=False))
-for k,v in tiles.items(): save(k,v)
+# Preserve roads already present beyond the ride boundary as background only.
+background=[]
+for k in (f"{i}_{j}" for i in range(-6,6) for j in range(-6,6)):
+    v=tiles.get(k,[])
+    i,j=map(int,k.split("_"))
+    a,b=i*250,j*250
+    local=[r for r in roads if min(r[0],r[2])<a+270 and max(r[0],r[2])>a-20
+           and min(r[1],r[3])<b+270 and max(r[1],r[3])>b-20]
+    if k not in tiles:
+        if not local: continue
+        background.append(k)
+    start=(60+j*10)*121+60+i*10
+    relief=[round((grid[start+row*121+col]-1400)*100) for row in range(11) for col in range(11)]
+    save(k,dict(buildings=v,roads=local,relief=relief))
 assert len(roads)>100 and sum(map(len,tiles.values()))>500
-save("map",dict(grid=grid,roads=roads,spawn=[x,z,yaw],trees=trees,places=places))
+save("map",dict(background=background,grid=[round((y-1400)*100) for k,y in enumerate(grid) if k%121%2==0 and k//121%2==0],edges=[round((y-1400)*100) for k,y in enumerate(grid) if k%121%10==0 or k//121%10==0],spawn=[x,z,yaw],trees=trees,places=places))
 print(min(grid),max(grid),len(roads),sum(map(len,tiles.values())),len(trees),len(places),name,x,z)
 

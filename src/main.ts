@@ -1,17 +1,29 @@
-﻿import * as T from "three";
+/// <reference types="vite/client" />
+import * as T from "three";
 import { world, type MapData } from "./world";
 import "./style.css";
 const el = (id: string) => document.getElementById(id)!;
 async function start() {
   const data: MapData = await (await fetch("/world/map.json")).json();
   const scene = new T.Scene();
-  scene.background = new T.Color(0xbfe3f6);
-  scene.fog = new T.FogExp2(0xd2e5e9, 0.0038);
+  const sky = document.createElement("canvas");
+  sky.width = 2;
+  sky.height = 512;
+  const context = sky.getContext("2d")!;
+  const gradient = context.createLinearGradient(0, 0, 0, 512);
+  gradient.addColorStop(0, "#61aee2");
+  gradient.addColorStop(0.5, "#ffefd5");
+  gradient.addColorStop(1, "#c3d7db");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 2, 512);
+  scene.background = new T.CanvasTexture(sky);
+  scene.background.colorSpace = T.SRGBColorSpace;
+  scene.fog = new T.FogExp2(0xe3dfcf, 0.003);
   const camera = new T.PerspectiveCamera(
     72,
     innerWidth / innerHeight,
     0.025,
-    1100,
+    720,
   );
   camera.rotation.order = "YXZ";
   scene.add(camera);
@@ -20,7 +32,9 @@ async function start() {
   document.body.prepend(renderer.domElement);
   const bars = new T.Group();
   function resize() {
-    bars.visible = innerWidth / innerHeight > 1.25;
+    const aspect = innerWidth / innerHeight;
+    bars.scale.x = Math.min(1, aspect * 1.06);
+    bars.position.y = aspect < 1 ? 0.055 : 0;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
@@ -77,19 +91,57 @@ async function start() {
     0.023,
     0x98cc36,
   );
-  const sun = new T.DirectionalLight(0xffe4bf, 2.25);
-  sun.position.set(40, 65, 35);
-  scene.add(sun, new T.HemisphereLight(0xffffff, 0xffd8be, 1.65));
-  const { height, stream, blocked } = world(scene, data);
+  const sun = new T.DirectionalLight(0xffe3ba, 2.65);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  sun.castShadow = true;
+  const size = innerWidth < 720 ? 512 : 1024;
+  sun.shadow.mapSize.set(size, size);
+  Object.assign(sun.shadow.camera, {
+    left: -50,
+    right: 50,
+    top: 50,
+    bottom: -50,
+    near: 1,
+    far: 200,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.14;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun.target);
+  scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
+  const { height, stream, blocked, status } = world(scene, data);
   let [x, z, yaw] = data.spawn,
     speed = 0,
     distance = 0,
     last = performance.now(),
     next = 0;
+  if (import.meta.env.DEV && window.location.search.includes("bench"))
+    Object.assign(window, {
+      rideTest: {
+        visit(a: number, b: number) {
+          x = a;
+          z = b;
+          speed = 0;
+          stream(x, z);
+        },
+        stats: () => ({
+          ...status(),
+          ...renderer.info.memory,
+          calls: renderer.info.render.calls,
+          x,
+          z,
+          distance,
+        }),
+      },
+    });
+  let steering = 0,
+    lean = 0,
+    pitch = 0;
   const keys = new Set<string>();
   function reset() {
     [x, z, yaw] = data.spawn;
-    speed = distance = next = 0;
+    steering = lean = pitch = speed = distance = next = 0;
     keys.clear();
   }
   el("reset").onclick = reset;
@@ -149,7 +201,16 @@ async function start() {
     last = now;
     stream(x, z);
     const steer = held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD");
-    yaw += steer * dt * Math.min(1.7, 0.75 + 0.19 * speed);
+    steering = T.MathUtils.damp(steering, steer, steer ? 9 : 14, dt);
+    const turn =
+      steering * Math.min(0.78 + 0.18 * speed, 1.7, 12 / Math.max(1, speed));
+    yaw += turn * dt;
+    lean = T.MathUtils.damp(
+      lean,
+      0.33 * Math.atan((turn * speed) / 9.81),
+      7,
+      dt,
+    );
     const dx = -Math.sin(yaw),
       dz = -Math.cos(yaw);
     const grade =
@@ -159,7 +220,7 @@ async function start() {
     speed = T.MathUtils.clamp(
       speed +
         dt *
-          (drive * 3.8 -
+          (drive * (2.9 + 1.1 / (1 + speed * 0.25)) -
             brake * 9 -
             0.36 -
             0.024 * speed ** 2 -
@@ -167,22 +228,26 @@ async function start() {
       0,
       18,
     );
-    const step = speed * dt,
-      nx = x + dx * step,
-      nz = z + dz * step;
-    if (step && blocked(nx, nz)) speed = 0;
-    else {
+
+    // Probe at most 20 cm apart, including on slow frames.
+    const n = Math.max(1, Math.ceil((speed * dt) / 0.2)),
+      step = (speed * dt) / n;
+    for (let i = 0; step && i < n; i++) {
+      const nx = x + dx * step,
+        nz = z + dz * step;
+      if (blocked(nx, nz)) {
+        speed = 0;
+        break;
+      }
       x = nx;
       z = nz;
       distance += step;
     }
-    bars.rotation.y = steer * 0.08;
-    camera.position.set(x, height(x, z) + 1.8, z);
-    camera.rotation.set(
-      Math.atan(grade) - 0.075,
-      yaw,
-      steer * 0.018 * Math.min(speed, 5),
-    );
+    bars.rotation.y = steering * 0.085;
+    const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
+    pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
+    camera.position.set(x, height(x, z) + 1.8 + bob, z);
+    camera.rotation.set(pitch - 0.075, yaw, lean);
     el("hud").dataset.heading = String(
       Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
     );
@@ -198,6 +263,12 @@ async function start() {
       location();
       next = now + 300;
     }
+    sun.target.position.set(
+      Math.round(x / 4) * 4,
+      height(x, z),
+      Math.round(z / 4) * 4,
+    );
+    sun.position.copy(sun.target.position).add(new T.Vector3(58, 65, 32));
     renderer.render(scene, camera);
   });
 }

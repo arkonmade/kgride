@@ -1,7 +1,8 @@
-﻿import { chromium } from "playwright-core";
+import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 mkdirSync("data", { recursive: true });
 import assert from "node:assert/strict";
+const stage = process.argv[2] ?? "current";
 const browser = await chromium.launch({
   channel: "msedge",
   args: ["--enable-unsafe-swiftshader"],
@@ -26,8 +27,24 @@ try {
     await p.waitForSelector("canvas");
     await p.waitForTimeout(2500);
     assert.deepEqual(errors, []);
+    const metrics = await p.evaluate(async () => {
+      const start = performance.now();
+      let frames = 0;
+      while (performance.now() - start < 4000) {
+        await new Promise(requestAnimationFrame);
+        frames++;
+      }
+      return {
+        fps: +((frames * 1000) / (performance.now() - start)).toFixed(2),
+        bytes: performance
+          .getEntriesByType("resource")
+          .filter((e) => e.name.includes("/world/"))
+          .reduce((sum, e) => sum + e.encodedBodySize, 0),
+      };
+    });
+    console.log(stage, mobile, metrics);
     await p.screenshot({
-      path: "data/" + (mobile ? "mobile" : "desktop") + ".png",
+      path: "data/" + stage + "-" + (mobile ? "mobile" : "desktop") + ".png",
     });
     const cdp = await p.context().newCDPSession(p);
     async function press(key) {

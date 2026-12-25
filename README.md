@@ -1,4 +1,5 @@
-﻿# KGRide v0.1 · Arkon Studio
+# KGRide v0.1 - Phase 2 | Arkon Studio
+
 
 A local first-person cycling pilot in Kimihurura, Kigali. Compiled data is in public/world. No API keys or Python setup are needed to ride.
 
@@ -10,10 +11,20 @@ npm.cmd ci
 npm.cmd run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Open http://127.0.0.1:5173/ in a WebGL2 browser. W or ↑ pedals, S or ↓ brakes, A/D or ←/→ steers, R resets. Touch controls appear on coarse pointers and narrow displays. The pilot ends 730 m from the origin on each axis. Turn in place or reset if blocked.
+Open http://127.0.0.1:5173/ in a browser with WebGL2 and worker OffscreenCanvas support. W or Up pedals, S or Down brakes, A/D or Left/Right steers, R resets. Touch controls appear on coarse pointers and narrow displays. The pilot ends 730 m from the origin on each axis. Turn in place or reset if blocked.
 
 ## Verify
-Run npm.cmd run build for type checking and bundling. With Vite running on port 5173 and Microsoft Edge installed, run node tools/smoke.mjs from the project root. Create the ignored data directory first if missing. Screenshots go to data/desktop.png and data/mobile.png. The test uses headless Edge with software WebGL and touch emulation.
+With Vite on port 5173 and Microsoft Edge installed, run from the project root in another terminal.
+
+```
+npm.cmd run build
+node tools/smoke.mjs current
+node tools/ride.mjs
+node tools/avenue.mjs
+py tools/check_world.py
+```
+
+The build runs the TypeScript checker first. The smoke test saves data/current-desktop.png and data/current-mobile.png and measures browser callback cadence. Use another label to retain comparison shots. The ride test uses the development-only ?bench hook for tile changes and GPU resource counters. The avenue test follows KG 2 Avenue via keyboard events. Both use headless Edge. The Python regression test requires the local 8c50021 checkpoint and the original source snapshot. See PERFORMANCE.md for the protocol.
 
 ## Recompile locally
 Use Python 3.13 from the repository root. These commands download public data on the first run. Preserve the cache for repeat builds.

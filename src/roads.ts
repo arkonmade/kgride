@@ -1,0 +1,62 @@
+import * as T from "three";
+import type { MapData } from "./world";
+export type Road = MapData["roads"][number];
+// Composite by surface class across all ways so joins cannot stack coplanar faces.
+export function paint(roads: Road[], x: number, z: number, size: number) {
+  const canvas = new OffscreenCanvas(size, size),
+    ctx = canvas.getContext("2d")!;
+  const scale = size / 256;
+  ctx.setTransform(scale, 0, 0, scale, (3 - x) * scale, (3 - z) * scale);
+  ctx.fillStyle = "#839357";
+  ctx.fillRect(x - 3, z - 3, 256, 256);
+  ctx.lineCap = "round";
+  function stroke([a, b, c, d]: Road, width: number, color: string) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(a, b);
+    ctx.lineTo(c, d);
+    ctx.stroke();
+  }
+  for (const r of roads) stroke(r, r[4] + (r[4] >= 6 ? 4.4 : 1), "#ad7351");
+  for (const r of roads) if (r[4] >= 6) stroke(r, r[4] + 3.6, "#c5b6a3");
+  for (const r of roads) if (r[4] < 3) stroke(r, r[4], "#d6c6af");
+  for (const r of roads) if (r[4] >= 3) stroke(r, r[4], "#45484d");
+  return canvas.transferToImageBitmap();
+}
+export function surface(
+  x: number,
+  z: number,
+  height: (x: number, z: number) => number,
+  bitmap?: ImageBitmap,
+) {
+  const g = new T.PlaneGeometry(250, 250, 10, 10);
+  g.rotateX(-Math.PI / 2);
+  g.translate(x + 125, 0, z + 125);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
+  // Match the NW-SE diagonal used by the physics sampler.
+  const indices = [];
+  for (let i = 0; i < 110; i++)
+    if (i % 11 !== 10) indices.push(i, i + 11, i + 12, i, i + 12, i + 1);
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  const tex = bitmap ? new T.Texture(bitmap) : null;
+  if (tex) {
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 16;
+    tex.needsUpdate = true;
+    for (let i = 0; i < p.count; i++)
+      g.attributes.uv.setXY(
+        i,
+        (p.getX(i) - x + 3) / 256,
+        (p.getZ(i) - z + 3) / 256,
+      );
+  }
+  const mesh = new T.Mesh(
+    g,
+    new T.MeshLambertMaterial({ color: tex ? 0xffffff : 0x839357, map: tex }),
+  );
+  mesh.receiveShadow = true;
+  return mesh;
+}
