@@ -25,6 +25,12 @@ try {
   await p.waitForSelector("#land:enabled");
   const shot = (name) =>
     p.screenshot({ path: "data/phase" + stage + "-" + name + ".png" });
+  if (stage >= 33) {
+    await p.fill("#query", "Turkish Embassy");
+    await p.press("#query", "Enter");
+    await p.waitForSelector("#land:enabled");
+    assert.match(await p.innerText("#progress"), /KG 2 Avenue/);
+  }
   await shot("overview");
   await p.click("#land");
   await p.waitForSelector("body[data-mode=descent]");

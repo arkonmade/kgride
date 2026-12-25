@@ -21,6 +21,15 @@
       <small>ARKON STUDIO &nbsp; / &nbsp; KIGALI</small>
       <h1>Explore Kimihurura</h1>
       <div id="hint">Drag to pan &middot; Select a street</div>
+      <form id="search">
+        <input
+          type="search"
+          aria-label="Find a place"
+          id="query"
+          list="places"
+          placeholder="Find a place"
+        /><datalist id="places"></datalist><button>Go</button>
+      </form>
       <div id="flightTools">
         <button id="left" aria-label="Rotate left">&#8634;</button
         ><button id="out" aria-label="Zoom out">&minus;</button
@@ -35,6 +44,14 @@
       <h2>Ride paused</h2>
       <button id="resume">Resume</button><button id="overview">Overview</button>
     </div>
+    <canvas
+      id="map"
+      tabindex="0"
+      role="button"
+      aria-label="Select starting road on map or press Enter for overview"
+      width="360"
+      height="360"
+    ></canvas>
     <aside>WASD or arrows · R to reset</aside>
     <nav>
       <button data-key="ArrowLeft" aria-label="Left">←</button

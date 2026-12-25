@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { navigation } from "./navigation";
 import { flight } from "./flight";
 import { advance } from "./bicycle";
 import { input } from "./input";
@@ -177,6 +178,7 @@ async function start() {
     },
     keys,
   );
+  const map = navigation(data, terrain, tour);
   const monitor = diagnostics(renderer, status);
   function location() {
     let best = Infinity,
@@ -253,6 +255,7 @@ async function start() {
       renderer.shadowMap.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    map(now, x, z, yaw);
     monitor(now);
   });
 }

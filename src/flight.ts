@@ -10,6 +10,7 @@ export function flight(
   land: (p: Pose) => void,
   keys: Set<string>,
 ) {
+  let pending = false;
   let mode = "overview",
     target: Pose = data.spawn,
     angle = 0,
@@ -38,6 +39,7 @@ export function flight(
   );
   const bounds = (x: number) => T.MathUtils.clamp(x, -730, 730);
   function select(x: number, z: number) {
+    pending = false;
     let best = Infinity;
     street = "";
     target = [bounds(x), bounds(z), 0];
@@ -127,6 +129,20 @@ export function flight(
   };
   return {
     select,
+    get target() {
+      return target;
+    },
+    get angle() {
+      return angle;
+    },
+    locate(x: number, z: number) {
+      set("overview");
+      elapsed = 0;
+      street = "";
+      target = [bounds(x), bounds(z), 0];
+      pending = true;
+      (get("land") as HTMLButtonElement).disabled = true;
+    },
     get mode() {
       return mode;
     },
@@ -136,8 +152,12 @@ export function flight(
       if (!aerial) return;
       const [x, z, yaw] = target;
       world.stream(x, z);
-      const s = world.status(),
-        valid = s.ready && street && !world.blocked(x, z);
+      const s = world.status();
+      if (pending && s.ready) {
+        select(x, z);
+        return;
+      }
+      const valid = s.ready && street && !world.blocked(x, z);
       (get("land") as HTMLButtonElement).disabled =
         !valid || mode === "descent";
       get("progress").textContent = world.failing()

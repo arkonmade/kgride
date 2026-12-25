@@ -226,3 +226,47 @@ small {
     display: none;
   }
 }
+
+#map {
+  position: absolute;
+  right: 18px;
+  top: 80px;
+  width: 168px;
+  border-radius: 50%;
+  border: 3px solid #ffffff85;
+  cursor: crosshair;
+}
+body:is([data-mode="descent"], [data-mode="pause"]) #map,
+body[data-mode="descent"] :is(#search, #flightTools, #land, #hint) {
+  display: none;
+}
+#search {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+#query {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #ffffff33;
+  padding: 10px;
+  border-radius: 10px;
+  background: #081b20;
+  color: white;
+  font: inherit;
+}
+@media (max-width: 720px), (max-height: 500px) {
+  #map {
+    width: 96px;
+    right: 10px;
+    top: 75px;
+  }
+}
+@media (max-height: 530px) {
+  body[data-mode="overview"] #map {
+    top: 10px;
+  }
+  #flightTools {
+    margin: 2px 0;
+  }
+}
