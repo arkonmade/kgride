@@ -1,3 +1,4 @@
+import { source } from "./city";
 import { frontage } from "./frontage";
 import { markings } from "./markings";
 import { block } from "./architecture";
@@ -23,9 +24,14 @@ self.onmessage = async ({ data }) => {
     let payload = cache.get(key);
     const hit = !!payload;
     if (!payload) {
-      const res = await fetch("/world/" + key + ".json", {
-        signal: AbortSignal.timeout(10000),
-      });
+      const [i, j] = key.split("_").map(Number);
+      const region = source(i, j);
+      const res = await fetch(
+        (!region || region === "pilot" ? "/world/" : "/city/") + key + ".json",
+        {
+          signal: AbortSignal.timeout(10000),
+        },
+      );
       if (!res.ok) throw Error(String(res.status));
       payload = await res.json();
     }

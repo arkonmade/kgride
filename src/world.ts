@@ -1,3 +1,4 @@
+import { Index, inside, source, west, north, east, south } from "./city";
 import { landmarks } from "./landmarks";
 import { finish } from "./materials";
 import { sampler, baseGrid, refine } from "./elevation";
@@ -22,8 +23,8 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   const sites = landmarks(scene, height);
   data.roads = [];
   const fallback = new Map<string, ReturnType<typeof surface>>();
-  for (let i = -6; i < 6; i++)
-    for (let j = -6; j < 6; j++) {
+  for (let i = west; i < east; i++)
+    for (let j = north; j < south; j++) {
       const mesh = surface(i * 250, j * 250, height);
       scene.add(mesh);
       fallback.set(i + "_" + j, mesh);
@@ -42,6 +43,36 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     bounds: number[][];
     walls: [number, number, number, number, string][];
   };
+  const places = new Index<MapData["places"][number]>();
+  for (const p of data.places) places.add(p, p[0], p[1]);
+  let streets = new Index<MapData["roads"][number]>(),
+    colliders = new Index<Tile>();
+  function rebuild() {
+    streets = new Index();
+    colliders = new Index();
+    for (const t of loaded.values()) {
+      for (const r of t.roads)
+        streets.add(
+          r,
+          Math.min(r[0], r[2]),
+          Math.min(r[1], r[3]),
+          Math.max(r[0], r[2]),
+          Math.max(r[1], r[3]),
+        );
+      if (t.level) {
+        for (const [a, b, c, d] of t.bounds) colliders.add(t, a, b, c, d);
+        for (const [a, b] of t.points) colliders.add(t, a, b);
+        for (const [a, b, c, d] of t.walls)
+          colliders.add(
+            t,
+            Math.min(a, c),
+            Math.min(b, d),
+            Math.max(a, c),
+            Math.max(b, d),
+          );
+      }
+    }
+  }
   const loaded = new Map<string, Tile>();
   const wanted = new Map<string, number>();
   const pending = new Map<string, number>();
@@ -160,13 +191,14 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       bounds,
       walls: m.walls,
     });
+    rebuild();
     latency.push(performance.now() - since);
     if (latency.length > 128) latency.shift();
 
     pump();
   };
   let last = "";
-  function stream(x: number, z: number) {
+  function stream(x: number, z: number, yaw = 0, speed = 0) {
     const a = Math.floor(x / 250),
       b = Math.floor(z / 250),
       center = a + "_" + b;
@@ -174,9 +206,10 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       last = center;
       wanted.clear();
       for (let d = 0; d <= 2; d++)
-        for (let i = -3; i < 3; i++)
-          for (let j = -3; j < 3; j++)
+        for (let i = a - 2; i <= a + 2; i++)
+          for (let j = b - 2; j <= b + 2; j++)
             if (Math.max(Math.abs(i - a), Math.abs(j - b)) === d) {
+              if (!source(i, j)) continue;
               const key = i + "_" + j;
               // Keep both halves of the benchmark at matching quality while riding through the seam.
               const corridor =
@@ -191,6 +224,19 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
         if (Math.max(Math.abs(i - a), Math.abs(j - b)) <= 2) wanted.set(key, 0);
       }
       for (const key of loaded.keys()) if (!wanted.has(key)) dispose(key);
+      rebuild();
+    }
+    if (speed > 2) {
+      const i = Math.floor((x - Math.sin(yaw) * speed * 4) / 250),
+        j = Math.floor((z - Math.cos(yaw) * speed * 4) / 250),
+        key = i + "_" + j;
+      if (wanted.get(key) === 1) {
+        wanted.set(key, 2);
+        const rest = [...wanted];
+        wanted.clear();
+        wanted.set(key, 2);
+        for (const [k, v] of rest) wanted.set(k, v);
+      }
     }
     data.roads = loaded.get(center)?.roads ?? [];
     pump();
@@ -217,11 +263,11 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   function blocked(x: number, z: number) {
     if (
       sites.blocked(x, z) ||
-      Math.max(Math.abs(x), Math.abs(z)) > 730 ||
+      !inside(x, z) ||
       !loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level
     )
       return true;
-    for (const t of loaded.values())
+    for (const t of colliders.near(x, z, 1))
       if (t.level > 0) {
         for (const [a, b, c, d] of t.walls) {
           const dx = c - a,
@@ -267,7 +313,8 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     stream,
     blocked,
     status,
-    streets: () => Array.from(loaded.values()).flatMap((t) => t.roads),
+    places,
+    streets: (x: number, z: number, r: number) => streets.near(x, z, r),
     failing: () => [...wanted.keys()].some((k) => failures.has(k)),
   };
 }

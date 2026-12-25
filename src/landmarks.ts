@@ -1,3 +1,4 @@
+import { project, inside } from "./city";
 import * as T from "three";
 type Site = {
   name: string;
@@ -75,10 +76,8 @@ export function landmarks(
   height: (x: number, z: number) => number,
 ) {
   const entries = registry.map((site) => {
-    const x = (site.lon - 30.084) * 111255,
-      z = (-1.955 - site.lat) * 110575;
-    if (Math.max(Math.abs(x), Math.abs(z)) > 730)
-      throw Error("Landmark outside pilot");
+    const [x, z] = project(site.lon, site.lat);
+    if (!inside(x, z)) throw Error("Landmark outside pilot");
     const lod = new T.LOD();
     lod.name = site.name;
     lod.rotation.y = site.rotation;

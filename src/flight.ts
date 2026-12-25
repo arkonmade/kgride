@@ -1,3 +1,4 @@
+import { inside, clamp } from "./city";
 import * as T from "three";
 import type { MapData } from "./world";
 type Pose = MapData["spawn"];
@@ -40,13 +41,13 @@ export function flight(
       ? "riding"
       : "overview",
   );
-  const bounds = (x: number) => T.MathUtils.clamp(x, -730, 730);
+
   function select(x: number, z: number) {
     pending = false;
     let best = Infinity;
     street = "";
-    target = [bounds(x), bounds(z), 0];
-    for (const [a, b, c, d, w, n] of world.streets()) {
+    target = [...clamp(x, z), 0];
+    for (const [a, b, c, d, w, n] of world.streets(x, z, 85)) {
       const u = c - a,
         v = d - b;
       if (w < 4 || !Math.hypot(u, v)) continue;
@@ -58,11 +59,7 @@ export function flight(
         X = a + t * u,
         Z = b + t * v;
       const dist = Math.hypot(x - X, z - Z);
-      if (
-        dist < best &&
-        dist < 85 &&
-        Math.max(Math.abs(X), Math.abs(Z)) <= 730
-      ) {
+      if (dist < best && dist < 85 && inside(X, Z)) {
         best = dist;
         target = [X, Z, Math.atan2(-u, -v)];
         street = n || "Local street";
@@ -83,8 +80,10 @@ export function flight(
     const u = ((drag.u - e.clientX) * altitude * 1.5) / innerHeight,
       v = ((drag.v - e.clientY) * altitude * 1.8) / innerHeight;
     target = [
-      bounds(drag.x + u * Math.cos(angle) + v * Math.sin(angle)),
-      bounds(drag.z - u * Math.sin(angle) + v * Math.cos(angle)),
+      ...clamp(
+        drag.x + u * Math.cos(angle) + v * Math.sin(angle),
+        drag.z - u * Math.sin(angle) + v * Math.cos(angle),
+      ),
       0,
     ];
     street = "";
@@ -109,7 +108,7 @@ export function flight(
     );
     for (let i = 0; i < 710; i += 2) {
       const p = ray.ray.at(i, new T.Vector3());
-      if (Math.max(Math.abs(p.x), Math.abs(p.z)) > 740) continue;
+      if (!inside(p.x, p.z)) continue;
       if (p.y <= world.height(p.x, p.z)) return select(p.x, p.z);
     }
   });
@@ -144,10 +143,7 @@ export function flight(
     .get("at")
     ?.split(",")
     .map(Number);
-  if (
-    coords?.length === 2 &&
-    coords.every((n) => Number.isFinite(n) && Math.abs(n) <= 730)
-  ) {
+  if (coords?.length === 2 && inside(coords[0], coords[1])) {
     target = [coords[0], coords[1], 0];
     pending = true;
     street = "";
@@ -168,7 +164,7 @@ export function flight(
       set("overview");
       elapsed = 0;
       street = "";
-      target = [bounds(x), bounds(z), 0];
+      target = [...clamp(x, z), 0];
       pending = true;
       (get("land") as HTMLButtonElement).disabled = true;
     },

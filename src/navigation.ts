@@ -1,3 +1,4 @@
+import { inside } from "./city";
 import { get, type flight } from "./flight";
 import type { MapData, world } from "./world";
 export function navigation(
@@ -10,17 +11,17 @@ export function navigation(
   const query = get("query") as HTMLInputElement;
   const places = [
     ...new Map(
-      data.places
-        .filter(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) <= 730)
-        .map((p) => [p[2], p]),
+      data.places.filter(([x, z]) => inside(x, z)).map((p) => [p[2], p]),
     ).values(),
   ];
   for (const [, , name] of places) get("places").append(new Option(name, name));
+  const exact = new Map(places.map((p) => [p[2].toLowerCase(), p]));
   query.oninput = () => query.setCustomValidity("");
   get("search").onsubmit = (e) => {
     e.preventDefault();
     const q = query.value.trim().toLowerCase();
-    const p = q && places.find((p) => p[2].toLowerCase().includes(q));
+    const p =
+      exact.get(q) || (q && places.find((p) => p[2].toLowerCase().includes(q)));
     if (!p) {
       query.setCustomValidity("Choose a listed place");
       query.reportValidity();
@@ -53,7 +54,7 @@ export function navigation(
     c.save();
     c.translate(180 - x, 180 - z);
     c.lineCap = "round";
-    for (const [a, b, d, e, w] of terrain.streets()) {
+    for (const [a, b, d, e, w] of terrain.streets(x, z, 180)) {
       if (
         Math.min(a, d) > x + 180 ||
         Math.max(a, d) < x - 180 ||
@@ -70,7 +71,8 @@ export function navigation(
     }
     const compact = map.clientWidth < 130;
     let nearest = "";
-    for (const [a, b, n] of places
+    for (const [a, b, n] of terrain.places
+      .near(x, z, 155)
       .filter(([a, b]) => Math.hypot(x - a, z - b) < 155)
       .sort(
         ([a, b], [u, v]) => Math.hypot(x - a, z - b) - Math.hypot(x - u, z - v),

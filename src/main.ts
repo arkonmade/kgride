@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { city } from "./city";
 import { sound } from "./sound";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
@@ -14,7 +15,7 @@ import { world, type MapData } from "./world";
 import "./style.css";
 const el = (id: string) => document.getElementById(id)!;
 async function start() {
-  const data: MapData = await (await fetch("/world/map.json")).json();
+  const data: MapData = await (await fetch(city.map)).json();
   const scene = new T.Scene();
   const sky = document.createElement("canvas");
   sky.width = 2;
@@ -241,7 +242,7 @@ async function start() {
     el("street").textContent = street;
     let nearest = 150,
       label = "";
-    for (const [a, b, name] of data.places) {
+    for (const [a, b, name] of terrain.places.near(x, z, 150)) {
       const d = Math.hypot(a - x, b - z);
       if (d < nearest) {
         nearest = d;
@@ -257,7 +258,7 @@ async function start() {
     mix(tour.mode === "riding", speed, distance);
     bars.visible = tour.mode === "riding" || tour.mode === "pause";
     if (tour.mode === "riding") {
-      stream(x, z);
+      stream(x, z, yaw, speed);
       const state = advance(
         { x, z, yaw, speed, distance, steering, lean },
         dt,
