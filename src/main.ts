@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { sound } from "./sound";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
 import { advance } from "./bicycle";
@@ -143,6 +144,7 @@ async function start() {
         },
         stats: () => ({
           ...status(),
+          look: camera.rotation.y - yaw,
           landmark: scene
             .getObjectByName("Embassy of T?rkiye")
             ?.position.toArray(),
@@ -179,6 +181,7 @@ async function start() {
     keys,
   );
   const map = navigation(data, terrain, tour);
+  const mix = sound();
   const monitor = diagnostics(renderer, status);
   function location() {
     let best = Infinity,
@@ -214,6 +217,7 @@ async function start() {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
     tour.update(dt);
+    mix(tour.mode === "riding", speed, distance);
     bars.visible = tour.mode === "riding" || tour.mode === "pause";
     if (tour.mode === "riding") {
       stream(x, z);

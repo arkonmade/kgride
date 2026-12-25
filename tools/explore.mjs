@@ -37,6 +37,10 @@ try {
   await shot("flight");
   await p.waitForSelector("body[data-mode=riding]");
   await p.click("#pause");
+  if (stage >= 34) {
+    await p.click("#audio");
+    await p.waitForSelector("#audio[aria-pressed=true]");
+  }
   await p.click("#resume");
   await shot("ride");
   await p.click("#pause");
@@ -45,6 +49,19 @@ try {
   if (stage >= 32) {
     await p.goto("http://127.0.0.1:5173/?bench");
     await p.waitForFunction(() => window.rideTest?.stats().ready);
+    if (stage >= 34) {
+      await p.mouse.move(530, 250);
+      await p.mouse.down();
+      await p.mouse.move(355, 250);
+      await p.waitForFunction(
+        () => Math.abs(window.rideTest.stats().look) > 0.5,
+      );
+      await shot("look");
+      await p.mouse.up();
+      await p.waitForFunction(
+        () => Math.abs(window.rideTest.stats().look) < 0.03,
+      );
+    }
     const [x, y, z] = await p.evaluate(() => window.rideTest.stats().landmark);
     assert(
       Math.abs(x + 93.14) < 0.01 && Math.abs(z - 25.99) < 0.01 && y > 1400,
