@@ -4,6 +4,7 @@ import * as T from "three";
 import type { MapData } from "./world";
 export type Road = MapData["roads"][number];
 // Composite by surface class across all ways so joins cannot stack coplanar faces.
+export type Cover = [string, [number, number][]];
 export function paint(
   roads: Road[],
   x: number,
@@ -12,6 +13,7 @@ export function paint(
   buildings: Building[],
   paths: Road[],
   walls: [number, number, number, number, string][],
+  cover: Cover[] = [],
 ) {
   const canvas = new OffscreenCanvas(size, size),
     ctx = canvas.getContext("2d")!;
@@ -19,6 +21,31 @@ export function paint(
   ctx.setTransform(scale, 0, 0, scale, (3 - x) * scale, (3 - z) * scale);
   ctx.fillStyle = "#839357";
   ctx.fillRect(x - 3, z - 3, 256, 256);
+  for (const [kind, ring] of cover) {
+    const palette: Record<string, string> = {
+      grass: "#8ca666",
+      meadow: "#91aa62",
+      forest: "#506f40",
+      wood: "#557741",
+      park: "#749b56",
+      water: "#508497",
+      pitch: "#769955",
+      commercial: "#b8a38b",
+      industrial: "#a3917a",
+      wetland: "#668575",
+    };
+    if (!palette[kind] && kind !== "stream") continue;
+    ctx.beginPath();
+    for (const [u, v] of ring) ctx.lineTo(u, v);
+    if (kind === "stream") {
+      ctx.strokeStyle = "#538595";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = palette[kind];
+      ctx.fill();
+    }
+  }
   ctx.lineCap = "round";
   function stroke([a, b, c, d]: Road, width: number, color: string) {
     ctx.strokeStyle = color;

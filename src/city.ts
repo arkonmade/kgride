@@ -8,15 +8,21 @@ export const source = (i: number, j: number) =>
     ({ box: [a, b, c, d] }) => a <= i && i < c && b <= j && j < d,
   )?.id;
 export function inside(x: number, z: number) {
-  return boxes.some(
-    ([a, b, c, d]) =>
-      x >= a * 250 + 20 &&
-      x <= c * 250 - 20 &&
-      z >= b * 250 + 20 &&
-      z <= d * 250 - 20,
+  // Inset only exterior edges. A shared tile edge must never become a fence.
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+  const left = Math.floor((x - 20) / 250),
+    right = Math.ceil((x + 20) / 250) - 1;
+  const top = Math.floor((z - 20) / 250),
+    bottom = Math.ceil((z + 20) / 250) - 1;
+  return !!(
+    source(left, top) &&
+    source(right, top) &&
+    source(left, bottom) &&
+    source(right, bottom)
   );
 }
 export function clamp(x: number, z: number): [number, number] {
+  if (inside(x, z)) return [x, z];
   let best = Infinity,
     X = 0,
     Z = 0;

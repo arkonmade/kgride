@@ -10,7 +10,7 @@
 6. Phase 6 — Performance and Public Beta
 7. Phase 7 — Commercial Launch
 
-Phases 1 and 2 are accepted. Phase 3 is authorized and active from 801e0a2. Phases 4 through 7 remain pending.
+Phases 1 through 3 are accepted. Phase 4 is authorized from 457abf3. The first connected expansion is under review. Additional major coverage and Phase 5 require owner approval. Phases 5 through 7 remain pending.
 
 The owner must approve any renaming, reordering, removal or introduction of major phases and advancement to the next major phase. Subphases and technical tasks are allowed within approved phases. Preserve geographical accuracy, performance and existing functionality. Create local Git checkpoints after verified milestones. No GitHub push or deployment without approval. Bike NYC remains the technical and visual benchmark. KGRide remains an independently developed product of Arkon Studio.
 
@@ -42,7 +42,7 @@ Phase 2 is preserved at local checkpoint 9a33b66. The refinement adds surface sh
 
 The owner accepted the [KG 2 corridor](ACCEPTANCE.md) at 801e0a2 and authorized Phase 3.
 
-## Phase 3 implementation | Owner review pending
+## Phase 3 implementation | Accepted at 457abf3
 
 - 3.1 Interactive City Overview. Camera states, road selection and landing checks.
 - 3.2 Landmark Engine. Registry, model loader and original embassy detail.
@@ -50,4 +50,10 @@ The owner accepted the [KG 2 corridor](ACCEPTANCE.md) at 801e0a2 and authorized 
 - 3.4 Immersive Cycling. Free-look, cockpit and opt-in audio.
 - 3.5 Product Experience. Welcome, pause, graphics, motion, fullscreen and sharing.
 
-The original pilot remains fixed. Phase 4 requires separate authorization.
+The owner approved Phase 4 from 457abf3. The archived pilot remains the regression baseline.
+
+## Phase 4 | Expanded Kigali Coverage
+
+- 4.1 introduced a versioned manifest, metric region lookup, spatial indexes and predictive loading. Keep JSON after the tile pack comparison.
+- 4.2 added the configurable Python extraction and compilation pipeline, identifiers and seam tests.
+- 4.3 connects the pilot, Kigali Convention Centre, Kigali Heights and approach roads within 156 tiles. The mapped rectangle covers 9.75 square kilometres. No additional neighbourhood batch is approved.

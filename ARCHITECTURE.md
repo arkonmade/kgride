@@ -51,3 +51,34 @@ flight.ts owns overview, descent, riding and pause. The overview samples terrain
 navigation.ts refreshes a 360 m north-up canvas every 140 ms using resident roads and in-bounds place names. cockpit.ts applies pointer offsets independently of bicycle yaw. sound.ts creates Web Audio noise filters on demand. Pause suppresses the mix.
 
 landmarks.ts converts geographic coordinates with the compiler projection. Registry entries specify rotation about Y in radians, uniform scale, visible range in metres and optional collision radius in model units. Supply a local GLB or glTF model path, or a factory. The example uses the existing building collision and a procedural flag. The GLTFLoader is dynamically imported. Verify model scale, attribution and collision with a real file before adding a third-party entry.
+
+## Phase 4 | Central Kigali
+
+The Phase 4 runtime supersedes the pilot-only limits above. tools/kigali.json is the build input. tools/region.py synchronizes src/city.json, imported by both the worker and main thread. Manifest v1 fixes 250 m tiles, 25 m detailed terrain samples and a 1400 m offset with integer centimetres. The origin and metres per degree retain the local pilot projection. Use floor division for negative indices. The expanded box runs from tile (-5,-6) inclusive to (8,6) exclusive. X ranges from -1250 to 2000 m, Z from -1500 to 1500 m. The 20 m exterior safety margin leaves a 3210 by 2960 m riding rectangle before obstacles. Camera selection and physics use the same union. Terrain extends beyond the riding edge for the aerial view.
+
+The first matching region owns each tile. The 36 pilot files come from public/world, the other 120 from public/city. The latter directory also contains combined map.json, sources.json and quality.json. These overlay the original data without rewriting the archived pilot, spawn, labels or KG 2 geometry. Background roads previously outside the pilot are superseded there by the regional source. Do not count buffered segments as unique across datasets.
+
+### Runtime and scaling limits
+
+A 50 m base grid is interpolated at 25 m with exact 25 m edge samples. Arriving tiles refine interiors. The overview uses the same centre, detailed neighbour and coarse outer-ring meshes, with aerial panning driving the loader. The fallback terrain mesh array still spans the manifest terrain rectangle. Objects allocate GPU buffers as they come into view. A wider expansion should page fallback meshes and partition the combined index before increasing the envelope.
+
+The 100 m spatial hash maps road bounds, place points and collision candidate tiles. Polygon and segment tests remain exact after broad-phase rejection. Named destination matches use a lower-case lookup with substring fallback. Nearest launch searches include streets up to 125 m from a selected location. Presence in source data does not certify public access. The worker handles two outstanding jobs, promotes an approaching neighbour using a four-second velocity projection above 2 m/s and retains 50 recent parsed payloads. Scene ownership stays within a five-by-five window. The cache is separate from GPU resources.
+
+### Reproducing the first connected region
+
+Run from the root in PowerShell with the existing pilot, Python 3.13, and cached data/terrain.png from tools/compile.py. Reuse the dated files and public/city/sources.json checksums. The country extract is large. The original local rwanda.osm.pbf ended prematurely and is unused.
+
+    py -m pip install --target data/libs -r tools/requirements.txt
+    curl.exe -fL https://download.geofabrik.de/africa/rwanda/rwanda-261224.osm.pbf -o data/central.osm.pbf
+    py tools/extract.py tools/kigali.json
+    py tools/central_places.py tools/kigali.json
+    py tools/region.py tools/kigali.json
+    py tools/check_city.py
+    py tools/check_world.py
+    py tools/check_corridor.py
+
+Each extraction accepts a configuration path. Overture uses the exact manifest bounding rectangle. The PBF reader retains tagged primitives in a buffered extent and applies a coarse Kigali filter on the first vertex of long ways. It does not reconstruct relation multipolygons. Preserve data/central.json, data/central-places.json and release-specific PMTiles ranges for offline recompilation. Upstream dated URLs can expire. Region compilation reuses extracts, rejects disconnected tile sets, verifies all pilot elevations, and writes changed outputs only. It still scans the local feature list. Rebuilding twice from the same inputs produced zero changed files on the second pass. The current workflow is additive. Removing regions or changing projection or terrain sources requires a separate migration and review.
+
+### Evidence and estimates
+
+The city quality report counts new tile records. OSM way IDs align with the arrays in each tile. New tree IDs and Overture record/provider IDs align with the suffixes of the combined tree and place arrays. Vegetation, land use and waterways are imported where tagged. Selected categories affect terrain color and water strokes. Others remain metadata. Waterway widths and road widths are estimates. The visual skyline remains the original compressed Copernicus profile, with increasing approximation away from its origin. Original procedural landmark meshes are batched with their owning footprints and follow normal tile LOD and building collisions. See ASSETS.md for verified geometry and estimates.

@@ -5,8 +5,9 @@ import { block } from "./architecture";
 import { paint } from "./roads";
 import { sampler, refine } from "./elevation";
 let grid: number[];
-// Cache immutable source payloads across LOD swaps. Keep at most one extra ring.
+// Cache immutable source payloads across LOD swaps. Keep at most two full 5 by 5 neighborhoods.
 type TileSource = {
+  cover?: import("./roads").Cover[];
   buildings: import("./architecture").Building[];
   roads: import("./roads").Road[];
   relief: number[];
@@ -44,7 +45,7 @@ self.onmessage = async ({ data }) => {
       throw Error("Invalid world tile");
     cache.delete(key);
     cache.set(key, payload);
-    if (cache.size > 36) cache.delete(cache.keys().next().value!);
+    if (cache.size > 50) cache.delete(cache.keys().next().value!);
     const { buildings, roads, relief, barriers = [], gates = [] } = payload;
     const [x, z] = key.split("_").map((n: string) => Number(n) * 250);
     const local = grid.slice();
@@ -70,7 +71,16 @@ self.onmessage = async ({ data }) => {
       "color",
       "finishId",
     ].map((k) => g.attributes[k].array);
-    const bitmap = paint(roads, x, z, size, buildings, paths, walls);
+    const bitmap = paint(
+      roads,
+      x,
+      z,
+      size,
+      buildings,
+      paths,
+      walls,
+      payload.cover,
+    );
     self.postMessage(
       {
         key,

@@ -114,6 +114,7 @@ export function block(
     const roof = [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
     batch.roof = roof;
     batch.brick = style === "screens" || wall === 0xb55c3e ? wall : 0;
+    if (tags?.osm === "454634582") dome(batch, top, detail);
     const ring = pts.map((p) => new T.Vector2(...p));
     const sign = T.ShapeUtils.isClockWise(ring) ? -1 : 1;
     const corners = pts.map(([x, z]) => [x, top, z]);
@@ -177,6 +178,26 @@ export function block(
           point(b, Y, o),
           point(b, y, o),
         );
+      }
+      if (tags?.osm === "454634582" || tags?.osm === "472371264") {
+        const heights = tags.osm === "472371264";
+        panel(0, len, base, top, heights ? 0x315961 : 0x384b52);
+        for (let floor = 0; floor <= 5; floor++) {
+          const y = ground + (floor * h) / 5;
+          panel(0, len, y - 0.45, y, heights ? 0xead7b9 : 0xdcdad0, 0.14);
+        }
+        if (detail)
+          for (let s = 0; s < len; s += heights ? 3 : 1.8) {
+            panel(
+              s,
+              Math.min(s + (heights ? 0.48 : 0.11), len),
+              ground,
+              top,
+              heights ? 0xb87047 : 0xccc8b8,
+              0.21,
+            );
+          }
+        return;
       }
       panel(0, len, base, top, wall);
       if (!detail) return;
@@ -314,4 +335,39 @@ export function block(
     });
   }
   return batch;
+}
+
+// Circular glazed OSM way 454634582. Band spacing and crown height are estimates.
+function dome(batch: Batch, top: number, detail: boolean) {
+  const sides = detail ? 80 : 32,
+    bands = detail ? 36 : 12;
+  function p(i: number, j: number) {
+    const a = (i * Math.PI * 2) / sides,
+      b = (j * Math.PI * 0.5) / bands,
+      r = 31.8 * Math.cos(b);
+    return [
+      1101.715 + r * Math.cos(a),
+      top - 0.1 + 20 * Math.sin(b),
+      -39.95 + r * Math.sin(a),
+    ];
+  }
+  for (let j = 0; j < bands; j++)
+    for (let i = 0; i < sides; i++) {
+      const m = j + (detail ? 0.78 : 1);
+      batch.quad(
+        [0x315961, 0x456676, 0x648893][Math.floor((j * 3) / bands)],
+        p(i, j),
+        p(i, m),
+        p(i + 1, m),
+        p(i + 1, j),
+      );
+      if (detail)
+        batch.quad(
+          [0xe2d09e, 0xf0e8dc, 0xbecdca][j % 3],
+          p(i, m),
+          p(i, j + 1),
+          p(i + 1, j + 1),
+          p(i + 1, m),
+        );
+    }
 }

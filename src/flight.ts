@@ -47,7 +47,7 @@ export function flight(
     let best = Infinity;
     street = "";
     target = [...clamp(x, z), 0];
-    for (const [a, b, c, d, w, n] of world.streets(x, z, 85)) {
+    for (const [a, b, c, d, w, n] of world.streets(x, z, 125)) {
       const u = c - a,
         v = d - b;
       if (w < 4 || !Math.hypot(u, v)) continue;
@@ -59,7 +59,7 @@ export function flight(
         X = a + t * u,
         Z = b + t * v;
       const dist = Math.hypot(x - X, z - Z);
-      if (dist < best && dist < 85 && inside(X, Z)) {
+      if (dist < best && dist < 125 && inside(X, Z)) {
         best = dist;
         target = [X, Z, Math.atan2(-u, -v)];
         street = n || "Local street";

@@ -240,6 +240,10 @@ async function start() {
       }
     }
     el("street").textContent = street;
+    el("district").textContent =
+      Math.max(Math.abs(x), Math.abs(z)) <= 730
+        ? "Kimihurura"
+        : "Central Kigali";
     let nearest = 150,
       label = "";
     for (const [a, b, name] of terrain.places.near(x, z, 150)) {
