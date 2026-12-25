@@ -1,7 +1,7 @@
-# KGRide v0.1 - Phase 3 | Arkon Studio
+# KGRide v0.1 - Phase 4 | Arkon Studio
 
 
-A local first-person cycling pilot in Kimihurura, Kigali. Compiled data is in public/world. No API keys or Python setup are needed to ride.
+A local cycling simulator covering a connected part of central Kigali. Compiled data lives in public/world and public/city. No API keys or Python setup are needed to ride.
 
 ## Ride
 Use Node 22.12+ and npm. In PowerShell run
@@ -11,7 +11,7 @@ npm.cmd ci
 npm.cmd run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Open http://127.0.0.1:5173/ in a browser with WebGL2 and worker OffscreenCanvas support. W or Up pedals, S or Down brakes, A/D or Left/Right steers, R resets. Touch controls appear on coarse pointers and narrow displays. The pilot ends 730 m from the origin on each axis. Turn in place or reset if blocked.
+Open http://127.0.0.1:5173/ in a browser with WebGL2 and worker OffscreenCanvas support. W or Up pedals, S or Down brakes, A/D or Left/Right steers, R resets. Touch controls appear on coarse pointers and narrow displays. The connected region spans 3.25 by 3 km with a 20 m outer margin. Turn in place or reset if blocked.
 
 ## Verify
 With Vite on port 5173 and Microsoft Edge installed, run from the project root in another terminal.
@@ -54,3 +54,39 @@ Drag the city to pan. Use the wheel or +/- to zoom and the curved arrows to rota
 While riding, drag the scene to look around and release to recenter. R resets to the chosen start. Pause or Escape opens sound, volume, graphics, fullscreen, share, restart and overview controls. Sound starts disabled. Economy limits pixel ratio and turns shadows off. Share location displays a link and attempts to copy it. The receiving device needs access to the same server. A loopback link only works locally.
 
 For local review with Vite running use node tools/explore.mjs 35 and node tools/demo.mjs. The scripts write ignored data/phase35-*.png, data/arrival.webm and data/freelook.webm. The two silent canvas recordings omit HTML controls. [Overview](http://127.0.0.1:5173/data/phase35-overview.png), [portrait](http://127.0.0.1:5173/data/phase35-welcome.png), [arrival](http://127.0.0.1:5173/data/arrival.webm), [free-look](http://127.0.0.1:5173/data/freelook.webm).
+
+## Central Kigali owner review
+
+Open [Kigali](http://127.0.0.1:5173/) and use the search box, or open the [Convention Centre](http://127.0.0.1:5173/?at=1099.90,-40.40), [Kigali Heights](http://127.0.0.1:5173/?at=968,-227.73) or [KN 5 Road crossing](http://127.0.0.1:5173/?at=714.10,-330.06). These links choose a nearby road. OSM geometries and Overture labels do not establish legal access. In the simulator, travel southeast on KN 5 Road to cross the former pilot limit and approach the roundabout.
+
+See [Phase 4 results](PERFORMANCE.md), [compiler and attribution](ARCHITECTURE.md), [landmark evidence](ASSETS.md) and [ordered coverage review](ROADMAP.md). Preserve public/world as the Phase 3 baseline. The earlier recompile instructions concern the original pilot only.
+
+### Repeat the regional tests
+
+Use the root directory, Python and Edge. Run npm.cmd run build first. Keep the development server on loopback port 5173 for the interactive checks. For comparable timing run the tests sequentially.
+
+    py tools/check_world.py
+    py tools/check_corridor.py
+    py tools/check_city.py
+    py tools/bench_tiles.py public/city
+    node tools/explore.mjs 40
+    node tools/smoke.mjs phase4
+    node tools/ride.mjs
+    node tools/avenue.mjs
+    node tools/recovery.mjs
+    node tools/city.mjs
+    node tools/sweep.mjs
+    node tools/preview_city.mjs
+    node tools/corridor.mjs --city
+    node tools/corridor.mjs --city --profile
+    py tools/report_city.py
+
+The two endurance commands each take 30 minutes. They use ports 5174 and 5176. The preview test uses 4175 and closes automatically. The logs and screenshots in data/ are local only and reruns replace them. Both endurance commands now use the final code. The first historical run used the pre-tuning cache.
+
+### Physical testing
+
+1. On the desktop run npm.cmd run build and node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort. Open http://127.0.0.1:4173/?perf with browser hardware acceleration enabled. Record CPU, GPU, browser, resolution, pixel ratio, graphics setting and refresh rate.
+2. On a phone, stop preview and replace 127.0.0.1 in both command and URL with the computer's private IPv4 address on the same trusted Wi-Fi. Use production preview only. Avoid port forwarding and stop preview with Ctrl+C after testing. Record phone model, OS, battery and temperature conditions.
+3. Test aerial zoom, pan, rotation, place selection and descent. Switch quickly between the Turkish Embassy, Kigali Heights and Convention Centre. Toggle offline in desktop developer tools before selecting an uncached destination. Confirm the rider remains in overview until reconnection and a valid tile response.
+4. Ride KN 5 Road in both directions across X 750 m for 30 minutes. Inspect surface seams, railings, building collision, terrain contact and the dome from several angles. Return to KG 2 Avenue. Recheck pause, restart, sound after a gesture, volume, free-look, keyboard and touch steering, fullscreen when supported, shared links and motion reduction. On mobile rotate the screen, use simultaneous steering and pedaling, and compare Economy with High.
+5. Use P or ?perf to record mean and p95 interval, draw calls, triangles, resources and loading latency every five minutes at the same view. Compare against PERFORMANCE.md. Check browser memory separately and verify that returning to a previously warmed route does not continually increase usage.

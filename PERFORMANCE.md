@@ -80,3 +80,69 @@ Compared with 801e0a2, spawn changed from 92 to 96 draws, 475758 to 475894 trian
 The browser ride crossed seven centres over 1109.55 m in 107.90 seconds with 6308 frames and 16.8 ms p95. Smoke cadence was 60.07 Hz desktop and 60.17 Hz portrait. These callback rates do not establish physical device performance. The final map label and cockpit angle adjustments followed the long avenue sample. The 15-minute endurance result above belongs to Phase 2.2.
 
 Production JS changed from 24.93 to 37.42 kB for the application and from 496.25 to 546.01 kB for Three.js. Vite warns about the latter exceeding 500 kB. GLTFLoader adds a lazy 43.88 kB chunk. No new world payloads. Local tests covered overview and shared-destination 503 recovery, malformed riding tile recovery, pause, reset, search, sharing, reduced motion, quality selection, free-look and opt-in audio state. Physical speaker quality, fullscreen behavior across browsers and real GLB placement remain unverified.
+
+## Phase 4 | Central Kigali scaling validation
+
+### Budgets for review
+
+Engineering targets for this first expansion, subject to physical device measurements. Averages can hide stutters. Record long intervals as well as p95.
+
+| Resource | Review threshold |
+|---|---|
+| Frame interval | 16.7 ms mean desktop, 33.3 ms mean mobile. Flag p95 above 20 or 40 ms respectively and individual stalls above 100 ms |
+| CPU | Main thread task time below 10 ms per callback desktop or 20 ms mobile on a warm route |
+| GPU workload | 120 draws, 600000 submitted triangles, 300 geometries and 50 textures at the reference views |
+| Memory | 128 MiB main-thread JS heap, 25 loaded tiles, 50 parsed worker entries, two outstanding jobs |
+| Network | Below 350 KiB uncompressed geographic payloads at spawn, below 1 MiB for the repeated crossing after warmup |
+| Latency | Warm tile-job p95 below 500 ms and initial tile-job p95 below 1500 ms on loopback |
+
+### Phase 3 comparison
+
+| Headless Edge sample | Phase 3 | Phase 4 |
+|---|---:|---:|
+| Spawn draws / triangles | 96 / 475894 | 96 / 475894 |
+| Spawn geometries / textures | 94 / 26 | 94 / 26 |
+| Initial geography, uncompressed bytes | 252940 | 290039 |
+| Application JS, kB | 37.42 | 39.61 |
+| Three.js chunk, kB | 546.01 | 546.01 |
+| Seven-centre KG 2 ride, metres | 1109.55 | 1109.74 |
+| Route p95 interval, ms | 16.8 | 16.9 |
+
+The final regression ran alongside the endurance sessions. Desktop and portrait smoke callbacks were 60.12 and 60.11 Hz. The six-second movement sample under concurrent load rose to 33.4 ms p95. Initial p95 varied from 1070 to 1815 ms and sometimes exceeded budget. Repeated forced moves returned to 96 geometries and 20 textures on each of five returns. Increasing the parsed source cache from 36 to 50 entries improved reuse from 51/266 to 219/266 jobs on this alternating destination test. Rendering remained limited to 25 loaded tiles. Cache hits avoid source reads but still require mesh assembly.
+
+The 156-centre sweep used a 640 by 400 headless browser. All centres settled with no failed tiles. The p95 and maximum settle times were 2292 and 3280 ms, including multiple jobs, browser polling and two animation callbacks. Peaks were 95 draws, 429865 triangles, 233 geometries, 23 textures and 36214352 JS heap bytes. This test visits tile centres directly. Many are off-road and this is not a traversal test. The separate road rides use keyboard input after initial positioning.
+
+Production preview verified all built geography against source bytes and rode from a Convention Centre launch. The 27 startup resources contain 290039 bytes before compression. The page resource timing counter excludes some worker traffic. Use the response counter in the profiled ride for local geography size. No WAN or phone throughput is inferred.
+
+### Tile encoding experiment
+
+Same records, per-tile gzip level 6 and lossless MessagePack round trip, bytes summed before HTTP headers. The first sample includes historical background tiles.
+
+| Dataset | JSON | MessagePack | gzip JSON | gzip MessagePack |
+|---|---:|---:|---:|---:|
+| Pilot 78 files | 333153 | 338173 | 121610 | 135439 |
+| Additional 120 files | 1678041 | 1615973 | 567643 | 582718 |
+
+Compressed JSON won both comparisons. Retain independently cacheable JSON with host compression where enabled. This test does not evaluate quantized schemas or archive range requests.
+
+### Continuous KN 5 Road endurance
+
+Two independent 1801-second sessions followed the same mapped carriageway from X 491.78 toward X 857.30, crossing the original pilot boundary repeatedly. One initial placement was followed solely by simulated steering, pedaling and braking, including slow U-turns. Sessions overlapped each other and portions of the regression suite. Each used headless Edge at 640 by 400 with software fallback permitted. Tile transitions count centre changes including both the pilot and new region. The route repeats a connection and does not traverse all neighbourhoods.
+
+| Measurement | Initial cache | Final profiled build |
+|---|---:|---:|
+| Duration, seconds | 1801.015 | 1801.008 |
+| Distance, m | 11207.79 | 11205.12 |
+| Turns / centre changes | 27 / 57 | 27 / 57 |
+| Minimum speed after startup, m/s | 1.028 | 1.010 |
+| Callbacks per second | 59.34 | 59.35 |
+| Median / highest 30-second interval p95, ms | 16.8 / 17.0 | 16.8 / 17.0 |
+| Maximum frame interval, ms | 199.9 | 200.2 |
+| Sampled peak draws / triangles | 108 / 249571 | 108 / 249254 |
+| Sampled peak geometries / textures | 228 / 38 | 229 / 38 |
+| Tile jobs / cache hits / errors | 801 / 745 / 0 | 801 / 746 / 0 |
+| Final rolling tile p95, ms | 222.1 | 187.9 |
+
+The final run observed 57 geography responses totalling 600443 content-length bytes. CDP main-thread task time averaged 6.47 ms per callback after the first sample. This excludes worker CPU and GPU time. The main-thread JS heap ranged from 9.61 to 36.38 MB. Median usage in the first and last ten samples was 15.71 and 32.54 MB. It dropped to 10.3 MB at minute 29. The samples show collection cycles and do not rule out slow retention. The first run used browser performance.memory with a different scope. Do not compare heap totals between runs. Renderer counts are object counts, not VRAM.
+
+After both runs exited, the isolated six-second movement test measured 17.0 ms p95 over 350 frames, with 1539.8 ms initial tile p95. Cold loading sometimes exceeds budget even in isolation. Isolated long frames remain visible in the endurance data. Profile tile assembly, shader compilation and GC on real desktop and mobile hardware before increasing coverage. The Three.js chunk still triggers Vite's 500 kB warning. See README.md for physical test directions and commands. Raw logs remain local. Recompute summaries with py tools/report_city.py.

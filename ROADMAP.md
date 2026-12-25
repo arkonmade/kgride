@@ -71,3 +71,7 @@ The following order is fixed. Candidate exits are tests of continuity at the cur
 | 5 | Kanombe and Kigali International Airport surroundings | Recompute east exits from Remera and exclude restricted airport access |
 
 Run py tools/exits.py against the accepted coverage before importing. tools/exits.json contains 12 north, 11 east, 9 west and 16 south crossings from the current KG 2 Avenue component. The graph uses matching endpoints, ignores direction and requires an estimated width of at least four metres inside and six metres at a named edge. It cannot establish access rights or collision-free passage. Require an adjacent tile, a matching road crossing, shared terrain samples, owner approval and a continuous test ride before accepting each addition. No download or runtime configuration for the next batch has been activated.
+
+### 4.5 | Scaling validation completed, owner review pending
+
+All 156 tile centres loaded in the browser. Both continuous KN 5 Road sessions exceeded 30 minutes. See PERFORMANCE.md for measured stalls, memory and loading limitations. Physical device testing is outstanding. No additional region or Phase 5 work is authorized by these results.

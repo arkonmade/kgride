@@ -8,7 +8,9 @@ import {
 } from "node:fs";
 import assert from "node:assert/strict";
 const film = process.argv.includes("--film");
-const mode = film ? "video" : "soak";
+const extended = process.argv.includes("--city");
+const profile = extended && process.argv.includes("--profile");
+const mode = film ? "video" : profile ? "profile" : extended ? "city" : "soak";
 mkdirSync("data", { recursive: true });
 const path = new Map();
 for (const key of ["-1_-1", "-1_0"]) {
@@ -21,12 +23,27 @@ for (const key of ["-1_-1", "-1_0"]) {
     }
   }
 }
-const points = [...path].sort((a, b) => a[0] - b[0]);
-assert.equal(points.length, 15);
+const pilot = [...path].sort((a, b) => a[0] - b[0]);
+assert.equal(pilot.length, 15);
+const points = extended
+  ? [
+      [491.78, -436.69],
+      [562.12, -410.69],
+      [583.59, -402.89],
+      [601.62, -394.58],
+      [672.53, -357.68],
+      [707.41, -334.79],
+      [714.1, -330.06],
+      [744.6, -307.79],
+      [817.22, -245.22],
+      [839.53, -226.77],
+      [857.3, -213.58],
+    ]
+  : pilot;
 const server = await createServer({
   server: {
     host: "127.0.0.1",
-    port: film ? 5175 : 5174,
+    port: film ? 5175 : profile ? 5176 : 5174,
     strictPort: true,
     hmr: false,
     watch: null,
@@ -48,6 +65,18 @@ try {
     viewport: film ? { width: 1280, height: 720 } : { width: 640, height: 400 },
   });
   const errors = [];
+  const cdp = await p.context().newCDPSession(p);
+  let assetBytes = 0,
+    assetCount = 0;
+  if (profile) {
+    await cdp.send("Performance.enable");
+    p.on("response", async (response) => {
+      if (!/\/(world|city)\/.*\.json$/.test(response.url())) return;
+      const size = await response.headerValue("content-length");
+      assetBytes += Number(size) || 0;
+      assetCount++;
+    });
+  }
   p.on("pageerror", (e) => {
     console.error(e);
     errors.push(e.message);
@@ -62,9 +91,23 @@ try {
     appendFileSync("data/kg2.webm", Buffer.from(s, "base64")),
   );
   if (film) writeFileSync("data/kg2.webm", "");
-  const log = "data/" + mode + "22.jsonl";
+  const log = "data/" + mode + (extended ? "4" : "22") + ".jsonl";
   writeFileSync(log, "");
-  await p.exposeFunction("report", (stats) => {
+  await p.exposeFunction("report", async (stats) => {
+    if (profile) {
+      const { metrics } = await cdp.send("Performance.getMetrics");
+      const m = Object.fromEntries(
+        metrics.map(({ name, value }) => [name, value]),
+      );
+      Object.assign(stats, {
+        assetBytes,
+        assetCount,
+        taskSeconds: m.TaskDuration,
+        scriptSeconds: m.ScriptDuration,
+        heap: m.JSHeapUsedSize,
+      });
+    }
+
     appendFileSync(log, JSON.stringify(stats) + "\n");
     console.log(
       mode,
@@ -77,11 +120,15 @@ try {
   });
   await p.goto(server.resolvedUrls.local[0] + "?bench");
   await p.waitForFunction(() => window.rideTest?.stats().ready);
-  await p.evaluate(([z, x]) => window.rideTest.visit(x, z), points[0]);
+  await p.evaluate(
+    ([z, x]) => window.rideTest.visit(x, z),
+    extended ? [...points[0]].reverse() : points[0],
+  );
   await p.waitForFunction(() => window.rideTest.stats().ready);
   await p.waitForTimeout(1800);
   const result = await p.evaluate(
-    async ({ points, film }) => {
+    async ({ points, film, extended }) => {
+      performance.setResourceTimingBufferSize(5000);
       const api = window.rideTest;
       const active = new Set();
       function key(code, on) {
@@ -138,7 +185,11 @@ try {
         const times = [];
         function frame(now) {
           const state = api.stats(),
-            { x, z, yaw, speed, distance, center } = state;
+            { yaw, speed, distance, center } = state,
+            x = extended ? state.z : state.x,
+            z = extended ? state.x : state.z;
+          const lo = points[0][0],
+            hi = points.at(-1)[0];
           const ms = now - start;
           if (old && old !== center) tiles++;
           old = center;
@@ -150,12 +201,16 @@ try {
             previousDistance = distance;
           }
           if (ms > 4000) minSpeed = Math.min(minSpeed, speed);
-          const end = film ? z >= 195.8 : ms >= 901000;
+          const end = film ? z >= 195.8 : ms >= (extended ? 1801000 : 901000);
           const failed = now - last > 6000 || state.errors > 0;
           if (ms >= reportAt || end || failed) {
             times.sort((a, b) => a - b);
             const report = {
               ...state,
+              heap: performance.memory?.usedJSHeapSize,
+              transfer: performance
+                .getEntriesByType("resource")
+                .reduce((a, r) => a + r.transferSize, 0),
               seconds: ms / 1000,
               tiles,
               turns,
@@ -174,22 +229,25 @@ try {
               return;
             }
           }
-          if (!film && (dir > 0 ? z > 182 : z < -195)) {
+          if (!film && (dir > 0 ? z > hi - 14 : z < lo + 14)) {
             dir = -dir;
             turns++;
           }
-          const target = Math.min(195.98, Math.max(-208.02, z + dir * 7));
-          const angle = Math.atan2(x - xAt(target), z - target) - yaw;
+          const target = Math.min(hi, Math.max(lo, z + dir * 7));
+          const angle =
+            (extended
+              ? Math.atan2(z - target, x - xAt(target))
+              : Math.atan2(x - xAt(target), z - target)) - yaw;
           const delta = Math.atan2(Math.sin(angle), Math.cos(angle));
           const error = Math.abs(delta);
-          const nearEnd = !film && (dir > 0 ? z > 168 : z < -181);
+          const nearEnd = !film && (dir > 0 ? z > hi - 28 : z < lo + 28);
           const limit =
             nearEnd || error > 0.7 ? 1.05 : error > 0.34 ? 3.6 : film ? 7.3 : 8;
           key("KeyW", speed < limit);
           key("KeyS", speed > limit + 0.45);
           key("KeyA", delta > 0.04);
           key("KeyD", delta < -0.04);
-          if (z >= -208.02 && z <= 195.98)
+          if (z >= lo && z <= hi)
             maxError = Math.max(maxError, Math.abs(x - xAt(z)));
           requestAnimationFrame(frame);
         }
@@ -202,13 +260,17 @@ try {
       }
       return finish;
     },
-    { points, film },
+    { points, film, extended },
   );
   console.log(result);
   assert.deepEqual(errors, []);
   assert(result.finished);
   if (!film)
-    assert(result.seconds >= 900 && result.tiles >= 10 && result.minSpeed > 0);
+    assert(
+      result.seconds >= (extended ? 1800 : 900) &&
+        result.tiles >= 10 &&
+        result.minSpeed > 0,
+    );
 } finally {
   await browser.close();
   await server.close();
