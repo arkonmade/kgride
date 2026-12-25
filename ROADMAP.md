@@ -57,3 +57,17 @@ The owner approved Phase 4 from 457abf3. The archived pilot remains the regressi
 - 4.1 introduced a versioned manifest, metric region lookup, spatial indexes and predictive loading. Keep JSON after the tile pack comparison.
 - 4.2 added the configurable Python extraction and compilation pipeline, identifiers and seam tests.
 - 4.3 connects the pilot, Kigali Convention Centre, Kigali Heights and approach roads within 156 tiles. The mapped rectangle covers 9.75 square kilometres. No additional neighbourhood batch is approved.
+
+### 4.4 | Subsequent regions prepared, pending owner review
+
+The following order is fixed. Candidate exits are tests of continuity at the current edge. They do not establish a surveyed route to each destination.
+
+| Order | Target | Connection to validate before import |
+|---|---|---|
+| 1 | Kacyiru and Nyarutarama | Verify north KG 7 Avenue and east KG 9 Avenue against the adjoining extract |
+| 2 | Remera, Amahoro Stadium and BK Arena | Keep east KN 5 Road connected and verify both venue footprints |
+| 3 | Downtown Kigali and Imbuga City Walk | Trace west KN 3 Road or KN 7 Road, then check cycling permissions |
+| 4 | Nyamirambo | Recompute exits after downtown and join through that accepted area |
+| 5 | Kanombe and Kigali International Airport surroundings | Recompute east exits from Remera and exclude restricted airport access |
+
+Run py tools/exits.py against the accepted coverage before importing. tools/exits.json contains 12 north, 11 east, 9 west and 16 south crossings from the current KG 2 Avenue component. The graph uses matching endpoints, ignores direction and requires an estimated width of at least four metres inside and six metres at a named edge. It cannot establish access rights or collision-free passage. Require an adjacent tile, a matching road crossing, shared terrain samples, owner approval and a continuous test ride before accepting each addition. No download or runtime configuration for the next batch has been activated.
