@@ -36,6 +36,14 @@ try {
   await p.click("#pause");
   await p.click("#overview");
   await p.waitForSelector("#land:enabled");
+  if (stage >= 32) {
+    await p.goto("http://127.0.0.1:5173/?bench");
+    await p.waitForFunction(() => window.rideTest?.stats().ready);
+    const [x, y, z] = await p.evaluate(() => window.rideTest.stats().landmark);
+    assert(
+      Math.abs(x + 93.14) < 0.01 && Math.abs(z - 25.99) < 0.01 && y > 1400,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(stage, "passed", tries);
 } finally {

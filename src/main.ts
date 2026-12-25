@@ -142,6 +142,9 @@ async function start() {
         },
         stats: () => ({
           ...status(),
+          landmark: scene
+            .getObjectByName("Embassy of T?rkiye")
+            ?.position.toArray(),
           ...renderer.info.memory,
           calls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,

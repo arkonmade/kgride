@@ -1,3 +1,4 @@
+import { landmarks } from "./landmarks";
 import { finish } from "./materials";
 import { sampler, baseGrid, refine } from "./elevation";
 import { environment } from "./environment";
@@ -18,6 +19,7 @@ export interface MapData {
 export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   data.grid = baseGrid(data.grid, data.edges);
   const height = sampler(data.grid);
+  const sites = landmarks(scene, height);
   data.roads = [];
   const fallback = new Map<string, ReturnType<typeof surface>>();
   for (let i = -6; i < 6; i++)
@@ -115,6 +117,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       .map(Number)
       .map((n: number) => n * 250);
     refine(data.grid, x, z, m.relief);
+    sites.update();
     const group = new T.Group();
     const g = new T.BufferGeometry();
     for (const name of ["position", "normal", "color", "finishId"])
@@ -213,6 +216,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   }
   function blocked(x: number, z: number) {
     if (
+      sites.blocked(x, z) ||
       Math.max(Math.abs(x), Math.abs(z)) > 730 ||
       !loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level
     )

@@ -13,3 +13,7 @@
 ## Reference material only
 
 Owner-supplied Google Maps screenshots and video of KN 5 Road and RN3 plus kcc.jpg informed curb contrast, paint, paving, palms and glazed facades. Redistribution rights are unverified. Keep these files local and outside builds. They do not establish exact KG 2 Avenue features. Bike NYC is a benchmark only. No code or media was imported from it.
+
+## Phase 3 landmark audit
+
+The pilot contains the named OSM footprints of the embassies of T\u00fcrkiye and Qatar, The Nest and Switch. Overture also places the Turkish Embassy at X -93.14, Z 25.99 within its named footprint in -1_0. This is the first registry entry. The existing OSM building supplies collision. Arkon Studio generated the rooftop mast, emblem texture and folded flag in landmarks.ts. Mast position, dimensions and facade styling are illustrative. No third-party model is bundled. Other labels such as Rwanda Arts Initiative lack matching named footprints in the enriched tiles. Neither the Convention Centre nor a stadium was established by this audit as a valid pilot placement.
