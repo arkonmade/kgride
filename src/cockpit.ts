@@ -27,7 +27,7 @@ export function cockpit(
   });
   const mount = new T.Group();
   mount.position.set(0, -0.34, -0.575);
-  mount.rotation.x = -0.64;
+  mount.rotation.x = 0.75;
   bars.add(mount);
   function part(w: number, h: number, d: number, y: number, color: number) {
     const part = new T.Mesh(

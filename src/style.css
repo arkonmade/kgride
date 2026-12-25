@@ -270,3 +270,79 @@ body[data-mode="descent"] :is(#search, #flightTools, #land, #hint) {
     margin: 2px 0;
   }
 }
+
+#menu {
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  max-height: 80dvh;
+  overflow: auto;
+}
+#menu h2 {
+  margin: 0 0 12px;
+}
+#resume {
+  color: #c4fa69;
+}
+#volume {
+  width: 40%;
+}
+.settings {
+  margin: 10px 0;
+  border-block: 1px solid #ffffff29;
+  padding: 10px 0;
+}
+select,
+#link {
+  background: #102326;
+  color: white;
+  padding: 8px;
+  border: 1px solid #ffffff50;
+  border-radius: 8px;
+}
+#link {
+  width: 90%;
+}
+#flight label {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #cddedb;
+}
+:focus-visible {
+  outline: 3px solid #ffcb65;
+  outline-offset: 2px;
+}
+#flight {
+  max-height: 84dvh;
+  overflow: auto;
+}
+@media (max-width: 540px) {
+  #flight {
+    box-sizing: border-box;
+    left: 4%;
+    width: 92%;
+  }
+  #flight h1 {
+    font-size: 21px;
+  }
+  #map {
+    width: 84px;
+  }
+}
+@media (max-height: 470px) {
+  #flight {
+    bottom: 22px;
+    padding: 8px;
+  }
+  #flight small {
+    display: none;
+  }
+  #flight button {
+    padding: 7px 12px;
+  }
+  #search {
+    margin: 0;
+  }
+}

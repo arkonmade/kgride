@@ -161,8 +161,9 @@ async function start() {
     });
   let steering = 0,
     lean = 0;
+  let startPose = data.spawn;
   function reset() {
-    [x, z, yaw] = data.spawn;
+    [x, z, yaw] = startPose;
     view.reset();
     steering = lean = speed = distance = next = 0;
     keys.clear();
@@ -175,15 +176,51 @@ async function start() {
     data,
     terrain,
     (p) => {
+      startPose = p;
       reset();
-      [x, z, yaw] = p;
     },
     keys,
   );
+  el("restart").onclick = () => {
+    reset();
+    el("resume").click();
+  };
+  el("quality").onchange = () => {
+    const high = (el("quality") as HTMLSelectElement).value === "high";
+    renderer.setPixelRatio(Math.min(devicePixelRatio, high ? 1.5 : 0.85));
+    renderer.shadowMap.enabled = high;
+    renderer.shadowMap.needsUpdate = true;
+    resize();
+  };
+  el("full").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      el("full").textContent = "Fullscreen unavailable";
+    }
+  };
+  el("share").onclick = async () => {
+    const link = el("link") as HTMLInputElement;
+    link.value =
+      location.origin +
+      location.pathname +
+      "?at=" +
+      x.toFixed(2) +
+      "," +
+      z.toFixed(2);
+    link.hidden = false;
+    link.select();
+    try {
+      await navigator.clipboard.writeText(link.value);
+    } catch {
+      link.focus();
+    }
+  };
   const map = navigation(data, terrain, tour);
   const mix = sound();
   const monitor = diagnostics(renderer, status);
-  function location() {
+  function updateLocation() {
     let best = Infinity,
       street = "Kimihurura";
     for (const [a, b, c, d, , name] of data.roads) {
@@ -230,7 +267,17 @@ async function start() {
       );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
       const { grade } = state;
-      view.update(dt, x, z, yaw, steering, speed, distance, lean, grade);
+      view.update(
+        dt,
+        x,
+        z,
+        yaw,
+        steering,
+        tour.reduced ? 0 : speed,
+        tour.reduced ? 0 : distance,
+        tour.reduced ? 0 : lean,
+        grade,
+      );
       el("hud").dataset.heading = String(
         Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
       );
@@ -243,7 +290,7 @@ async function start() {
         Math.round(100 * grade) +
         "%";
       if (now >= next) {
-        location();
+        updateLocation();
         next = now + 300;
       }
     }

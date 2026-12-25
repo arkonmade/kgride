@@ -17,3 +17,5 @@ Owner-supplied Google Maps screenshots and video of KN 5 Road and RN3 plus kcc.j
 ## Phase 3 landmark audit
 
 The pilot contains the named OSM footprints of the embassies of T\u00fcrkiye and Qatar, The Nest and Switch. Overture also places the Turkish Embassy at X -93.14, Z 25.99 within its named footprint in -1_0. This is the first registry entry. The existing OSM building supplies collision. Arkon Studio generated the rooftop mast, emblem texture and folded flag in landmarks.ts. Mast position, dimensions and facade styling are illustrative. No third-party model is bundled. Other labels such as Rwanda Arts Initiative lack matching named footprints in the enriched tiles. Neither the Convention Centre nor a stadium was established by this audit as a valid pilot placement.
+
+Phase 3 cockpit fittings, map drawing and filtered wind, chain and foliage sounds are generated locally by Arkon Studio. No third-party recordings, external map tiles or music are used. The optional GLTFLoader ships under the Three.js MIT license.

@@ -37,14 +37,28 @@
         ><button id="right" aria-label="Rotate right">&#8635;</button>
       </div>
       <div role="status" id="progress">Preparing streets...</div>
-      <button id="land">Start ride</button>
+      <label><input id="reduce" type="checkbox" /> Reduce motion</label>
+      <button id="land" disabled>Start ride</button>
     </div>
     <button id="pause">Pause</button>
     <div id="menu" hidden>
       <h2>Ride paused</h2>
       <div>
-        <button id="audio" aria-pressed="false">Sound off</button
+        <button id="audio" aria-pressed="false">Enable sound</button
         ><input type="range" aria-label="Volume" id="volume" value="35" />
+      </div>
+      <div class="settings">
+        <label
+          >Graphics
+          <select id="quality">
+            <option value="high">High</option>
+            <option value="low">Economy</option>
+          </select></label
+        >
+        <button id="full">Fullscreen</button>
+        <button id="share">Share location</button
+        ><input id="link" readonly hidden aria-label="Location link" />
+        <button id="restart">Restart</button>
       </div>
       <button id="resume">Resume</button><button id="overview">Overview</button>
     </div>

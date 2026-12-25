@@ -1,4 +1,4 @@
-# KGRide v0.1 - Phase 2.1 | Arkon Studio
+# KGRide v0.1 - Phase 3 | Arkon Studio
 
 
 A local first-person cycling pilot in Kimihurura, Kigali. Compiled data is in public/world. No API keys or Python setup are needed to ride.
@@ -46,3 +46,11 @@ The current compiler additionally reads data/dem.tif, downloading the public Cop
 ## Phase 2.2 local review
 
 Run npm.cmd run dev on loopback and open [KG 2 comparison and ride](http://127.0.0.1:5173/tools/corridor.html). Press P in the simulator or [open diagnostics](http://127.0.0.1:5173/?perf). See [acceptance instructions](ACCEPTANCE.md) and [asset register](ASSETS.md). Captures remain in ignored data/ and are absent from production builds.
+
+## Explore Kimihurura
+
+Drag the city to pan. Use the wheel or +/- to zoom and the curved arrows to rotate. Click a road or the north-up minimap, or search for a listed place and press Enter. Select Start ride when the nearby road is ready. Reduce motion skips descent and suppresses cycling bob and roll. Open /?ride for immediate cycling at the original spawn.
+
+While riding, drag the scene to look around and release to recenter. R resets to the chosen start. Pause or Escape opens sound, volume, graphics, fullscreen, share, restart and overview controls. Sound starts disabled. Economy limits pixel ratio and turns shadows off. Share location displays a link and attempts to copy it. The receiving device needs access to the same server. A loopback link only works locally.
+
+For local review with Vite running use node tools/explore.mjs 35 and node tools/demo.mjs. The scripts write ignored data/phase35-*.png, data/arrival.webm and data/freelook.webm. The two silent canvas recordings omit HTML controls. [Overview](http://127.0.0.1:5173/data/phase35-overview.png), [portrait](http://127.0.0.1:5173/data/phase35-welcome.png), [arrival](http://127.0.0.1:5173/data/arrival.webm), [free-look](http://127.0.0.1:5173/data/freelook.webm).

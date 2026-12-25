@@ -68,29 +68,35 @@ export function navigation(
       c.lineTo(d, e);
       c.stroke();
     }
-    c.font = "bold 21px system-ui";
-    c.lineWidth = 5;
-    c.strokeStyle = "#102b30";
-    let count = 0;
+    const compact = map.clientWidth < 130;
+    let nearest = "";
     for (const [a, b, n] of places
       .filter(([a, b]) => Math.hypot(x - a, z - b) < 155)
       .sort(
         ([a, b], [u, v]) => Math.hypot(x - a, z - b) - Math.hypot(x - u, z - v),
       )) {
+      nearest ||= n;
       c.fillStyle = "#ffbf75";
       c.beginPath();
-      c.arc(a, b, 5, 0, 7);
+      c.arc(a, b, compact ? 9 : 6, 0, 7);
       c.fill();
-      if (count++ < 2) {
-        const left = Math.max(x - 165, Math.min(x + 10, a - 40));
-        c.fillStyle = "white";
-        c.strokeText(n, left, b - 12, 150);
-        c.fillText(n, left, b - 12, 150);
-      }
     }
     c.restore();
     c.fillStyle = "white";
-    c.fillText("N", 166, 28);
+    c.strokeStyle = "#102b30";
+    c.lineWidth = 8;
+    c.textAlign = "center";
+    c.font = "bold " + (compact ? 44 : 29) + "px system-ui";
+    c.strokeText("N", 180, 49);
+    c.fillText("N", 180, 49);
+    c.font = "bold " + (compact ? 38 : 24) + "px system-ui";
+    const label =
+      nearest.length > (compact ? 10 : 19)
+        ? nearest.slice(0, compact ? 9 : 18) + "\u2026"
+        : nearest;
+    c.strokeText(label, 180, 282, 244);
+    c.fillText(label, 180, 282, 244);
+    map.title = nearest;
     c.save();
     c.translate(180, 180);
     c.rotate(-(overview ? tour.angle : yaw));

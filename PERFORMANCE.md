@@ -72,3 +72,11 @@ Headless Edge regression rerun during endurance testing
 - Avenue test finished 1109.58 m across seven tile centres in 107.08 s, 6348 frames, 16.8 ms p95.
 - Injected HTTP 503 followed by incomplete JSON. Movement stayed blocked through both failures. Attempt three restored motion, 25 tiles and zero pending retries. The diagnostics toggle passed.
 - Frame callbacks and renderer object counts cannot establish physical GPU throughput or exclude all memory leaks. See [acceptance](ACCEPTANCE.md) for device checks and endurance results.
+
+## Phase 3 | Local Edge regression
+
+Compared with 801e0a2, spawn changed from 92 to 96 draws, 475758 to 475894 triangles, 90 to 94 geometries and stayed at 26 textures. Five return samples each showed 94 geometries and 20 textures. Initial tile p95 in this sample was 1329 ms versus 799 ms in the earlier comparison and 1205 ms during its concurrent rerun. Startup timing varies with load. This sample warrants further profiling.
+
+The browser ride crossed seven centres over 1109.55 m in 107.90 seconds with 6308 frames and 16.8 ms p95. Smoke cadence was 60.07 Hz desktop and 60.17 Hz portrait. These callback rates do not establish physical device performance. The final map label and cockpit angle adjustments followed the long avenue sample. The 15-minute endurance result above belongs to Phase 2.2.
+
+Production JS changed from 24.93 to 37.42 kB for the application and from 496.25 to 546.01 kB for Three.js. Vite warns about the latter exceeding 500 kB. GLTFLoader adds a lazy 43.88 kB chunk. No new world payloads. Local tests covered overview and shared-destination 503 recovery, malformed riding tile recovery, pause, reset, search, sharing, reduced motion, quality selection, free-look and opt-in audio state. Physical speaker quality, fullscreen behavior across browsers and real GLB placement remain unverified.

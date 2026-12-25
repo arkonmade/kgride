@@ -10,6 +10,8 @@ export function flight(
   land: (p: Pose) => void,
   keys: Set<string>,
 ) {
+  const reduced = get("reduce") as HTMLInputElement;
+  reduced.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pending = false;
   let mode = "overview",
     target: Pose = data.spawn,
@@ -25,6 +27,7 @@ export function flight(
   pin.renderOrder = 10;
   camera.parent!.add(pin);
   const set = (m: string) => {
+    get("link").hidden = true;
     mode = m;
     keys.clear();
     document.body.dataset.mode = m;
@@ -71,6 +74,7 @@ export function flight(
   let drag: { x: number; z: number; u: number; v: number } | undefined;
   canvas.addEventListener("pointerdown", (e) => {
     if (mode !== "overview") return;
+    pending = false;
     canvas.setPointerCapture(e.pointerId);
     drag = { x: target[0], z: target[1], u: e.clientX, v: e.clientY };
   });
@@ -90,7 +94,11 @@ export function flight(
     if (!drag || mode !== "overview") return;
     const click = Math.hypot(e.clientX - drag.u, e.clientY - drag.v) < 5;
     drag = undefined;
-    if (!click) return select(target[0], target[1]);
+    if (!click) {
+      pending = true;
+      street = "";
+      return;
+    }
     const ray = new T.Raycaster();
     ray.setFromCamera(
       new T.Vector2(
@@ -122,12 +130,33 @@ export function flight(
   });
   get("overview").onclick = () => select(camera.position.x, camera.position.z);
   get("land").onclick = () => {
-    if (mode === "overview") {
+    if (
+      mode === "overview" &&
+      street &&
+      world.status().ready &&
+      !world.blocked(target[0], target[1])
+    ) {
       elapsed = 0;
       set("descent");
     }
   };
+  const coords = new URLSearchParams(location.search)
+    .get("at")
+    ?.split(",")
+    .map(Number);
+  if (
+    coords?.length === 2 &&
+    coords.every((n) => Number.isFinite(n) && Math.abs(n) <= 730)
+  ) {
+    target = [coords[0], coords[1], 0];
+    pending = true;
+    street = "";
+    set("overview");
+  }
   return {
+    get reduced() {
+      return reduced.checked;
+    },
     select,
     get target() {
       return target;
@@ -169,7 +198,11 @@ export function flight(
             : mode === "descent"
               ? "Descending..."
               : street;
-      if (mode === "descent" && valid) elapsed += dt;
+      if (mode === "descent" && !valid) {
+        elapsed = 0;
+        set("overview");
+      }
+      if (mode === "descent" && valid) elapsed += reduced.checked ? 3 : dt;
       const f = T.MathUtils.smootherstep(elapsed, 0, 2.5),
         h = world.height(x, z);
       pin.position.set(x, h + 5, z);

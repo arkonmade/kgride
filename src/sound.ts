@@ -49,7 +49,7 @@ export function sound() {
     audio ??= create();
     enabled = !enabled;
     if (enabled) await audio.ctx.resume();
-    toggle.textContent = enabled ? "Mute" : "Sound off";
+    toggle.textContent = enabled ? "Mute" : "Enable sound";
     toggle.setAttribute("aria-pressed", String(enabled));
   };
   return (riding: boolean, speed: number, distance: number) => {

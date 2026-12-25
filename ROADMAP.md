@@ -40,4 +40,14 @@ Phase 2 is preserved at local checkpoint 9a33b66. The refinement adds surface sh
 
 ## Phase 2.2 review
 
-Phase 2.1 checkpoint 4cd87d9 is the comparison baseline. Phase 2.2 Final Visual Acceptance is a proposed refinement within Phase 2, awaiting owner review of the [KG 2 corridor](ACCEPTANCE.md). The owner subsequently accepted Phase 2 at 801e0a2 and authorized Phase 3.
+The owner accepted the [KG 2 corridor](ACCEPTANCE.md) at 801e0a2 and authorized Phase 3.
+
+## Phase 3 implementation | Owner review pending
+
+- 3.1 Interactive City Overview. Camera states, road selection and landing checks.
+- 3.2 Landmark Engine. Registry, model loader and original embassy detail.
+- 3.3 Navigation. Interactive north-up map and place search.
+- 3.4 Immersive Cycling. Free-look, cockpit and opt-in audio.
+- 3.5 Product Experience. Welcome, pause, graphics, motion, fullscreen and sharing.
+
+The original pilot remains fixed. Phase 4 requires separate authorization.

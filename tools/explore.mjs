@@ -44,6 +44,21 @@ try {
   await p.click("#resume");
   await shot("ride");
   await p.click("#pause");
+  if (stage >= 35) {
+    await p.selectOption("#quality", "low");
+    await p.click("#share");
+    const link = await p.inputValue("#link");
+    assert(link.includes("?at="));
+    await shot("pause");
+    await p.click("#restart");
+    await p.click("#pause");
+    await p.goto(link);
+    await p.waitForSelector("#land:enabled");
+    await p.check("#reduce");
+    await p.click("#land");
+    await p.waitForSelector("body[data-mode=riding]");
+    await p.click("#pause");
+  }
   await p.click("#overview");
   await p.waitForSelector("#land:enabled");
   if (stage >= 32) {
@@ -66,6 +81,26 @@ try {
     assert(
       Math.abs(x + 93.14) < 0.01 && Math.abs(z - 25.99) < 0.01 && y > 1400,
     );
+  }
+  if (stage >= 35) {
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.goto("http://127.0.0.1:5173/");
+    await p.waitForSelector("#land:enabled");
+    await shot("welcome");
+    let attempts = 0;
+    await p.route("**/world/-3_-3.json", (r) =>
+      ++attempts === 1 ? r.fulfill({ status: 503 }) : r.continue(),
+    );
+    await p.goto("http://127.0.0.1:5173/?at=-602,-534");
+    await p.getByText(/Retrying/).waitFor();
+    assert(await p.isDisabled("#land"));
+    await p.waitForSelector("#land:enabled");
+    assert.match(await p.innerText("#progress"), /KG 666 Street/);
+    await p.click("#land");
+    await p.waitForSelector("body[data-mode=riding]");
+    assert.match(await p.innerText("#street"), /KG 666 Street/);
+    assert.equal(attempts, 2);
+    await shot("remote");
   }
   assert.deepEqual(errors, []);
   console.log(stage, "passed", tries);
