@@ -1,0 +1,76 @@
+﻿"""Run from the repository root. X east, Z south, metres."""
+import json, math, sys, urllib.request
+from pathlib import Path
+import xml.etree.ElementTree as ET
+sys.path.insert(0,"data/libs")
+from PIL import Image
+
+cache=Path("data")
+cache.mkdir(exist_ok=True)
+out=Path("public/world")
+out.mkdir(parents=True,exist_ok=True)
+def source(name,url):
+    f=cache/name
+    if not f.exists():
+        with urllib.request.urlopen(url,timeout=90) as r:
+            f.write_bytes(r.read())
+    return f
+
+root=ET.parse(source("map.osm","https://api.openstreetmap.org/api/0.6/map?bbox=30.077,-1.962,30.091,-1.948")).getroot()
+dem=Image.open(source("terrain.png","https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2390/2070.png")).convert("RGB")
+def project(lon,lat):
+    return [round((lon-30.084)*111255,2),round((-1.955-lat)*110575,2)]
+
+def altitude(x,z):
+    lat=math.radians(-1.955-z/110575)
+    u=((30.084+x/111255)/360*4096+2048-2390)*256-.5
+    v=(2048-math.asinh(math.tan(lat))*2048/math.pi-2070)*256-.5
+    total=0
+    for i in (int(u),int(u)+1):
+        for j in (int(v),int(v)+1):
+            r,g,b=dem.getpixel((i,j))
+            total+=(r*256+g+b/256-32768)*(1-abs(i-u))*(1-abs(j-v))
+    return round(total,2)
+
+grid=[altitude(x,z) for z in range(-1500,1501,25) for x in range(-1500,1501,25)]
+assert 900<min(grid)<max(grid)<2200
+nodes={n.get("id"):project(float(n.get("lon")),float(n.get("lat"))) for n in root.findall("node")}
+tiles={f"{i}_{j}":[] for i in range(-3,3) for j in range(-3,3)}
+roads=[]
+starts=[]
+trees=[]
+for n in root.findall("node"):
+    if n.find("tag[@v='tree']") is not None: trees.append(nodes[n.get("id")])
+for w in root.findall("way"):
+    t={a.get("k"):a.get("v") for a in w.findall("tag")}
+    pts=[nodes[n.get("ref")] for n in w.findall("nd")]
+    if "building" in t and len(pts)>=4 and pts[0]==pts[-1]:
+        pts.pop()
+        x,z=[sum(a)/len(a) for a in zip(*pts)]
+        key=f"{int(x//250)}_{int(z//250)}"
+        if key not in tiles: continue
+        seed=int(w.get("id"))%97
+        try: h=float(t["height"].rstrip(" m")) if "height" in t else 3.3*float(t.get("building:levels",1+seed%3))
+        except ValueError: h=5
+        tiles[key].append([pts,round(max(3,min(90,h)),1),seed])
+    kind=t.get("highway")
+    if not kind or kind=="steps": continue
+    width={"primary":10,"trunk":10,"secondary":8,"residential":6,"footway":2,"path":2,"cycleway":2}.get(kind,4)
+    name=t.get("name","")
+    for a,b in zip(pts,pts[1:]):
+        if a==b or max(map(abs,a+b))>1400: continue
+        roads.append([*a,*b,width,name])
+        x,z=[(i+j)/2 for i,j in zip(a,b)]
+        if name and width>=6 and math.dist(a,b)>25:
+            starts.append((math.hypot(x,z),x,z,math.atan2(a[0]-b[0],a[1]-b[1]),name))
+_,x,z,yaw,name=min(starts)
+places=[]
+if (cache/"places.json").exists():
+    places=[[*project(lon,lat),json.loads(label)["primary"] if label.startswith("{") else label] for lon,lat,label in json.loads((cache/"places.json").read_text()) if label]
+def save(key,obj):
+    (out/(key+".json")).write_text(json.dumps(obj,separators=(",",":"),allow_nan=False))
+for k,v in tiles.items(): save(k,v)
+assert len(roads)>100 and sum(map(len,tiles.values()))>500
+save("map",dict(grid=grid,roads=roads,spawn=[x,z,yaw],trees=trees,places=places))
+print(min(grid),max(grid),len(roads),sum(map(len,tiles.values())),len(trees),len(places),name,x,z)
+

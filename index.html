@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>KGRide · Kimihurura | Arkon Studio</title>
+  </head>
+  <body>
+    <header>
+      <strong>KG<span>Ride</span></strong> Kigali &nbsp; / &nbsp; Kimihurura
+    </header>
+    <button id="reset" aria-label="Reset ride">↺ Reset</button>
+    <section id="hud">
+      <div id="street">Loading Kigali…</div>
+      <div id="place"></div>
+      <b id="speed">0</b> km/h
+      <div id="stats"></div>
+    </section>
+    <aside>WASD or arrows · R to reset</aside>
+    <nav>
+      <button data-key="ArrowLeft" aria-label="Left">←</button
+      ><button data-key="ArrowRight" aria-label="Right">→</button
+      ><button data-key="ArrowDown" aria-label="Brake">↓</button
+      ><button data-key="ArrowUp" aria-label="Pedal">↑</button>
+    </nav>
+    <footer>
+      <a href="https://www.openstreetmap.org/copyright"
+        >© OpenStreetMap contributors</a
+      >
+      · <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> ·
+      <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+        >AWS Terrain</a
+      >
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
