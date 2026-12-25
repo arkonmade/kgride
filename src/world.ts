@@ -258,5 +258,12 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       }
     return false;
   }
-  return { height, stream, blocked, status };
+  return {
+    height,
+    stream,
+    blocked,
+    status,
+    streets: () => Array.from(loaded.values()).flatMap((t) => t.roads),
+    failing: () => [...wanted.keys()].some((k) => failures.has(k)),
+  };
 }

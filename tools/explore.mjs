@@ -1,0 +1,43 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+mkdirSync("data", { recursive: true });
+const stage = Number(process.argv[2] || 35);
+const browser = await chromium.launch({
+  channel: "msedge",
+  args: ["--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 980, height: 640 } });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  let tries = 0;
+  await p.route("**/world/-1_0.json", (r) =>
+    ++tries === 1 ? r.fulfill({ status: 503 }) : r.continue(),
+  );
+  await p.goto("http://127.0.0.1:5173/");
+  await p.getByText(/Retrying/).waitFor();
+  assert(await p.isDisabled("#land"));
+  await p.waitForSelector("#land:enabled");
+  await p.click("#in");
+  await p.click("#right");
+  await p.mouse.click(490, 320);
+  await p.waitForSelector("#land:enabled");
+  const shot = (name) =>
+    p.screenshot({ path: "data/phase" + stage + "-" + name + ".png" });
+  await shot("overview");
+  await p.click("#land");
+  await p.waitForSelector("body[data-mode=descent]");
+  await shot("flight");
+  await p.waitForSelector("body[data-mode=riding]");
+  await p.click("#pause");
+  await p.click("#resume");
+  await shot("ride");
+  await p.click("#pause");
+  await p.click("#overview");
+  await p.waitForSelector("#land:enabled");
+  assert.deepEqual(errors, []);
+  console.log(stage, "passed", tries);
+} finally {
+  await browser.close();
+}

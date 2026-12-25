@@ -25,7 +25,7 @@ try {
     });
     await p.goto("http://127.0.0.1:5173/");
     await p.waitForSelector("canvas");
-    await p.waitForTimeout(2500);
+    await p.locator("#land").click(); await p.waitForSelector("body[data-mode=riding]"); await p.waitForTimeout(2500);
     assert.deepEqual(errors, []);
     const metrics = await p.evaluate(async () => {
       const start = performance.now();

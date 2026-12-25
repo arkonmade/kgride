@@ -10,7 +10,7 @@
 6. Phase 6 — Performance and Public Beta
 7. Phase 7 — Commercial Launch
 
-Phase 1 is complete. Phase 2 is implemented with visual acceptance pending. Phase 2.1 — Visual Quality Refinement is the active milestone within Phase 2. Phases 3–7 are pending.
+Phases 1 and 2 are accepted. Phase 3 is authorized and active from 801e0a2. Phases 4 through 7 remain pending.
 
 The owner must approve any renaming, reordering, removal or introduction of major phases and advancement to the next major phase. Subphases and technical tasks are allowed within approved phases. Preserve geographical accuracy, performance and existing functionality. Create local Git checkpoints after verified milestones. No GitHub push or deployment without approval. Bike NYC remains the technical and visual benchmark. KGRide remains an independently developed product of Arkon Studio.
 

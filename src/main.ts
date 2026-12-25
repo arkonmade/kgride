@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { flight } from "./flight";
 import { advance } from "./bicycle";
 import { input } from "./input";
 import { cockpit } from "./cockpit";
@@ -121,9 +122,10 @@ async function start() {
   sun.shadow.bias = -0.0004;
   scene.add(sun.target);
   scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
-  const { height, stream, blocked, status } = world(scene, data, () => {
+  const terrain = world(scene, data, () => {
     renderer.shadowMap.needsUpdate = true;
   });
+  const { height, stream, blocked, status } = terrain;
   let [x, z, yaw] = data.spawn,
     speed = 0,
     distance = 0,
@@ -161,6 +163,17 @@ async function start() {
   }
   const { keys, held } = input(reset);
   const view = cockpit(camera, bars, height);
+  const tour = flight(
+    camera,
+    renderer.domElement,
+    data,
+    terrain,
+    (p) => {
+      reset();
+      [x, z, yaw] = p;
+    },
+    keys,
+  );
   const monitor = diagnostics(renderer, status);
   function location() {
     let best = Infinity,
@@ -195,31 +208,35 @@ async function start() {
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
-    stream(x, z);
-    const state = advance(
-      { x, z, yaw, speed, distance, steering, lean },
-      dt,
-      held,
-      height,
-      blocked,
-    );
-    ({ x, z, yaw, speed, distance, steering, lean } = state);
-    const { grade } = state;
-    view.update(dt, x, z, yaw, steering, speed, distance, lean, grade);
-    el("hud").dataset.heading = String(
-      Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
-    );
-    el("speed").textContent = Math.round(speed * 3.6).toString();
-    el("stats").textContent =
-      Math.round(distance) +
-      " m   /   " +
-      Math.round(height(x, z)) +
-      " m ASL   /   " +
-      Math.round(100 * grade) +
-      "%";
-    if (now >= next) {
-      location();
-      next = now + 300;
+    tour.update(dt);
+    bars.visible = tour.mode === "riding" || tour.mode === "pause";
+    if (tour.mode === "riding") {
+      stream(x, z);
+      const state = advance(
+        { x, z, yaw, speed, distance, steering, lean },
+        dt,
+        held,
+        height,
+        blocked,
+      );
+      ({ x, z, yaw, speed, distance, steering, lean } = state);
+      const { grade } = state;
+      view.update(dt, x, z, yaw, steering, speed, distance, lean, grade);
+      el("hud").dataset.heading = String(
+        Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
+      );
+      el("speed").textContent = Math.round(speed * 3.6).toString();
+      el("stats").textContent =
+        Math.round(distance) +
+        " m   /   " +
+        Math.round(height(x, z)) +
+        " m ASL   /   " +
+        Math.round(100 * grade) +
+        "%";
+      if (now >= next) {
+        location();
+        next = now + 300;
+      }
     }
     const sx = Math.round(x / 4) * 4,
       sz = Math.round(z / 4) * 4;

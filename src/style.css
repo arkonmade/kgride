@@ -148,3 +148,81 @@ nav {
     bottom: 24px;
   }
 }
+
+canvas {
+  touch-action: none;
+}
+body:not([data-mode="riding"]) :is(nav, aside, #hud, #pause, #reset) {
+  display: none;
+}
+#pause {
+  right: 125px;
+  top: 18px;
+}
+#flight,
+#menu {
+  position: absolute;
+  bottom: 34px;
+  left: 4%;
+  background: #0c2225f2;
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  padding: 20px;
+  width: min(300px, 82vw);
+  box-shadow: 0 12px 48px #00171940;
+}
+#flight button,
+#menu button {
+  position: static;
+  background: #284146;
+  margin: 3px;
+  padding: 11px 14px;
+}
+#flight #land {
+  background: #c4fa69;
+  color: #132928;
+  width: 100%;
+  margin: 10px 0 0;
+}
+button:disabled {
+  opacity: 0.5;
+}
+h1 {
+  font-size: 25px;
+  letter-spacing: -1px;
+  margin: 6px 0;
+}
+small {
+  letter-spacing: 2px;
+  color: #c4fa69;
+}
+#hint,
+#progress {
+  color: #c1d9d4;
+  font-weight: 400;
+}
+#flightTools {
+  margin: 10px 0;
+}
+@media (max-width: 650px) {
+  body[data-mode="riding"] header {
+    display: none;
+  }
+  #flight {
+    padding: 12px;
+  }
+  #pause {
+    right: 105px;
+  }
+}
+@media (max-height: 480px) {
+  #flight {
+    bottom: 24px;
+    padding: 10px;
+  }
+  #flight h1,
+  #hint,
+  header {
+    display: none;
+  }
+}
