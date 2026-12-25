@@ -51,3 +51,24 @@ The full spawn world grew 9.7 percent, including 18,365 bytes of skyline profile
 - A development-only readiness race allowed an empty queue to report ready before the first frame. After correction the transition harness measured 25 resident tiles at spawn and 86, 86, 86, 87, 87 geometries with 18 textures on all five returns. The 46.39 m ride logged 346 callbacks over 6.124 s and 16.8 ms p95. This passes the existing resource tolerance without establishing multi-hour stability.
 - Geography. The original 2,262 distinct road segments, 1,285 footprint rings and their seed/height values, original tree and place lists, spawn and all exported tile elevation samples passed tools/check_world.py. Existing controls and the 730 m axis limit remain unchanged.
 - Final avenue repeat with the readiness fix passed over seven tile centers. It covered 1109.68 m in 107.30 s with 6335 callbacks (59.04 per second) and 16.9 ms p95.
+
+## Phase 2.2 comparison against 4cd87d9
+
+Fixed camera and sun, 72 degree field of view, 1280 x 800. Values run from baseline to candidate. Triangle counts use the baseline with instrumentation enabled.
+
+| View | Draws | Triangles | Geometries | Textures |
+|---|---|---|---|---|
+| KG 2 spawn | 85 to 92 | 580546 to 475758 | 89 to 90 | 25 to 26 |
+| Bend | 80 to 87 | 529560 to 421888 | 91 to 92 | 25 to 26 |
+| Ridge | 82 to 90 | 522648 to 460174 | 95 to 96 | 23 to 24 |
+
+Spawn triangle count fell 18%. The extra surface and vegetation detail cost seven to eight draws per view. The asphalt adds 731707 bytes before transfer compression. Spawn geography increased from 252536 to 252940 bytes.
+
+Desktop and portrait smoke test callback rates went from 60.11 and 60.08 Hz to 58.43 and 60.06 Hz. A repeat during the long ride gave 58.11 and 60.07 Hz. Initial 25-job tile p95 increased from 601 to 799 ms, reaching 1205 ms in the concurrent rerun. These are single samples including worker startup, sensitive to machine load. Through ridge, total tile jobs went from 38 to 36 with six cache hits. The 11 follow-up jobs required five source reads. The existing two-ring loader remains in place.
+
+Headless Edge regression rerun during endurance testing
+
+- Ten forced transitions, five returns. Geometry counts were 87, 88, 88, 88, 88 with 19 textures each. The subsequent keyboard test traveled 46.58 m with 16.8 ms p95 over 360 frames.
+- Avenue test finished 1109.58 m across seven tile centres in 107.08 s, 6348 frames, 16.8 ms p95.
+- Injected HTTP 503 followed by incomplete JSON. Movement stayed blocked through both failures. Attempt three restored motion, 25 tiles and zero pending retries. The diagnostics toggle passed.
+- Frame callbacks and renderer object counts cannot establish physical GPU throughput or exclude all memory leaks. See [acceptance](ACCEPTANCE.md) for device checks and endurance results.

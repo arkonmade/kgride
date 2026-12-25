@@ -37,3 +37,9 @@ src/main.ts integrates grade, pedaling, braking and drag. Damped steering feeds 
 [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), tile S02 E030, adapted to skyline profiles.
 
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+## KG 2 Avenue corridor
+
+Building tuples may append a fifth field containing available OSM tags for name, building:levels and roof:shape. Existing fields remain compatible. The first footprint vertex within the corridor selection radius determines eligibility for the local style set. Tagged levels and supported roof forms guide generation. A name can select a style but does not verify the facade. Collisions now include solid corridor wall panels, leaving gate openings accessible. Estimated planting remains decorative.
+
+main.ts coordinates input.ts, bicycle.ts and cockpit.ts. diagnostics.ts samples 120 recent frame intervals and refreshes twice per second. Resource counts describe Three.js objects, not bytes. Tile latency spans dispatch through scene assembly for recent successful jobs (up to 128), excluding GPU presentation. The worker retains up to 36 parsed tiles. A 10 second fetch timeout and delayed retries protect against stalled loads. Both corridor tiles retain detail across the shared edge. Movement requires ready detailed ground. See [asset register](ASSETS.md).

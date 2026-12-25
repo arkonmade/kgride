@@ -37,3 +37,7 @@ Phase 2 is preserved at local checkpoint 9a33b66. The refinement adds surface sh
 - Check field positions, road widths and entrances. Handle multi-way junctions, grade separation, courtyards, compounds, signed streets and locally verified materials.
 - Improve distant vegetation transitions and LOD hysteresis. Profile worker startup and cache costs.
 - Preserve provenance and validate release-specific notices before distribution. Keep work local until approved.
+
+## Phase 2.2 review
+
+Phase 2.1 checkpoint 4cd87d9 is the comparison baseline. Phase 2.2 Final Visual Acceptance is a proposed refinement within Phase 2, awaiting owner review of the [KG 2 corridor](ACCEPTANCE.md). Phase 3 remains pending explicit approval.

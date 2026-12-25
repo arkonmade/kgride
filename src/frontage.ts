@@ -37,7 +37,7 @@ export function frontage(
       cz = (z + Z) / 2;
     if (cx < west || cx >= west + 250 || cz < north || cz >= north + 250)
       return;
-    const fence = kind === "fence",
+    const fence = kind.endsWith("fence"),
       gate = kind === "gate";
     const H = gate ? 1.88 : fence ? 0.58 : 1.5;
     function p(f: number, h: number) {
@@ -114,7 +114,8 @@ export function frontage(
       }
     }
     // Only mapped barriers may block a previously open ride.
-    if (mapped && !gate) walls.push([x, z, X, Z, kind]);
+    if ((mapped || kind.startsWith("pilot")) && !gate)
+      walls.push([x, z, X, Z, kind]);
   }
   for (const [x, z, X, Z, kind] of barriers) {
     const n = Math.ceil(Math.hypot(X - x, Z - z) / 2);
@@ -132,6 +133,9 @@ export function frontage(
     }
   }
   for (const road of roads) {
+    const pilot =
+      road[5] === "KG 2 Avenue" && road[1] >= -208.03 && road[3] <= 195.99;
+
     const [x, z, X, Z, w] = road;
     const len = Math.hypot(X - x, Z - z);
     if (w < 6 || len < 12) continue;
@@ -172,6 +176,9 @@ export function frontage(
           }
         }
         if (!near || blocked) continue;
+        // Reject a proposed frontage that enters a concave footprint.
+        if (buildings.some(([pts]) => inside(pts, a, b))) continue;
+
         const gateway = j === Math.floor(n * 0.52);
         if (gateway)
           paths.push([
@@ -191,6 +198,10 @@ export function frontage(
           );
           if (
             clear &&
+            !buildings.some(([pts]) => inside(pts, gx, gz)) &&
+            roads.every(
+              (r) => distance(gx, gz, r.slice(0, 4) as number[]) > r[4] / 2 + 2,
+            ) &&
             gx >= west &&
             gx < west + 250 &&
             gz >= north &&
@@ -204,11 +215,25 @@ export function frontage(
           j === Math.floor(n * 0.52)
             ? "gate"
             : Math.floor(Math.abs(x + z)) % 2
-              ? "fence"
-              : "wall",
+              ? pilot
+                ? "pilot-fence"
+                : "fence"
+              : pilot
+                ? "pilot-wall"
+                : "wall",
         );
       }
     }
   }
   return { walls, garden, paths };
+}
+
+function inside(pts: Point[], x: number, z: number) {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [a, b] = pts[i],
+      [c, d] = pts[j];
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) hit = !hit;
+  }
+  return hit;
 }

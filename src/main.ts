@@ -1,4 +1,8 @@
 /// <reference types="vite/client" />
+import { advance } from "./bicycle";
+import { input } from "./input";
+import { cockpit } from "./cockpit";
+import { diagnostics } from "./diagnostics";
 import { skyline } from "./skyline";
 import { configureFiltering } from "./materials";
 
@@ -138,6 +142,9 @@ async function start() {
           ...status(),
           ...renderer.info.memory,
           calls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          yaw,
+          speed,
           x,
           z,
           distance,
@@ -145,36 +152,16 @@ async function start() {
       },
     });
   let steering = 0,
-    lean = 0,
-    pitch = 0;
-  const keys = new Set<string>();
+    lean = 0;
   function reset() {
     [x, z, yaw] = data.spawn;
-    steering = lean = pitch = speed = distance = next = 0;
+    view.reset();
+    steering = lean = speed = distance = next = 0;
     keys.clear();
   }
-  el("reset").onclick = reset;
-  addEventListener("keydown", (e) => {
-    if (e.code === "KeyR") reset();
-    if (e.code.startsWith("Arrow")) e.preventDefault();
-    keys.add(e.code);
-  });
-  addEventListener("keyup", (e) => keys.delete(e.code));
-  addEventListener("blur", () => keys.clear());
-  document.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((b) => {
-    const key = b.dataset.key!;
-    b.onpointerdown = (e) => {
-      b.setPointerCapture(e.pointerId);
-      keys.add(key);
-    };
-    b.onpointerup =
-      b.onpointercancel =
-      b.onlostpointercapture =
-        () => {
-          keys.delete(key);
-        };
-  });
-  const held = (a: string, b: string) => Number(keys.has(a) || keys.has(b));
+  const { keys, held } = input(reset);
+  const view = cockpit(camera, bars, height);
+  const monitor = diagnostics(renderer, status);
   function location() {
     let best = Infinity,
       street = "Kimihurura";
@@ -209,54 +196,16 @@ async function start() {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
     stream(x, z);
-    const steer = held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD");
-    steering = T.MathUtils.damp(steering, steer, steer ? 9 : 14, dt);
-    const turn =
-      steering * Math.min(0.78 + 0.18 * speed, 1.7, 12 / Math.max(1, speed));
-    yaw += turn * dt;
-    lean = T.MathUtils.damp(
-      lean,
-      0.33 * Math.atan((turn * speed) / 9.81),
-      7,
+    const state = advance(
+      { x, z, yaw, speed, distance, steering, lean },
       dt,
+      held,
+      height,
+      blocked,
     );
-    const dx = -Math.sin(yaw),
-      dz = -Math.cos(yaw);
-    const grade =
-      (height(x + dx * 3, z + dz * 3) - height(x - dx * 3, z - dz * 3)) / 6;
-    const drive = held("ArrowUp", "KeyW"),
-      brake = held("ArrowDown", "KeyS");
-    speed = T.MathUtils.clamp(
-      speed +
-        dt *
-          (drive * (2.9 + 1.1 / (1 + speed * 0.25)) -
-            brake * 9 -
-            0.36 -
-            0.024 * speed ** 2 -
-            (drive || speed > 0 ? 9.81 * grade : 0)),
-      0,
-      18,
-    );
-
-    // Probe at most 20 cm apart, including on slow frames.
-    const n = Math.max(1, Math.ceil((speed * dt) / 0.2)),
-      step = (speed * dt) / n;
-    for (let i = 0; step && i < n; i++) {
-      const nx = x + dx * step,
-        nz = z + dz * step;
-      if (blocked(nx, nz)) {
-        speed = 0;
-        break;
-      }
-      x = nx;
-      z = nz;
-      distance += step;
-    }
-    bars.rotation.y = steering * 0.085;
-    const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
-    pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
-    camera.position.set(x, height(x, z) + 1.8 + bob, z);
-    camera.rotation.set(pitch - 0.075, yaw, lean);
+    ({ x, z, yaw, speed, distance, steering, lean } = state);
+    const { grade } = state;
+    view.update(dt, x, z, yaw, steering, speed, distance, lean, grade);
     el("hud").dataset.heading = String(
       Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
     );
@@ -284,6 +233,7 @@ async function start() {
       renderer.shadowMap.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    monitor(now);
   });
 }
 start().catch((e) => {

@@ -42,3 +42,7 @@ The Overture archive is release-specific. If it expires, update the release in t
 Open [the comparison](http://127.0.0.1:5173/tools/comparison.html) while Vite is running. Drag the split or use the range control. The ignored data/ directory holds the local captures, so a clean checkout needs screenshots. For the original views run the current tools/views.mjs harness against Phase 2 (9a33b66) with label before21 and node tools/smoke.mjs before21. For this build run node tools/views.mjs after21 and node tools/smoke.mjs after21. Use the same server port, browser, zoom and hardware. Keep these labels separate to retain both sets.
 
 The current compiler additionally reads data/dem.tif, downloading the public Copernicus tile if absent. The runtime uses the small derived skyline.json. See ARCHITECTURE.md for credits and feature provenance.
+
+## Phase 2.2 local review
+
+Run npm.cmd run dev on loopback and open [KG 2 comparison and ride](http://127.0.0.1:5173/tools/corridor.html). Press P in the simulator or [open diagnostics](http://127.0.0.1:5173/?perf). See [acceptance instructions](ACCEPTANCE.md) and [asset register](ASSETS.md). Captures remain in ignored data/ and are absent from production builds.

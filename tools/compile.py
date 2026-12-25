@@ -59,7 +59,10 @@ for w in root.findall("way"):
         seed=int(w.get("id"))%97
         try: h=float(t["height"].rstrip(" m")) if "height" in t else 3.3*float(t.get("building:levels",1+seed%3))
         except ValueError: h=5
-        tiles[key].append([pts,round(max(3,min(90,h)),1),seed,t["building"]])
+        record=[pts,round(max(3,min(90,h)),1),seed,t["building"]]
+        if -210<x<30 and -245<z<225 and any(field in t for field in ("name","roof:shape","building:levels")):
+            record.append({field:t[field] for field in ("name","roof:shape","building:levels") if field in t})
+        tiles[key].append(record)
     kind=t.get("highway")
     if not kind or kind=="steps": continue
     width={"primary":10,"trunk":10,"secondary":8,"residential":6,"footway":2,"path":2,"cycleway":2}.get(kind,4)

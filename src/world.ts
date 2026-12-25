@@ -42,7 +42,12 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   };
   const loaded = new Map<string, Tile>();
   const wanted = new Map<string, number>();
-  const pending = new Set<string>();
+  const pending = new Map<string, number>();
+  const latency: number[] = [];
+  let errors = 0,
+    requests = 0;
+
+  let hits = 0;
   const failures = new Map<string, number>();
   function dispose(key: string) {
     const t = loaded.get(key);
@@ -74,7 +79,8 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
         (failures.get(key) ?? 0) > performance.now()
       )
         continue;
-      pending.add(key);
+      pending.set(key, performance.now());
+      requests++;
       const size =
         level === 2
           ? 1024
@@ -88,10 +94,13 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   }
   worker.onmessage = ({ data: m }) => {
     const { key, level, buildings, roads, bitmap } = m;
+    const since = pending.get(key)!;
     pending.delete(key);
     if (m.error) {
       failures.set(key, performance.now() + 3000);
-      console.error("Failed tile", key);
+      errors++;
+      console.warn("Retrying tile", key);
+      pump();
       return;
     }
     if (wanted.get(key) !== level) {
@@ -99,6 +108,8 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       pump();
       return;
     }
+    if (m.hit) hits++;
+    failures.delete(key);
     const [x, z] = key
       .split("_")
       .map(Number)
@@ -146,6 +157,9 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       bounds,
       walls: m.walls,
     });
+    latency.push(performance.now() - since);
+    if (latency.length > 128) latency.shift();
+
     pump();
   };
   let last = "";
@@ -159,8 +173,16 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       for (let d = 0; d <= 2; d++)
         for (let i = -3; i < 3; i++)
           for (let j = -3; j < 3; j++)
-            if (Math.max(Math.abs(i - a), Math.abs(j - b)) === d)
-              wanted.set(i + "_" + j, 2 - d);
+            if (Math.max(Math.abs(i - a), Math.abs(j - b)) === d) {
+              const key = i + "_" + j;
+              // Keep both halves of the benchmark at matching quality while riding through the seam.
+              const corridor =
+                a === -1 &&
+                (b === 0 || b === -1) &&
+                i === -1 &&
+                (j === 0 || j === -1);
+              wanted.set(key, corridor ? 2 : 2 - d);
+            }
       for (const key of data.background) {
         const [i, j] = key.split("_").map(Number);
         if (Math.max(Math.abs(i - a), Math.abs(j - b)) <= 2) wanted.set(key, 0);
@@ -172,16 +194,27 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   }
   function status() {
     return {
+      requests,
+      hits,
+      errors,
+      retrying: failures.size,
+      latency: latency.at(-1) ?? 0,
+      tileP95:
+        [...latency].sort((a, b) => a - b)[Math.floor(latency.length * 0.95)] ??
+        0,
       count: loaded.size,
       waiting: pending.size,
       center: last,
-      ready: wanted.size > 0 && loaded.size === wanted.size && !pending.size,
+      ready:
+        wanted.size > 0 &&
+        [...wanted].every(([k, v]) => loaded.get(k)?.level === v) &&
+        !pending.size,
     };
   }
   function blocked(x: number, z: number) {
     if (
       Math.max(Math.abs(x), Math.abs(z)) > 730 ||
-      !loaded.has(Math.floor(x / 250) + "_" + Math.floor(z / 250))
+      !loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level
     )
       return true;
     for (const t of loaded.values())

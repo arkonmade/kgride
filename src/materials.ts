@@ -4,8 +4,15 @@ import * as T from "three";
 // and two signed micro-normal components. All tiles share one mip chain.
 let grain: T.DataTexture | undefined;
 let filtering = 4;
+let asphalt: T.Texture;
+
 export function configureFiltering(renderer: T.WebGLRenderer) {
   filtering = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  asphalt = new T.TextureLoader().load(
+    new URL("./asphalt_02.jpg", import.meta.url).href,
+  );
+  asphalt.wrapS = asphalt.wrapT = T.RepeatWrapping;
+  asphalt.anisotropy = Math.min(8, filtering);
 }
 function noiseMap() {
   if (grain) return grain;
@@ -42,6 +49,7 @@ export function finish(map?: T.Texture) {
   });
   mat.customProgramCacheKey = () => (ground ? "kg-ground" : "kg-facade");
   mat.onBeforeCompile = (shader) => {
+    if (ground) shader.uniforms.asphalt = { value: asphalt };
     shader.uniforms.grain = { value: noiseMap() };
     const vary =
       "varying vec3 kgPos; varying vec3 kgFace; varying float kgType;\n";
@@ -55,7 +63,7 @@ export function finish(map?: T.Texture) {
       );
     shader.fragmentShader =
       vary +
-      "uniform sampler2D grain;\n" +
+      "uniform sampler2D asphalt; uniform sampler2D grain;\n" +
       shader.fragmentShader
         .replace(
           "#include <color_fragment>",
@@ -79,7 +87,16 @@ export function finish(map?: T.Texture) {
  relief=grass?.17:.062;
  diffuseColor.rgb*=1.+(grit.r-.5)*(grass?.76:.45)+mid*.29+cloud*(grass?.59:.16);
  if(grass)diffuseColor.rgb*=vec3(.79,.89,.71);
- if(pavement)diffuseColor.rgb*=.94;
+ vec3 stone=texture2D(asphalt,st*.165).rgb;
+ if(!grass&&!pavement&&!soil)diffuseColor.rgb*=.5+stone*1.85;
+ if(pavement&&!soil){
+ vec2 grid=mat2(.8,-.6,.6,.8)*st*vec2(4.,8.);
+ vec2 brick=grid;brick.x+=mod(floor(brick.y),2.)*.5;
+ vec2 joints=abs(fract(brick)-.5);
+ float edge=smoothstep(.425,.49,max(joints.x,joints.y));
+ float visible=1.-smoothstep(.12,.85,length(fwidth(grid)));
+ diffuseColor.rgb*=.92+visible*(.24*(texture2D(grain,(floor(brick)+.5)/256.).g-.5)-edge*.42);
+ }
  `
      : `
  diffuseColor.rgb*=1.+(grit.r-.5)*.18+mid*.12+cloud*.13;
@@ -96,7 +113,7 @@ export function finish(map?: T.Texture) {
  }else if(kgType==3.){
  kgR=.14;relief=0.;
  float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),3.);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.56,.67),.18+fresnel*.64);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.49,.66),.21+fresnel*.5+.1*sin(p.y*1.8));
  }
  `
  }`,

@@ -4,6 +4,15 @@ import { block } from "./architecture";
 import { paint } from "./roads";
 import { sampler, refine } from "./elevation";
 let grid: number[];
+// Cache immutable source payloads across LOD swaps. Keep at most one extra ring.
+type TileSource = {
+  buildings: import("./architecture").Building[];
+  roads: import("./roads").Road[];
+  relief: number[];
+  barriers?: [number, number, number, number, string][];
+  gates?: [number, number][];
+};
+const cache = new Map<string, TileSource>();
 self.onmessage = async ({ data }) => {
   if (data.grid) {
     grid = data.grid;
@@ -11,20 +20,39 @@ self.onmessage = async ({ data }) => {
   }
   const { key, level, size } = data;
   try {
-    const res = await fetch("/world/" + key + ".json");
-    if (!res.ok) throw Error(String(res.status));
-    const {
-      buildings,
-      roads,
-      relief,
-      barriers = [],
-      gates = [],
-    } = await res.json();
+    let payload = cache.get(key);
+    const hit = !!payload;
+    if (!payload) {
+      const res = await fetch("/world/" + key + ".json", {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) throw Error(String(res.status));
+      payload = await res.json();
+    }
+    if (
+      !payload ||
+      !Array.isArray(payload.buildings) ||
+      !Array.isArray(payload.roads) ||
+      payload.relief?.length !== 121
+    )
+      throw Error("Invalid world tile");
+    cache.delete(key);
+    cache.set(key, payload);
+    if (cache.size > 36) cache.delete(cache.keys().next().value!);
+    const { buildings, roads, relief, barriers = [], gates = [] } = payload;
     const [x, z] = key.split("_").map((n: string) => Number(n) * 250);
     const local = grid.slice();
     refine(local, x, z, relief);
     const height = sampler(local);
-    const batch = block(buildings, level > 0, height);
+    const batch = block(
+      buildings,
+      level > 0,
+      height,
+      roads.filter(
+        (r: import("./roads").Road) =>
+          r[5] === "KG 2 Avenue" && r[1] >= -208.03 && r[3] <= 195.99,
+      ),
+    );
     if (level > 0) markings(batch, roads, x, z, height);
     const { walls, garden, paths } = level
       ? frontage(batch, roads, buildings, barriers, gates, x, z, height)
@@ -40,6 +68,7 @@ self.onmessage = async ({ data }) => {
     self.postMessage(
       {
         key,
+        hit,
         walls,
         garden,
         level,
@@ -63,6 +92,7 @@ self.onmessage = async ({ data }) => {
       },
     );
   } catch {
+    cache.delete(key);
     self.postMessage({ key, error: true });
   }
 };
