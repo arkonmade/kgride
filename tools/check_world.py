@@ -16,7 +16,7 @@ old = json.loads(original("map"))
 new = json.loads(current("map"))
 assert all(old[k] == new[k] for k in ["spawn", "places", "trees"])
 roads = set()
-before, after = len(original("map")), len(current("map"))
+before, after = len(original("map")), len(current("map")) + len(current("skyline"))
 pilot = [f"{x}_{z}" for x in range(-3, 3) for z in range(-3, 3)]
 for key in pilot + new["background"]:
     i, j = map(int, key.split("_"))

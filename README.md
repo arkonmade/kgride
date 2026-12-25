@@ -1,4 +1,4 @@
-# KGRide v0.1 - Phase 2 | Arkon Studio
+# KGRide v0.1 - Phase 2.1 | Arkon Studio
 
 
 A local first-person cycling pilot in Kimihurura, Kigali. Compiled data is in public/world. No API keys or Python setup are needed to ride.
@@ -36,3 +36,9 @@ py tools/compile.py
 ```
 
 The Overture archive is release-specific. If it expires, update the release in tools/places.py and use a fresh range cache. Without data/places.json the compiler omits place labels. OSM is a live extract, so later downloads can change counts and spawn. See ARCHITECTURE.md for geography, limitations and credits.
+
+## Local visual review
+
+Open [the comparison](http://127.0.0.1:5173/tools/comparison.html) while Vite is running. Drag the split or use the range control. The ignored data/ directory holds the local captures, so a clean checkout needs screenshots. For the original views run the current tools/views.mjs harness against Phase 2 (9a33b66) with label before21 and node tools/smoke.mjs before21. For this build run node tools/views.mjs after21 and node tools/smoke.mjs after21. Use the same server port, browser, zoom and hardware. Keep these labels separate to retain both sets.
+
+The current compiler additionally reads data/dem.tif, downloading the public Copernicus tile if absent. The runtime uses the small derived skyline.json. See ARCHITECTURE.md for credits and feature provenance.

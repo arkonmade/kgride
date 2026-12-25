@@ -39,11 +39,18 @@ tiles={f"{i}_{j}":[] for i in range(-3,3) for j in range(-3,3)}
 roads=[]
 starts=[]
 trees=[]
+boundaries=[]
+gates=[]
 for n in root.findall("node"):
+    if any(t.get("k")=="barrier" and t.get("v") in {"gate","lift_gate"} for t in n.findall("tag")):
+        gates.append(nodes[n.get("id")])
     if n.find("tag[@v='tree']") is not None: trees.append(nodes[n.get("id")])
 for w in root.findall("way"):
     t={a.get("k"):a.get("v") for a in w.findall("tag")}
     pts=[nodes[n.get("ref")] for n in w.findall("nd")]
+    if t.get("barrier") in {"fence","wall","retaining_wall"}:
+        for first,last in zip(pts,pts[1:]):
+            if first!=last: boundaries.append([*first,*last,t["barrier"]])
     if "building" in t and len(pts)>=4 and pts[0]==pts[-1]:
         pts.pop()
         x,z=[sum(a)/len(a) for a in zip(*pts)]
@@ -82,8 +89,34 @@ for k in (f"{i}_{j}" for i in range(-6,6) for j in range(-6,6)):
         background.append(k)
     start=(60+j*10)*121+60+i*10
     relief=[round((grid[start+row*121+col]-1400)*100) for row in range(11) for col in range(11)]
-    save(k,dict(buildings=v,roads=local,relief=relief))
+    barriers=[r for r in boundaries if min(r[0],r[2])<a+260 and max(r[0],r[2])>a-10
+              and min(r[1],r[3])<b+260 and max(r[1],r[3])>b-10]
+    entrances=[p for p in gates if a-10<=p[0]<a+260 and b-10<=p[1]<b+260]
+    payload=dict(buildings=v,roads=local,relief=relief)
+    if barriers: payload["barriers"]=barriers
+    if entrances: payload["gates"]=entrances
+    save(k,payload)
 assert len(roads)>100 and sum(map(len,tiles.values()))>500
 save("map",dict(background=background,grid=[round((y-1400)*100) for k,y in enumerate(grid) if k%121%2==0 and k//121%2==0],edges=[round((y-1400)*100) for k,y in enumerate(grid) if k%121%10==0 or k//121%10==0],spawn=[x,z,yaw],trees=trees,places=places))
 print(min(grid),max(grid),len(roads),sum(map(len,tiles.values())),len(trees),len(places),name,x,z)
 
+
+# Visual skyline only. Keep all physics on the unmodified Terrarium grid.
+dsm=Image.open(source("dem.tif","https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S02_00_E030_00_DEM/Copernicus_DSM_COG_10_S02_00_E030_00_DEM.tif"))
+assert dsm.size==(3600,3600)
+rings=[]
+for inner,outer in [(4500,9000),(2100,4500),(900,2100)]:
+    ring=[]
+    for k in range(512):
+        angle=math.tau*k/512
+        samples=[]
+        for distance in range(inner,outer,40):
+            col=round((.084+math.sin(angle)*distance/111255)*3600)
+            row=round((.955+math.cos(angle)*distance/110575)*3600)
+            if not (0<=col<3600 and 0<=row<3600): break
+            y=round(dsm.getpixel((col,row)))
+            samples.append(((y-1467)/distance,y,distance))
+        _,peak,radius=max(samples)
+        ring.append([peak,radius])
+    rings.append(ring)
+save("skyline",rings)

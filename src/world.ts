@@ -1,3 +1,4 @@
+import { finish } from "./materials";
 import { sampler, baseGrid, refine } from "./elevation";
 import { environment } from "./environment";
 import { type Building } from "./architecture";
@@ -14,7 +15,7 @@ export interface MapData {
   trees: Point[];
   places: [number, number, string][];
 }
-export function world(scene: T.Scene, data: MapData) {
+export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   data.grid = baseGrid(data.grid, data.edges);
   const height = sampler(data.grid);
   data.roads = [];
@@ -25,10 +26,7 @@ export function world(scene: T.Scene, data: MapData) {
       scene.add(mesh);
       fallback.set(i + "_" + j, mesh);
     }
-  const material = new T.MeshLambertMaterial({
-    vertexColors: true,
-    side: T.DoubleSide,
-  });
+  const material = finish();
   const worker = new Worker(new URL("./tiles.worker.ts", import.meta.url), {
     type: "module",
   });
@@ -40,6 +38,7 @@ export function world(scene: T.Scene, data: MapData) {
     roads: MapData["roads"];
     points: Point[];
     bounds: number[][];
+    walls: [number, number, number, number, string][];
   };
   const loaded = new Map<string, Tile>();
   const wanted = new Map<string, number>();
@@ -49,14 +48,16 @@ export function world(scene: T.Scene, data: MapData) {
     const t = loaded.get(key);
     if (!t) return;
     scene.remove(t.group);
+    dirty();
     t.group.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return;
       if (obj instanceof T.InstancedMesh) obj.dispose();
+      if (obj.userData.sharedPlant) return;
       obj.geometry.dispose();
       if (obj.material === material) return;
       const tex = obj.material.map;
       if (tex) {
-        tex.image.close();
+        tex.image.close?.();
         tex.dispose();
       }
       obj.material.dispose();
@@ -105,8 +106,11 @@ export function world(scene: T.Scene, data: MapData) {
     refine(data.grid, x, z, m.relief);
     const group = new T.Group();
     const g = new T.BufferGeometry();
-    for (const name of ["position", "normal", "color"])
-      g.setAttribute(name, new T.BufferAttribute(m[name], 3));
+    for (const name of ["position", "normal", "color", "finishId"])
+      g.setAttribute(
+        name,
+        new T.BufferAttribute(m[name], name === "finishId" ? 1 : 3),
+      );
     const mesh = new T.Mesh(g, material);
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh, surface(x, z, height, bitmap));
@@ -116,11 +120,13 @@ export function world(scene: T.Scene, data: MapData) {
       height,
       x,
       z,
-      level > 0,
+      level,
+      m.garden,
     );
     dispose(key);
     fallback.get(key)!.visible = false;
     scene.add(group);
+    dirty();
     const bounds = buildings.map(([pts]: Building) => {
       const xs = pts.map((p) => p[0]),
         zs = pts.map((p) => p[1]);
@@ -131,7 +137,15 @@ export function world(scene: T.Scene, data: MapData) {
         Math.max(...zs) + 0.4,
       ];
     });
-    loaded.set(key, { group, buildings, level, roads, points, bounds });
+    loaded.set(key, {
+      group,
+      buildings,
+      level,
+      roads,
+      points,
+      bounds,
+      walls: m.walls,
+    });
     pump();
   };
   let last = "";
@@ -161,7 +175,7 @@ export function world(scene: T.Scene, data: MapData) {
       count: loaded.size,
       waiting: pending.size,
       center: last,
-      ready: loaded.size === wanted.size && !pending.size,
+      ready: wanted.size > 0 && loaded.size === wanted.size && !pending.size,
     };
   }
   function blocked(x: number, z: number) {
@@ -172,6 +186,17 @@ export function world(scene: T.Scene, data: MapData) {
       return true;
     for (const t of loaded.values())
       if (t.level > 0) {
+        for (const [a, b, c, d] of t.walls) {
+          const dx = c - a,
+            dz = d - b,
+            f = T.MathUtils.clamp(
+              ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1),
+              0,
+              1,
+            );
+          if ((x - a - dx * f) ** 2 + (z - b - dz * f) ** 2 < 0.3 ** 2)
+            return true;
+        }
         for (const [a, b] of t.points)
           if ((x - a) ** 2 + (z - b) ** 2 < 0.55 ** 2) return true;
         for (let k = 0; k < t.buildings.length; k++) {

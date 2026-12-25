@@ -59,8 +59,9 @@ export function markings(
       dz = (d - b) / len;
     const start = (degree.get(a + "," + b) || 0) > 2,
       end = (degree.get(c + "," + d) || 0) > 2;
-    const lo = start ? 7 : 0,
-      hi = len - (end ? 7 : 0);
+    const clearance = Math.max(5, w * 0.5 + 2);
+    const lo = start ? clearance : 0,
+      hi = len - (end ? clearance : 0);
     const p = (s: number, t: number): P => [
       a + dx * s - dz * t,
       b + dz * s + dx * t,
@@ -78,6 +79,35 @@ export function markings(
     for (const side of [-1, 1]) {
       const edge = (side * w) / 2;
       stripe(lo, hi, edge - 0.38 * side, edge - 0.25 * side);
+      stripe(lo, hi, edge + 0.24 * side, edge + 0.6 * side, 0.025, 0x655f57);
+      for (let i = lo + 0.5; i < hi - 0.85; i += 13) {
+        stripe(
+          i,
+          i + 0.82,
+          edge + 0.26 * side,
+          edge + 0.57 * side,
+          0.04,
+          0x242b2a,
+        );
+        for (let j = 0; j < 7; j++)
+          stripe(
+            i + j * 0.12,
+            i + j * 0.12 + 0.04,
+            edge + 0.26 * side,
+            edge + 0.57 * side,
+            0.055,
+            0x999388,
+          );
+      }
+      for (let i = lo + 1.4; i < hi; i += 1.4)
+        stripe(
+          i,
+          i + 0.026,
+          edge + 0.62 * side,
+          edge + 1.76 * side,
+          0.012,
+          0x97856e,
+        );
       stripe(lo, hi, edge, edge + 0.23 * side, 0.115, 0xdecfb7);
       for (let s = lo; s < hi; s += 1) {
         const [x, z] = p(s, edge),
@@ -104,7 +134,7 @@ export function markings(
       for (let s = lo; s < hi; s += 6)
         stripe(s, Math.min(s + 2.6, hi), -0.09, 0.09);
     if (len > 22)
-      for (const s of [start ? 7 : -1, end ? len - 10 : -1])
+      for (const s of [start ? clearance : -1, end ? hi - 3 : -1])
         if (s > 0)
           for (let t = -w / 2 + 0.55; t < w / 2 - 0.6; t += 0.85)
             stripe(s, s + 2.8, t, t + 0.46, 0.024);

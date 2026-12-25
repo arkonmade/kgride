@@ -6,12 +6,24 @@ const material = new T.MeshLambertMaterial({
   side: T.DoubleSide,
 });
 export class Batch {
+  ids: number[] = [];
+  roof = 0;
+  brick = 0;
   vertices: number[] = [];
   colors: number[] = [];
   tri(color: number, ...points: number[][]) {
     const c = new T.Color(color);
     for (const p of points) {
       this.vertices.push(...p);
+      this.ids.push(
+        color === this.roof
+          ? 2
+          : color === 0x315961 || color === 0x384b52
+            ? 3
+            : color === this.brick || color === 0xbb8c6d
+              ? 1
+              : 0,
+      );
       this.colors.push(c.r, c.g, c.b);
     }
   }
@@ -22,6 +34,7 @@ export class Batch {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.vertices, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
+    g.setAttribute("finishId", new T.Float32BufferAttribute(this.ids, 1));
     g.computeVertexNormals();
     return new T.Mesh(g, material);
   }
@@ -51,12 +64,17 @@ export function block(
       base = Math.min(...ys) - 0.6,
       ground = Math.max(...ys),
       top = ground + h;
-    const wall = industrial
-      ? 0xb0b5b2
-      : house
-        ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][seed % 5]
-        : 0xe1ded2;
+    const wall =
+      seed % 3 === 1
+        ? 0xb55c3e
+        : industrial
+          ? 0xb0b5b2
+          : house
+            ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][seed % 5]
+            : 0xe1ded2;
     const roof = [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
+    batch.roof = roof;
+    batch.brick = seed % 3 === 1 ? wall : 0;
     const ring = pts.map((p) => new T.Vector2(...p));
     const sign = T.ShapeUtils.isClockWise(ring) ? -1 : 1;
     const corners = pts.map(([x, z]) => [x, top, z]);
@@ -147,6 +165,23 @@ export function block(
             door ? 0x523832 : shop ? 0x315961 : 0x384b52,
             0.085,
           );
+          if (!door) {
+            panel(
+              center - r - 0.14,
+              center + r + 0.14,
+              Y,
+              Y + 0.12,
+              0x725448,
+              0.26,
+            );
+            batch.quad(
+              0xe8d0ae,
+              point(center - r - 0.14, Y),
+              point(center + r + 0.14, Y),
+              point(center + r + 0.14, Y, 0.28),
+              point(center - r - 0.14, Y, 0.28),
+            );
+          }
           if (!door)
             panel(center - 0.035, center + 0.035, y, Y, 0xc6bca6, 0.11);
         }
@@ -161,6 +196,23 @@ export function block(
           panel(0.3, len - 0.3, floor, floor + 0.68, wall, 0.95);
           panel(0.3, len - 0.3, floor + 0.8, floor + 0.87, 0x393638, 0.95);
         }
+      }
+      if (!industrial && len > 5) {
+        const eave = top - 0.2;
+        batch.quad(
+          0x695348,
+          point(0, eave),
+          point(len, eave),
+          point(len, eave, 0.58),
+          point(0, eave, 0.58),
+        );
+        panel(0, len, eave - 0.12, eave + 0.08, 0x533f36, 0.58);
+        if (seed % 3 === 1 && len > 8) {
+          for (let s = 0.25; s < 1.7; s += 0.27)
+            panel(s, s + 0.14, ground + 0.3, top - 0.36, 0x884532, 0.24);
+        }
+        for (let s = 0.1; s < len; s += 4.8)
+          panel(s, Math.min(len, s + 0.19), base, top - 0.28, 0xe6c8a2, 0.14);
       }
       if (front && house && len > 8) {
         const m = len / 2;

@@ -1,4 +1,7 @@
 /// <reference types="vite/client" />
+import { skyline } from "./skyline";
+import { configureFiltering } from "./materials";
+
 import * as T from "three";
 import { world, type MapData } from "./world";
 import "./style.css";
@@ -18,7 +21,7 @@ async function start() {
   context.fillRect(0, 0, 2, 512);
   scene.background = new T.CanvasTexture(sky);
   scene.background.colorSpace = T.SRGBColorSpace;
-  scene.fog = new T.FogExp2(0xe3dfcf, 0.003);
+  scene.fog = new T.FogExp2(0xb9cbbf, 0.00255);
   const camera = new T.PerspectiveCamera(
     72,
     innerWidth / innerHeight,
@@ -27,7 +30,9 @@ async function start() {
   );
   camera.rotation.order = "YXZ";
   scene.add(camera);
+  await skyline(scene, camera);
   const renderer = new T.WebGLRenderer({ antialias: true });
+  configureFiltering(renderer);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   document.body.prepend(renderer.domElement);
   const bars = new T.Group();
@@ -93,7 +98,9 @@ async function start() {
   );
   const sun = new T.DirectionalLight(0xffe3ba, 2.65);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const sunOffset = new T.Vector3(58, 65, 32);
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   sun.castShadow = true;
   const size = innerWidth < 720 ? 512 : 1024;
   sun.shadow.mapSize.set(size, size);
@@ -106,11 +113,13 @@ async function start() {
     far: 200,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.14;
+  sun.shadow.normalBias = 0.065;
   sun.shadow.bias = -0.0004;
   scene.add(sun.target);
   scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
-  const { height, stream, blocked, status } = world(scene, data);
+  const { height, stream, blocked, status } = world(scene, data, () => {
+    renderer.shadowMap.needsUpdate = true;
+  });
   let [x, z, yaw] = data.spawn,
     speed = 0,
     distance = 0,
@@ -263,12 +272,17 @@ async function start() {
       location();
       next = now + 300;
     }
-    sun.target.position.set(
-      Math.round(x / 4) * 4,
-      height(x, z),
-      Math.round(z / 4) * 4,
-    );
-    sun.position.copy(sun.target.position).add(new T.Vector3(58, 65, 32));
+    const sx = Math.round(x / 4) * 4,
+      sz = Math.round(z / 4) * 4;
+    if (
+      sx !== sun.target.position.x ||
+      sz !== sun.target.position.z ||
+      renderer.shadowMap.needsUpdate
+    ) {
+      sun.target.position.set(sx, height(x, z), sz);
+      sun.position.copy(sun.target.position).add(sunOffset);
+      renderer.shadowMap.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   });
 }

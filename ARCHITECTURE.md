@@ -22,3 +22,18 @@ src/main.ts integrates grade, pedaling, braking and drag. Damped steering feeds 
 - [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Keep OSM-derived data under ODbL and make the corresponding data available when distributing.
 - [Overture Maps Foundation Places](https://docs.overturemaps.org/attribution/), including Meta. Preserve source notices and review the release licenses before distribution.
 - [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), Mapzen and contributing elevation providers including NASA SRTM. Review regional credits before release.
+
+## Phase 2.1 implementation and provenance
+
+- Mapped geometry. The OSM snapshot provides centerlines, footprint rings, use tags where available, tree nodes, barrier ways and gate nodes. Optional tile fields barriers and gates store buffered line segments and positions. A gate marker near a mapped span changes its treatment. Offsets, heights, materials, crossing stripes, drains and signs are estimates. A sign displays the mapped street name, while its mounting position is procedural. Overture labels and the original elevation samples remain unchanged.
+- Estimated frontage. src/frontage.ts adds slope-following compound fronts near buildings and filters against mapped boundaries, roads and nearby building edges. It cannot infer exact property lines. The visual fronts and additional garden trees do not block riding. Mapped non-gate barrier spans, the original building polygons and previous tree and pole collision behavior remain active.
+- Rendering. src/materials.ts extends Three.js standard lighting with seeded repeating grain, roughness, normal modulation and roof, masonry and glass treatments. Window highlights approximate changes in viewing angle. The ground atlas has trilinear mipmaps and device-limited anisotropy. Markings still use clipped geometry. Contact shading is baked into the ground around buildings and walls. This is a local approximation of occlusion. The directional shadow map refreshes on tile changes and four-metre sun target steps. The camera FOV, light colors, intensities and direction are unchanged.
+- Vegetation. The original instanced models in src/vegetation.ts use branching meshes and seeded alpha-tested leaf clusters. Three detail levels share persistent templates and a locally generated texture. Per-tile instance buffers are disposed on eviction. There are no third-party vegetation models or textures. Species and garden planting have not been surveyed.
+- Distant terrain. tools/compile.py samples the cached Copernicus surface model in 512 directions at 40 m intervals, selecting the highest apparent angle in each of three distance bands from a reference height of 1467 m. The southern extent is clipped by the input tile. src/skyline.ts draws compressed background profiles, which approximate visibility away from the origin. They never enter cycling physics or extend the ride boundary.
+- References. The [Bike NYC mirror inventory](https://github.com/markldn/bikenyc-offline) informed separation of vegetation LOD, distant scenery and surface detail. [ASA Studio's Kigali work](https://activesocialarchitecture.com/) informed the palette of fired clay, metal roofs and shading details. No reference assets or code were incorporated.
+
+### Skyline attribution
+
+[Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), tile S02 E030, adapted to skyline profiles.
+
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.

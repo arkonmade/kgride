@@ -1,8 +1,18 @@
+import { finish } from "./materials";
+import type { Building } from "./architecture";
 import * as T from "three";
 import type { MapData } from "./world";
 export type Road = MapData["roads"][number];
 // Composite by surface class across all ways so joins cannot stack coplanar faces.
-export function paint(roads: Road[], x: number, z: number, size: number) {
+export function paint(
+  roads: Road[],
+  x: number,
+  z: number,
+  size: number,
+  buildings: Building[],
+  paths: Road[],
+  walls: [number, number, number, number, string][],
+) {
   const canvas = new OffscreenCanvas(size, size),
     ctx = canvas.getContext("2d")!;
   const scale = size / 256;
@@ -22,6 +32,23 @@ export function paint(roads: Road[], x: number, z: number, size: number) {
   for (const r of roads) if (r[4] >= 6) stroke(r, r[4] + 3.6, "#c5b6a3");
   for (const r of roads) if (r[4] < 3) stroke(r, r[4], "#d6c6af");
   for (const r of roads) if (r[4] >= 3) stroke(r, r[4], "#45484d");
+  ctx.lineCap = "butt";
+  for (const r of paths) stroke(r, r[4], "#a28b70");
+  for (const [a, b, c, d] of walls) {
+    for (const width of [0.95, 0.35])
+      stroke([a, b, c, d, width, ""], width, "rgba(28,22,15,.24)");
+  }
+  // Baked contact occlusion around footprint edges.
+  for (const [pts] of buildings) {
+    ctx.beginPath();
+    for (const [px, pz] of pts) ctx.lineTo(px, pz);
+    ctx.closePath();
+    for (const width of [3, 1.5, 0.65]) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = "rgba(37,24,18,.19)";
+      ctx.stroke();
+    }
+  }
   return canvas.transferToImageBitmap();
 }
 export function surface(
@@ -55,7 +82,7 @@ export function surface(
   }
   const mesh = new T.Mesh(
     g,
-    new T.MeshLambertMaterial({ color: tex ? 0xffffff : 0x839357, map: tex }),
+    tex ? finish(tex) : new T.MeshLambertMaterial({ color: 0x73854f }),
   );
   mesh.receiveShadow = true;
   return mesh;
