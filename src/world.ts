@@ -18,7 +18,12 @@ export interface MapData {
   trees: Point[];
   places: [number, number, string][];
 }
-export function world(scene: T.Scene, data: MapData, dirty: () => void) {
+export function world(
+  scene: T.Scene,
+  data: MapData,
+  worker: Worker,
+  dirty: () => void,
+) {
   data.grid = baseGrid(data.grid, data.edges);
   const height = sampler(data.grid);
   const sites = landmarks(scene, height);
@@ -44,9 +49,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       }
   }
   const material = finish();
-  const worker = new Worker(new URL("./tiles.worker.ts", import.meta.url), {
-    type: "module",
-  });
+
   worker.postMessage({ grid: data.grid });
   type Tile = {
     group: T.Group;
@@ -220,6 +223,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
         name,
         new T.BufferAttribute(m[name], name === "finishId" ? 1 : 3),
       );
+    if (m.index) g.setIndex(new T.BufferAttribute(m.index, 1));
     const mesh = new T.Mesh(g, material);
     mesh.castShadow = mesh.receiveShadow = true;
     const created = performance.now();
@@ -275,7 +279,8 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
               m.position.byteLength +
               m.normal.byteLength +
               m.color.byteLength +
-              m.finishId.byteLength,
+              m.finishId.byteLength +
+              (m.index?.byteLength ?? 0),
             worker: m.workerMs,
             paint: m.paintMs,
             assembly: performance.now() - began,
@@ -356,7 +361,12 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     pump();
   }
   function status() {
+    let matched = 0;
+    for (const [key, level] of wanted)
+      if (loaded.get(key)?.level === level) matched++;
     return {
+      matched,
+      total: wanted.size,
       requests,
       hits,
       errors,
@@ -368,10 +378,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       count: loaded.size,
       waiting: pending.size,
       center: last,
-      ready:
-        wanted.size > 0 &&
-        [...wanted].every(([k, v]) => loaded.get(k)?.level === v) &&
-        !pending.size,
+      ready: wanted.size > 0 && matched === wanted.size && !pending.size,
     };
   }
   function blocked(x: number, z: number) {
@@ -431,6 +438,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   }
   return {
     commit,
+    material,
     height,
     stream,
     blocked,

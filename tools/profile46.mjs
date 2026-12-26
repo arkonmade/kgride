@@ -17,6 +17,9 @@ try {
       ...value.filter((e) => e.name === "MinorGC" || e.name === "MajorGC"),
     ),
   );
+  await cdp.send("Network.enable");
+  let network = 0;
+  cdp.on("Network.loadingFinished", (e) => (network += e.encodedDataLength));
   await cdp.send("Tracing.start", {
     categories: "devtools.timeline,v8",
     transferMode: "ReportEvents",
@@ -31,9 +34,13 @@ try {
       tile: [],
       buffer: [],
       texture: [],
+      shader: [],
     });
+    const milestones = (window.milestones = {});
     let last;
     const time = (now) => {
+      if (!milestones.controls && window.rideTest)
+        milestones.controls = performance.now();
       if (last) m.frame.push(now - last);
       last = now;
       requestAnimationFrame(time);
@@ -47,6 +54,28 @@ try {
     });
     const gl = WebGL2RenderingContext.prototype;
     for (const name of [
+      "drawElements",
+      "drawArrays",
+      "drawElementsInstanced",
+    ]) {
+      const draw = gl[name];
+      gl[name] = function (...args) {
+        if (!milestones.draw) {
+          milestones.draw = performance.now();
+          const ext = this.getExtension("WEBGL_debug_renderer_info");
+          milestones.gpu = ext
+            ? this.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+            : "unknown";
+          requestAnimationFrame(() => (milestones.visible = performance.now()));
+        }
+        gl[name] = draw;
+        return draw.apply(this, args);
+      };
+    }
+    for (const name of [
+      "compileShader",
+      "linkProgram",
+      "getProgramParameter",
       "bufferData",
       "bufferSubData",
       "texImage2D",
@@ -60,7 +89,13 @@ try {
           out = original.apply(this, args);
         const len = performance.now() - t;
         if (len > 0)
-          m[name.startsWith("buffer") ? "buffer" : "texture"].push(len);
+          m[
+            /Shader|Program/.test(name)
+              ? "shader"
+              : name.startsWith("buffer")
+                ? "buffer"
+                : "texture"
+          ].push(len);
         return out;
       };
     }
@@ -150,6 +185,9 @@ try {
     "data/" + label + "-46.json",
     JSON.stringify({
       summary,
+      network,
+      start,
+      milestones: await p.evaluate(() => window.milestones),
       m,
       cold: await p.evaluate(() => window.coldMetrics),
       stats: await p.evaluate(() => window.rideTest.stats()),

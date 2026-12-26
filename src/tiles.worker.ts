@@ -7,18 +7,20 @@ import {
 } from "./staticMesh";
 import { paint } from "./roads";
 import { sampler, refine } from "./elevation";
+import { compact, type RuntimeMesh } from "./compact";
 let grid: number[];
 // Cache immutable source payloads across LOD swaps. Keep at most two full 5 by 5 neighborhoods.
 const cache = new Map<string, TileSource>();
 // Only immutable arrays stay here. Transfer copies to avoid detaching the cached variant.
-const meshes = new Map<string, { mesh: StaticMesh; bytes: number }>();
+const meshes = new Map<string, { mesh: RuntimeMesh; bytes: number }>();
 let retained = 0;
 const active = new Map<string, AbortController>();
 const refined = new Set<string>();
-function remember(id: string, mesh: StaticMesh, budget: number) {
+function remember(id: string, mesh: RuntimeMesh, budget: number) {
   const bytes =
     mesh.position.byteLength * 3 +
     mesh.finishId.byteLength +
+    (mesh.index?.byteLength ?? 0) +
     128 * (mesh.walls.length + mesh.paths.length + mesh.garden.length);
   if (bytes > budget) return;
   while (meshes.size && (retained + bytes > budget || meshes.size >= 64)) {
@@ -110,8 +112,8 @@ self.onmessage = async ({ data }) => {
         );
       }
     }
-    const generated =
-      mesh ?? cached?.mesh ?? compile(payload, x, z, level, height);
+    const generated: RuntimeMesh =
+      cached?.mesh ?? compact(mesh ?? compile(payload, x, z, level, height));
     if (!mesh && !cached && !data.baked) remember(id, generated, data.budget);
     const copy = meshes.has(id);
     const {
@@ -122,6 +124,7 @@ self.onmessage = async ({ data }) => {
       normal,
       color,
       finishId,
+      index,
       build,
       roadsMs,
       frontageMs,
@@ -129,6 +132,7 @@ self.onmessage = async ({ data }) => {
     } = copy
       ? {
           ...generated,
+          index: generated.index?.slice(),
           position: generated.position.slice(),
           normal: generated.normal.slice(),
           color: generated.color.slice(),
@@ -159,6 +163,8 @@ self.onmessage = async ({ data }) => {
           packedBytes,
           reuse: Number(!!cached),
           retained,
+          variants: meshes.size,
+          sourceCount: cache.size,
           build: cached ? 0 : build,
           roads: cached ? 0 : roadsMs,
           frontage: cached ? 0 : frontageMs,
@@ -177,6 +183,7 @@ self.onmessage = async ({ data }) => {
         normal,
         color,
         finishId,
+        index,
         bitmap,
       },
       {
@@ -186,6 +193,7 @@ self.onmessage = async ({ data }) => {
             normal.buffer,
             color.buffer,
             finishId.buffer,
+            ...(index ? [index.buffer] : []),
             bitmap,
           ]),
         ],

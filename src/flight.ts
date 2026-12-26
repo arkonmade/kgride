@@ -188,7 +188,7 @@ export function flight(
       get("progress").textContent = world.failing()
         ? "Tile unavailable. Retrying..."
         : !s.ready
-          ? "Loading streets... " + s.count + " tiles"
+          ? "Loading streets... " + s.matched + " / " + s.total
           : !valid
             ? "Choose another road"
             : mode === "descent"

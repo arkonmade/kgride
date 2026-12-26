@@ -8,7 +8,7 @@ import { input } from "./input";
 import { cockpit } from "./cockpit";
 import { diagnostics } from "./diagnostics";
 import { skyline } from "./skyline";
-import { configureFiltering } from "./materials";
+import { configureFiltering, finish } from "./materials";
 
 import * as T from "three";
 import { world, type MapData } from "./world";
@@ -35,7 +35,14 @@ async function start() {
     data.restricted = Object.values(restricted).flat();
     return data;
   }
-  const data = await load();
+  // Resolve worker modules in parallel with the geography bootstrap.
+  const worker = new Worker(new URL("./tiles.worker.ts", import.meta.url), {
+    type: "module",
+  });
+  const data = await load().catch((error) => {
+    worker.terminate();
+    throw error;
+  });
   const scene = new T.Scene();
   const sky = document.createElement("canvas");
   sky.width = 2;
@@ -145,7 +152,7 @@ async function start() {
   sun.shadow.bias = -0.0004;
   scene.add(sun.target);
   scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
-  const terrain = world(scene, data, () => {
+  const terrain = world(scene, data, worker, () => {
     renderer.shadowMap.needsUpdate = true;
   });
   const { height, stream, blocked, status } = terrain;
@@ -281,6 +288,30 @@ async function start() {
     }
     el("place").textContent = label;
   }
+  // Prepare both static material variants against the live lights without
+  // putting placeholder geometry in the visible scene.
+  let releasePreview: (() => void) | undefined;
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+    const preview = new T.Group();
+    const geometry = new T.BufferGeometry();
+    const texture = new T.Texture();
+    texture.colorSpace = T.SRGBColorSpace;
+    const ground = finish(texture);
+    preview.add(
+      new T.Mesh(geometry, terrain.material),
+      new T.Mesh(geometry, ground),
+    );
+    renderer
+      .compileAsync(preview, camera, scene)
+      .catch((error) => console.warn("Shader preparation", error))
+      .finally(() => {
+        releasePreview = () => {
+          ground.dispose();
+          texture.dispose();
+          geometry.dispose();
+        };
+      });
+  }
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
@@ -338,6 +369,10 @@ async function start() {
       renderer.shadowMap.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    if (releasePreview && status().ready) {
+      releasePreview();
+      releasePreview = undefined;
+    }
     map(now, x, z, yaw);
     monitor(now);
   });

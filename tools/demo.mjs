@@ -40,19 +40,22 @@ try {
       await page.evaluate(() => window.finish()),
       "base64",
     );
-    writeFileSync("data/" + name + ".webm", bytes);
-    const playback = await page.evaluate(async (name) => {
-      const v = document.createElement("video");
-      v.muted = true;
-      v.src = "/data/" + name + ".webm";
-      await v.play();
-      await new Promise((ok, bad) => {
-        v.onended = ok;
-        v.onerror = bad;
-        setTimeout(() => bad(Error("Playback timeout")), 30000);
-      });
-      return [v.currentTime, v.getVideoPlaybackQuality().totalVideoFrames];
-    }, name);
+    writeFileSync("data/" + (process.argv[2] || "") + name + ".webm", bytes);
+    const playback = await page.evaluate(
+      async (name) => {
+        const v = document.createElement("video");
+        v.muted = true;
+        v.src = "/data/" + name + ".webm";
+        await v.play();
+        await new Promise((ok, bad) => {
+          v.onended = ok;
+          v.onerror = bad;
+          setTimeout(() => bad(Error("Playback timeout")), 30000);
+        });
+        return [v.currentTime, v.getVideoPlaybackQuality().totalVideoFrames];
+      },
+      (process.argv[2] || "") + name,
+    );
     console.log(name, bytes.length, playback);
     assert(playback[0] > 3 && playback[1] > 20);
   }
