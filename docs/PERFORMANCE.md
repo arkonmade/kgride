@@ -218,3 +218,18 @@ The 42-tile source occupied 217883 gzip bytes. Both mesh variants totaled 224681
 Run node tools/views.mjs after47 and open /tools/compare47.html with the saved before47 images. Run node tools/pixels47.mjs for a decoded RGB check. Spawn and bend matched exactly. Ridge changed 227 pixels with mean channel error 0.00019 on a 255 scale. Remera changed 42605 pixels with mean error 0.0472. Offline Remera error was 0.0467. These are sampled views only.
 
 For physical validation use a production preview on a trusted LAN, record browser, GPU, viewport, pixel ratio, power mode and graphics preset. Start with a fresh browser profile, repeat warm, move quickly across the overview, switch between Kigali Heights, Amahoro and BK Arena, land, then cycle KG 2 and both expansion routes. Check desktop keyboard, phone touch, rotation, pause, free look and audio. Use browser performance traces and diagnostics for stalls, uploads and memory after returns. Interrupt the network during selection, restore it and confirm landing recovers. Record sustained frame intervals and thermal throttling over 30 minutes on each device.
+
+### Phase 4.7 | Regression and endurance at 290a106
+
+The production build passed with the existing Three.js chunk warning. Run node tools/validate46.mjs east with Vite running. All 400 centres settled. Peak calls, triangles, geometries and textures were 96, 504136, 100 and 23. Rolling tile p95 across centres had a 95th percentile of 264.3 ms and a maximum of 1136.6 ms. Five repeated returns held at 88 geometries and 20 textures. The KG 2 ride reached its mapped access limit after 998.40 m. Aerial exploration, rapid selection, landing, gameplay, desktop and mobile browser checks, malformed data and HTTP 503 recovery passed. Production startup geography totaled 300407 bytes.
+
+Run node tools/corridor.mjs --route=north --profile --phase47 and the same command with --route=east in separate terminals. Two concurrent 640 by 400 Edge instances ran for 1801 active seconds each without suspension or tile errors. The following triples are medians of 30-second window p50/p95/p99 in ms. Tile values omit empty windows. Frame medians exclude the final one-second tail. Peaks include the tail.
+
+| Route | Distance | Crossings | Frame intervals | Tile times | Final rolling tile p95 | Frames over 100 ms | Worst frame |
+|---|---:|---:|---|---|---:|---:|---:|
+| KG 5 | 11826 m | 73 | 16.7/16.9/17.3 | 87.9/251.8/268.6 | 262.2 | 23 | 150.2 |
+| KG 11 | 12725 m | 65 | 16.7/16.9/17.35 | 90.7/316.1/326.9 | 308.6 | 12 | 133.3 |
+
+Northern and eastern peak rolling tile p95 reached 467.9 and 976.4 ms. Peak sampled calls were 100/97, triangles 389519/503746, geometries 173/169 and textures 41/41. Active tiles stayed within 25. CDP main heap varied around 11-36 MB and 12-38 MB with repeated declines. The final CDP readings were about 33 and 16 MB. The browser performance.memory estimates printed separately were 88 and 93 MB. These counters have different scopes. Samples show no continuous growth in main heap, but do not prove stability of total process or GPU bytes. Full local logs are data/northprofile47.jsonl and data/eastprofile47.jsonl.
+
+The cold spawn, sweep outliers and destination-switching p99 fail the scaling gate. Keep Downtown paused. Profile first-frame shader and buffer submissions on physical devices and split expensive uploads before another coverage decision.
