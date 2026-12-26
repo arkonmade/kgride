@@ -1,0 +1,149 @@
+import * as T from "three";
+import type { Point, Edge } from "./graph";
+export const lengths = [4.1, 2, 5.4, 8.6];
+export const widths = [1.75, 0.65, 1.93, 2.25];
+const paints = [0xd4e0e6, 0x216586, 0x8c3627, 0xfaf4e3, 0x405469];
+export class Models {
+  material = new T.MeshLambertMaterial();
+  boxes = new T.InstancedMesh(new T.BoxGeometry(), this.material, 1600);
+  wheels = new T.InstancedMesh(
+    new T.CylinderGeometry(1, 1, 1, 10),
+    this.material,
+    240,
+  );
+  root = new T.Object3D();
+  part = new T.Object3D();
+  color = new T.Color();
+  constructor(private scene: T.Scene) {
+    for (const m of [this.boxes, this.wheels]) {
+      m.count = 0;
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      scene.add(m);
+    }
+  }
+  begin() {
+    this.boxes.count = this.wheels.count = 0;
+  }
+  place(p: Point, e: Edge, height: (x: number, z: number) => number) {
+    this.root.position.set(p.x, height(p.x, p.z), p.z);
+    this.root.rotation.set(
+      -Math.atan(
+        (height(p.x + e.dx, p.z + e.dz) - height(p.x - e.dx, p.z - e.dz)) / 2,
+      ),
+      Math.atan2(e.dx, e.dz),
+      0,
+      "YXZ",
+    );
+    this.root.updateMatrix();
+  }
+  box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    l: number,
+    c: number,
+    angle = 0,
+    wheel = false,
+  ) {
+    const m = wheel ? this.wheels : this.boxes;
+    if (m.count >= m.instanceMatrix.count) return;
+    this.part.position.set(x, y, z);
+    this.part.scale.set(w, h, l);
+    this.part.rotation.set(angle, 0, wheel ? Math.PI / 2 : 0);
+    this.part.updateMatrix();
+    this.part.matrix.premultiply(this.root.matrix);
+    m.setMatrixAt(m.count, this.part.matrix);
+    m.setColorAt(m.count++, this.color.setHex(c));
+  }
+  vehicle(kind: number, id: number, near: boolean) {
+    const w = widths[kind],
+      l = lengths[kind],
+      bus = kind >= 2,
+      bike = kind === 1;
+    const paint = bus ? 0xf4f1dd : bike ? 0xcc3321 : paints[id % paints.length];
+    const r = bike ? 0.31 : bus ? 0.39 : 0.32;
+    const h = bike ? 0.88 : bus ? (kind === 3 ? 2.98 : 2.38) : 1.45;
+    this.box(0, h * 0.43, 0, w, h * 0.58, l, paint);
+    if (bike) {
+      this.box(0, 1.05, 0, 0.5, 0.55, 0.72, 0xe69731);
+      this.box(0, 1.5, 0.19, 0.38, 0.37, 0.4, 0xcd2018);
+      this.box(0, 1.49, 0.36, 0.39, 0.17, 0.09, 0x152632);
+      if (near) {
+        this.box(0, 1.09, 0, 0.51, 0.1, 0.73, 0xe8ea99);
+        this.box(0, 0.96, 0.66, 0.83, 0.08, 0.12, 0x202226);
+      }
+    } else {
+      const roof = bus ? l * 0.98 : l * 0.62;
+      this.box(0, h * 0.83, -0.08, w * 0.94, h * 0.32, roof, 0x203949);
+      this.box(0, h, -0.08, w * 0.96, 0.1, roof, paint);
+      if (bus) {
+        this.box(
+          0,
+          h * 0.52,
+          0,
+          w + 0.03,
+          0.21,
+          l + 0.02,
+          kind === 2 ? 0x399acf : 0x19744e,
+        );
+        if (near)
+          for (let j = 1; j < Math.floor(l); j++)
+            this.box(
+              0,
+              h * 0.83,
+              -l / 2 + j,
+              w * 0.96,
+              h * 0.32,
+              0.07,
+              0x162d37,
+            );
+      }
+    }
+    if (!near) return;
+    for (const a of [-1, 1]) {
+      for (const b of bike ? [0] : [-1, 1])
+        this.box(b * w * 0.47, r, a * l * 0.34, r, 0.19, r, 0x161a20, 0, true);
+      if (!bike)
+        this.box(
+          a * w * 0.32,
+          h * 0.53,
+          -l * 0.502,
+          0.33,
+          0.16,
+          0.06,
+          0xbb291b,
+        );
+      this.box(
+        a * w * 0.32,
+        h * 0.56,
+        l * 0.502,
+        bike ? 0.12 : 0.36,
+        0.16,
+        0.06,
+        0xffedbc,
+      );
+    }
+  }
+  end() {
+    for (const m of [this.boxes, this.wheels]) {
+      m.visible = m.count > 0;
+      if (!m.visible) continue;
+      for (const a of [m.instanceMatrix, m.instanceColor!]) {
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, m.count * a.itemSize);
+        a.needsUpdate = true;
+      }
+    }
+  }
+  dispose() {
+    for (const m of [this.boxes, this.wheels]) {
+      this.scene.remove(m);
+      m.dispose();
+      m.geometry.dispose();
+    }
+    this.material.dispose();
+  }
+}

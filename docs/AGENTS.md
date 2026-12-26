@@ -10,7 +10,7 @@
 6. Phase 6 — Performance and Public Beta
 7. Phase 7 — Commercial Launch
 
-Phases 1 through 3 are accepted. Phase 4 is authorized from 457abf3. The owner accepted the 9.75 km2 engineering baseline at 44e1f60 and authorized Phase 4.6 toward approximately 30 km2, subject to connectivity and measured performance. Phase 5 requires separate approval. Phases 5 through 7 remain pending.
+Phases 1 through 3 are accepted. Phase 4 is conditionally accepted at 25 square kilometres. Cold startup and switching stalls remain open. Downtown and expansion are deferred. Phase 5 is authorized. Phase 6 requires new owner approval.
 
 The owner must approve any renaming, reordering, removal or introduction of major phases and advancement to the next major phase. Subphases and technical tasks are allowed within approved phases. Preserve geographical accuracy, performance and existing functionality. Create local Git checkpoints after verified milestones. No GitHub push or deployment without approval. Bike NYC remains the technical and visual benchmark. KGRide remains an independently developed product of Arkon Studio.
 

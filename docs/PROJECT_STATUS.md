@@ -1,8 +1,8 @@
 # KGRide | Arkon Studio
 
-## Decision pending
+## Phase 5 authorized
 
-Phase 4.8 is the current product review within Expanded Kigali Coverage. Phases 1 through 3 were accepted. The seven-phase sequence in [ROADMAP.md](ROADMAP.md) remains locked. The current 25 square kilometres are available for owner review. Downtown is paused. Phase 5 requires separate written approval. No release or deployment is authorized.
+Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 6 is locked.
 
 ## What a rider can do
 
@@ -26,4 +26,4 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 
 [4.7 recovery and optimization](reports/PHASE_4_7_REPORT.md) | [4.8 runtime and product review](reports/PHASE_4_8_REPORT.md)
 
-Review the existing map on physical devices before authorizing more development. Prefer closing Phase 4 at current coverage with explicit performance exceptions if the interruptions are tolerable. Otherwise bound further work to the specific device and interaction that blocks play. Neither decision automatically unlocks Phase 5.
+[Phase 5.1](reports/PHASE_5_1_REPORT.md) | Traffic foundation on KG 2 Avenue. Vehicles run on KG 2 way 392346899.

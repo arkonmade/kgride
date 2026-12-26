@@ -41,3 +41,7 @@ The same pinned Geofabrik 2026-12-24 and Overture Places 2026-12-16.0 sources su
 ### Phase 4.7 experiments
 
 No third-party assets or geographical changes. The optional binary packs in ignored data/baked are local Arkon Studio derivatives of the same attributed tile inputs. They inherit the underlying geographical obligations. Regenerate after source or generator changes and keep them out of distribution. Comparison images are local simulator captures. The [Bike NYC offline repository](https://github.com/markldn/bikenyc-offline) was used for architectural study only.
+
+## Phase 5 | City activity
+
+Original Arkon Studio box and cylinder vehicle components. public/activity.bin derives from the same ODbL OpenStreetMap contributors extract dated 2026-12-24. Regenerate with py tools/activity.py after tools/extract.py. Retain source attribution and ODbL terms. Colors and vehicle dimensions are estimates.

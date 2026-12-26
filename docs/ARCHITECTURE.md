@@ -122,3 +122,7 @@ Start the module worker concurrently with bootstrap and terminate it if bootstra
 The worker compacts generated static geometry before cache insertion. Adjacent triangles can reuse two corners only when position, normal, linear color and finish match. Finish IDs 0 through 3 use unnormalized bytes. The optional index uses 16 or 32 bits based on source vertex count. Buffer copies preserve worker ownership during transfer. CPU compaction temporarily allocates extra arrays. No on-disk format, geography, material appearance, resolution or camera changes.
 
 Keep centre-first loading, speed prediction, one installation per frame, cancellation of obsolete fetches and the byte-limited LRU. One installation remains indivisible. A strict millisecond limit would require staged buffer ownership and cancellation before swaps. Current CPU GL timings do not isolate the driver cost, so avoid adding that complexity or adaptive resolution without device traces. A coarse terrain preview is already available during destination changes. No extra preview pack was introduced.
+
+## Phase 5 | City activity
+
+The local compiler joins published endpoints with eligible OSM ways and emits a separate gzip graph. Flags 1, 2, 4 and 8 indicate one-way, roundabout, walking allowed by the filter and explicit sidewalks on both sides. Reversed ways are normalized. Vehicle spawning begins on KG 2. Road, signal and stop locations are sourced. Activity is simulated.

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { city } from "./city";
+import { activity } from "./activity";
 import { sound } from "./sound";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
@@ -155,6 +156,7 @@ async function start() {
   const terrain = world(scene, data, worker, () => {
     renderer.shadowMap.needsUpdate = true;
   });
+  const cityLife = activity(scene, terrain);
   const { height, stream, blocked, status } = terrain;
   let [x, z, yaw] = data.spawn,
     speed = 0,
@@ -165,6 +167,7 @@ async function start() {
     Object.assign(window, {
       rideTest: {
         visit(a: number, b: number) {
+          cityLife.clear();
           x = a;
           z = b;
           speed = 0;
@@ -172,6 +175,7 @@ async function start() {
         },
         stats: () => ({
           ...status(),
+          activity: cityLife.stats,
           look: camera.rotation.y - yaw,
           landmark: scene
             .getObjectByName("Embassy of T?rkiye")
@@ -191,6 +195,7 @@ async function start() {
     lean = 0;
   let startPose = data.spawn;
   function reset() {
+    cityLife.clear();
     [x, z, yaw] = startPose;
     view.reset();
     steering = lean = speed = distance = next = 0;
@@ -317,6 +322,7 @@ async function start() {
     last = now;
     terrain.commit();
     tour.update(dt);
+    cityLife.update(dt, { x, z }, tour.mode);
     mix(tour.mode === "riding", speed, distance);
     bars.visible = tour.mode === "riding" || tour.mode === "pause";
     if (tour.mode === "riding") {

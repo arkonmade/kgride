@@ -1,0 +1,169 @@
+import type { Scene } from "three";
+import type { world } from "../world";
+import { Graph, loadGraph, along, dist, type Edge, type Point } from "./graph";
+import { Models, lengths, widths } from "./models";
+
+export type Terrain = ReturnType<typeof world>;
+type Car = Point & {
+  e: Edge;
+  s: number;
+  kind: number;
+  id: number;
+  speed: number;
+  age: number;
+};
+export function activity(scene: Scene, terrain: Terrain) {
+  const models = new Models(scene);
+  const cars: Car[] = [],
+    pool: Car[] = [];
+  let graph: Graph | undefined,
+    loading = false,
+    retry = 0,
+    elapsed = 0,
+    seed = 173,
+    slow = 0,
+    spawn = 0;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed;
+  }
+  const select = document.createElement("select");
+  select.id = "activity";
+  select.ariaLabel = "City activity";
+  for (const value of ["Off", "Light", "Normal"])
+    select.add(new Option(value, value));
+  select.value =
+    new URLSearchParams(location.search).get("activity") === "off"
+      ? "Off"
+      : "Normal";
+  const label = document.createElement("label");
+  label.append("City activity ", select);
+  document.getElementById("quality")!.closest("label")!.after(label);
+  const stats = { cars: 0, cpu: 0, moves: 0, turns: 0 };
+  function clear() {
+    pool.push(...cars.splice(0));
+    stats.cars = 0;
+    seed = 173;
+    spawn = elapsed = 0;
+    models.begin();
+    models.end();
+  }
+  function vacant(p: Point, kind: number, other?: Car) {
+    return cars.every(
+      (c) =>
+        c === other ||
+        dist(c, p) > (lengths[kind] + lengths[c.kind]) * 0.5 + 0.6,
+    );
+  }
+  function free(p: Point, e: Edge, k: number) {
+    const l = lengths[k] * 0.46,
+      w = widths[k] * 0.45;
+    if (terrain.blocked(p.x, p.z)) return false;
+    for (const a of [-l, l])
+      for (const b of [-w, w])
+        if (
+          terrain.blocked(p.x + a * e.dx - b * e.dz, p.z + a * e.dz + b * e.dx)
+        )
+          return false;
+    return true;
+  }
+  function update(dt: number, rider: Point, mode: string) {
+    stats.cpu = 0;
+    if (mode === "pause" && select.value !== "Off") return;
+    if (mode !== "riding" || select.value === "Off") {
+      if (cars.length) clear();
+      return;
+    }
+    if (!graph) {
+      if (!loading && performance.now() > retry) {
+        loading = true;
+        loadGraph()
+          .then((g) => (graph = g))
+          .catch(() => (retry = performance.now() + 5000))
+          .finally(() => (loading = false));
+      }
+      return;
+    }
+    const start = performance.now();
+    elapsed += dt;
+    spawn -= dt;
+    slow = slow * 0.97 + Math.min(0.1, dt) * 0.03;
+    const cap =
+      select.value === "Light" || slow > 0.035 ? 5 : innerWidth < 720 ? 8 : 12;
+    if (spawn <= 0 && cars.length < cap) {
+      spawn = 0.16;
+      const edges = graph.spatial
+        .near(rider.x, rider.z, 135)
+        .filter((e) => e.way === 392346899 && e.len > 8);
+      for (let i = 0; i < 12 && edges.length; i++) {
+        const e = edges[random() % edges.length],
+          s = e.len * (0.2 + (random() % 600) / 1000);
+        const kind = (random() >>> 12) % 4,
+          p = along(e, s);
+        if (
+          dist(p, rider) < 19 ||
+          dist(p, rider) > 145 ||
+          !vacant(p, kind) ||
+          !free(p, e, kind)
+        )
+          continue;
+        cars.push(
+          Object.assign(pool.pop() ?? ({} as Car), p, {
+            kind,
+            e,
+            s,
+            id: random(),
+            speed: 5,
+            age: 0,
+          }),
+        );
+        break;
+      }
+    }
+    models.begin();
+    for (let i = cars.length - 1; i >= 0; i--) {
+      const c = cars[i],
+        d = dist(c, rider);
+      c.age += dt;
+      if (d > 170 || i >= cap) {
+        pool.push(...cars.splice(i, 1));
+        continue;
+      }
+      if (c.age >= (d > 90 ? 0.12 : 0.025) && performance.now() - start < 3) {
+        const step = Math.min(0.16, c.age);
+        c.age = 0;
+        let e = c.e,
+          s = c.s + c.speed * step;
+        if (s >= e.len) {
+          const n = graph.next(e, random());
+          if (!n || n.way !== 392346899) {
+            pool.push(...cars.splice(i, 1));
+            continue;
+          }
+          s -= e.len;
+          e = n;
+          stats.turns++;
+        }
+        const p = along(e, s);
+        if (
+          dist(p, rider) > lengths[c.kind] / 2 + 2 &&
+          vacant(p, c.kind, c) &&
+          !terrain.blocked(p.x, p.z)
+        ) {
+          Object.assign(c, p, { e, s });
+          stats.moves++;
+        }
+      }
+      models.place(c, c.e, terrain.height);
+      models.vehicle(c.kind, c.id, d < 85);
+    }
+    models.end();
+    stats.cars = cars.length;
+    stats.cpu = performance.now() - start;
+  }
+  select.onchange = clear;
+  addEventListener("pagehide", (event) => {
+    if (!event.persisted) models.dispose();
+  });
+  return { stats, update, clear };
+}
