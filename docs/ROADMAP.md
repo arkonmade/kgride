@@ -91,3 +91,7 @@ The 400-tile, 25 square kilometre build includes KG 11 Avenue, Amahoro National 
 ### 4.7 | World Engine Optimization and Scaling
 
 Local checkpoint 4befcf8 preserves Remera on top of 4f9ea95. The optimization keeps 400 connected tiles and the KG 2 Avenue benchmark. Three warm passes met the 500 ms processing budget. All three isolated cold starts missed it. Downtown remains paused. Resolve first-load scheduling and frame stalls before reconsidering coverage. Phase 5 remains locked.
+
+### 4.8 | Runtime Stabilization and Product Readiness Review
+
+The 25 square kilometre build remains the review candidate. Warm tile latency passed. Spawn and switching frame gates remain open. Downtown stays paused. Request owner review of closing Phase 4 at existing coverage with documented performance exceptions. Neither closure nor Phase 5 is authorized. See [current status](PROJECT_STATUS.md) and the [review](reports/PHASE_4_8_REPORT.md).

@@ -233,3 +233,62 @@ Run node tools/corridor.mjs --route=north --profile --phase47 and the same comma
 Northern and eastern peak rolling tile p95 reached 467.9 and 976.4 ms. Peak sampled calls were 100/97, triangles 389519/503746, geometries 173/169 and textures 41/41. Active tiles stayed within 25. CDP main heap varied around 11-36 MB and 12-38 MB with repeated declines. The final CDP readings were about 33 and 16 MB. The browser performance.memory estimates printed separately were 88 and 93 MB. These counters have different scopes. Samples show no continuous growth in main heap, but do not prove stability of total process or GPU bytes. Full local logs are data/northprofile47.jsonl and data/eastprofile47.jsonl.
 
 The cold spawn, sweep outliers and destination-switching p99 fail the scaling gate. Keep Downtown paused. Profile first-frame shader and buffer submissions on physical devices and split expensive uploads before another coverage decision.
+
+## Phase 4.8 | Startup and destination switching
+
+Run npm.cmd run dev on port 5173. From another shell run the following individually, with no competing browser tests. Use a fresh label to preserve previous traces. The report script expects the four archived labels. For a new baseline use the 4.8 profiling script with the 8ed2acb runtime. Raw JSON and captures remain local in data/.
+
+```powershell
+npm.cmd run build
+node tools/check48.mjs
+node tools/profile46.mjs east48Before
+node tools/profile46.mjs east48A
+node tools/profile46.mjs east48B
+node tools/profile46.mjs east48C
+py tools/report48.py
+node tools/start48.mjs
+node tools/views.mjs after48
+node tools/explore.mjs 48
+node tools/demo.mjs phase48-
+node tools/validate46.mjs east
+```
+
+The first profile above belongs on the baseline runtime only. Use the candidate for A through C. For a matched baseline street capture run node tools/views.mjs before48 on the baseline. The new measurements use the original development route at 980 by 600 in fresh headless Edge instances. WebGL reported Intel Iris Xe via ANGLE D3D11. SwiftShader was allowed. Browser network cache starts fresh. OS, driver and Vite caches are uncontrolled. Traces use local loopback and include profiling overhead. No device certification follows from these runs.
+
+Each triple is p50/p95/p99 in ms using nearest rank. The first 118 jobs include startup and the first Remera circuit. The two warm circuits retain 136 jobs. Frames include the same final 5.5 seconds of riding. Last two columns count frame intervals above the indicated milliseconds. Startup p95 is the existing isolated spawn measure. Controls is the first animation callback observing the test API. Visible proxy is the next animation callback after the first WebGL draw, which may include a shadow pass. Neither measures actual display presentation. Ready means all requested detail levels matched, with no pending tile job. Queue and message delivery maxima cover the cold segment. Shader calls are CPU times for compile, link and parameter queries. They cannot establish GPU completion time.
+
+| Run | Segment | Tile ms | Frame ms | >50 | >100 |
+|---|---|---|---|---|---|
+| Before | cold | 70.0/235.9/815.1 | 16.7/66.6/199.9 | 29 | 7 |
+| Before | warm | 43.7/176.9/216.4 | 16.7/33.3/99.9 | 23 | 6 |
+| A | cold | 64.1/269.9/551.4 | 16.7/66.6/166.5 | 27 | 6 |
+| A | warm | 46.9/178.5/214.5 | 16.7/49.7/99.6 | 30 | 6 |
+| B | cold | 86.5/353.6/815.7 | 16.7/83.2/166.7 | 41 | 10 |
+| B | warm | 57.2/236.1/271.2 | 16.7/50.0/133.6 | 38 | 13 |
+| C | cold | 88.7/416.6/886.4 | 16.7/83.3/166.5 | 40 | 11 |
+| C | warm | 51.0/220.7/243.4 | 16.7/50.4/133.2 | 40 | 12 |
+
+| Run | Controls | Visible proxy | Ready | Spawn p95 | Max queue | Max delivery | Max shader call |
+|---|---|---|---|---|---|---|---|
+| Before | 473 | 749 | 2804 | 815 | 340 | 703 | 1.5 |
+| A | 503 | 756 | 2374 | 551 | 233 | 410 | 0.8 |
+| B | 810 | 1182 | 3500 | 816 | 345 | 655 | 1.4 |
+| C | 882 | 1321 | 3639 | 887 | 388 | 697 | 2.5 |
+
+| Run | CDP bytes | Heap MB | Mesh cache MB | Mesh p95 MB | Geometries | Textures | Calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| Before | 3000512 | 20.8 | 100.2 | 6.59 | 86 | 21 | 90 | 407906 |
+| A | 3004490 | 22.5 | 100.0 | 4.99 | 86 | 21 | 90 | 407906 |
+| B | 3004490 | 11.1 | 100.0 | 4.99 | 86 | 21 | 90 | 407906 |
+| C | 3004490 | 23.4 | 100.0 | 4.99 | 86 | 21 | 90 | 407906 |
+
+
+CDP bytes sum Network.loadingFinished on the page session, including development resources. Worker fetches may be missing. Main heap and renderer counts are endpoint samples. Mesh cache MB is the peak accounted across both segments, including metadata estimates. Warm-only peak fell from 98.81 MB to 82.35 MB. Cold cache pressure still took the overall peak to 100 MB. The cache held up to 64 variants and 50 parsed sources. Total worker heap, native memory and GPU bytes were not measured. GPU counters include committed Three.js resources only.
+
+In a separate normal welcome flow, rotation inputs were invoked at 635/650/571 ms, the ride button enabled at 3416/3252/2874 ms, and riding began at 6115/5864/5473 ms including descent. These are three runs in order, not percentiles. The controls timing measures handler dispatch. A separate before measurement of these welcome actions was unavailable.
+
+Warm p95 met 250 ms in all three runs. Isolated spawn p95 missed 500 ms every time. The warm switching segment missed 33.3 ms frame p99. The sample shows a repeatable byte saving and no consistent end-to-end latency win. Startup queue and main delivery delays still overlap large frames. Do not infer driver or shader causality from these CPU measurements.
+
+For physical testing build locally, run npm.cmd exec -- vite preview --host 0.0.0.0 on a trusted private LAN and open the displayed address on a desktop and a mid-range phone. Record hardware, browser, DPR, quality, network and power state. Test fresh and cached starts three times each. Record a performance trace through rapid Kigali Heights, stadium and arena selections, rotate and zoom, land and ride KG 2. Test keyboard and touch steering, portrait and landscape, free look, audio, reduced motion, recovery after network loss and pause/resume. Repeat the same route for 30 minutes and compare heap lows and GPU counters after each return. Check frame p99 and >100 ms stalls separately from averages. Stop the local preview after testing.
+
+The validation rerun swept 400 centres. The 95th percentile and maximum of the rolling tile p95 samples were 173.7 and 546.4 ms. Centre settle times were 482 and 601 ms at p95 and maximum. Peaks reached 96 calls, 504136 triangles, 100 geometries, 23 textures and 37.47 MB main heap. Production preview loaded 300407 geography bytes. The browser suite used the working HTML with the checkbox ID restored. The benchmark profiles used the earlier shell. No attribution, geography or asset files changed.
