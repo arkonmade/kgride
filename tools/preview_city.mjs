@@ -26,7 +26,7 @@ try {
   p.on("response", (r) => {
     const path = new URL(r.url()).pathname;
     if (r.status() >= 400) errors.push(path);
-    if (/^\/(world|city)\/.+\.json$/.test(path)) paths.add(path);
+    if (/^\/(world|city)\/.+\.(json|bin)$/.test(path)) paths.add(path);
   });
   await p.goto("http://127.0.0.1:4175/");
   await p.waitForSelector("#land:enabled");

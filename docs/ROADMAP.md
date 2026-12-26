@@ -10,7 +10,7 @@
 6. Phase 6 — Performance and Public Beta
 7. Phase 7 — Commercial Launch
 
-Phases 1 through 3 are accepted. Phase 4 is authorized from 457abf3. The first connected expansion is under review. Additional major coverage and Phase 5 require owner approval. Phases 5 through 7 remain pending.
+Phases 1 through 3 are accepted. Phase 4 is authorized from 457abf3. The owner accepted the 9.75 km2 engineering baseline at 44e1f60 and authorized Phase 4.6 toward approximately 30 km2, subject to connectivity and measured performance. Phase 5 requires separate approval. Phases 5 through 7 remain pending.
 
 The owner must approve any renaming, reordering, removal or introduction of major phases and advancement to the next major phase. Subphases and technical tasks are allowed within approved phases. Preserve geographical accuracy, performance and existing functionality. Create local Git checkpoints after verified milestones. No GitHub push or deployment without approval. Bike NYC remains the technical and visual benchmark. KGRide remains an independently developed product of Arkon Studio.
 
@@ -72,6 +72,14 @@ The following order is fixed. Candidate exits are tests of continuity at the cur
 
 Run py tools/exits.py against the accepted coverage before importing. tools/exits.json contains 12 north, 11 east, 9 west and 16 south crossings from the current KG 2 Avenue component. The graph uses matching endpoints, ignores direction and requires an estimated width of at least four metres inside and six metres at a named edge. It cannot establish access rights or collision-free passage. Require an adjacent tile, a matching road crossing, shared terrain samples, owner approval and a continuous test ride before accepting each addition. No download or runtime configuration for the next batch has been activated.
 
-### 4.5 | Scaling validation completed, owner review pending
+### 4.5 | Scaling validation accepted at 44e1f60
 
-All 156 tile centres loaded in the browser. Both continuous KN 5 Road sessions exceeded 30 minutes. See PERFORMANCE.md for measured stalls, memory and loading limitations. Physical device testing is outstanding. No additional region or Phase 5 work is authorized by these results.
+All 156 tile centres loaded in the browser. Both continuous KN 5 Road sessions exceeded 30 minutes. See PERFORMANCE.md for measured stalls, memory and loading limitations. Physical device testing is outstanding. Subsequent approval covers Phase 4.6 only.
+
+### 4.6 | Connected Central Kigali Expansion
+
+A. Profile and stabilize frame and tile processing before growing the pilot. The baseline and candidate measurements are in PERFORMANCE.md.
+
+B. Kacyiru and Nyarutarama extend the connected envelope to 340 tiles. The approximate architectural zones are independent of administrative boundaries. Keep KG 2 Avenue at the original coordinates. Respect the mapped closure beyond its benchmark corridor.
+
+C. Validate a connected Remera extension after the northern tests. D. Consider downtown only if the preceding measurements permit. The remaining regions are outside this approval.

@@ -83,6 +83,6 @@ if __name__ == "__main__":
     print(out["timestamp"], len(out["nodes"]), len(out["ways"]))
     for id, pts, t in out["ways"]:
         if any(
-            n in t.get("name", "").lower() for n in ["convention", "kigali heights"]
+            n in t.get("name", "").lower() for n in ["golf","nyarutarama lake","amahoro stadium","bk arena","parliament","imbuga","kigali city tower"]
         ):
             print(id, t.get("name"), t.get("building"), len(pts), pts[0])

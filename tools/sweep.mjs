@@ -18,7 +18,7 @@ const order = [...cells]
   .map((k) => k.split("_").map(Number))
   .sort(([i, j], [a, b]) => j - b || (j % 2 ? i - a : a - i));
 mkdirSync("data", { recursive: true });
-const file = "data/sweep4.jsonl";
+const file = "data/sweep" + (process.argv[2] || "4") + ".jsonl";
 writeFileSync(file, "");
 const browser = await chromium.launch({
   channel: "msedge",

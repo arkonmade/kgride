@@ -25,17 +25,20 @@ pilot = read("public/world/map.json")
 dem = Image.open("data/terrain.png")
 
 
+north_dem = Image.open("data/terrain-2069.png")
+
+
 def altitude(x, z):
     lat = math.radians(config["origin"][1] - z / config["scale"][1])
     u = (
         (config["origin"][0] + x / config["scale"][0]) / 360 * 4096 + 2048 - 2390
     ) * 256 - 0.5
     v = (2048 - math.asinh(math.tan(lat)) * 2048 / math.pi - 2070) * 256 - 0.5
-    assert 0 <= u < 255 and 0 <= v < 255
+    assert 0 <= u < 255 and -256 <= v < 255
     total = 0
     for i in (int(u), int(u) + 1):
-        for j in (int(v), int(v) + 1):
-            r, g, b = dem.getpixel((i, j))
+        for j in (math.floor(v), math.floor(v) + 1):
+            r, g, b = (dem if j >= 0 else north_dem).getpixel((i, j % 256))
             total += (
                 (r * 256 + g + b / 256 - 32768) * (1 - abs(i - u)) * (1 - abs(j - v))
             )
@@ -119,6 +122,7 @@ for id, p, t in src["nodes"]:
         treeIds.append(id)
     if t.get("barrier") in ("gate", "lift_gate"):
         add(key(*p), "gates", p, id)
+restrictions = {}
 for id, pts, t in src["ways"]:
     closed = len(pts) > 3 and pts[0] == pts[-1]
     if closed and "building" in t:
@@ -133,6 +137,10 @@ for id, pts, t in src["ways"]:
         except ValueError:
             h = 5
         tags = {k: t[k] for k in ["name", "roof:shape", "building:levels"] if k in t}
+        if z < -1500 or x >= 2000:
+            tags["district"] = (
+                "arena" if x >= 3000 else "garden" if x >= 900 else "civic"
+            )
         if id in (454634582, 472371264):
             tags["osm"] = str(id)
         add(
@@ -143,6 +151,19 @@ for id, pts, t in src["ways"]:
         )
     kind = t.get("highway")
     if kind and kind not in ("steps", "construction", "proposed"):
+        access = t.get("bicycle", t.get("vehicle", t.get("access", "")))
+        if access in ("no", "private", "use_sidepath", "dismount") or kind in (
+            "motorway",
+            "motorway_link",
+        ):
+            # Preserve closed corridors separately, excluding the public junction mouth.
+            for a, b in zip(pts, pts[1:]):
+                if a == b:
+                    continue
+                if not any(key(*p) in alltiles for p in (a, b)):
+                    continue
+                restrictions.setdefault(id, []).append([*a, *b])
+            continue
         w = {
             "primary": 10,
             "trunk": 10,
@@ -160,7 +181,7 @@ for id, pts, t in src["ways"]:
         for a, b in zip(pts, pts[1:]):
             if a != b:
                 distribute([a, b], "barriers", [*a, *b, t["barrier"]], id)
-    cover = t.get("landuse") or t.get("natural") or t.get("leisure")
+    cover = t.get("golf") or t.get("landuse") or t.get("natural") or t.get("leisure")
     if (cover and closed) or "waterway" in t:
         distribute(pts, "cover", ["stream" if "waterway" in t else cover, pts], id)
 licenses = set()
@@ -177,6 +198,7 @@ for lon, lat, id, sources, label in read("data/central-places.json"):
 for (i, j), tile in payload.items():
     tile["relief"] = relief(i, j)
     save(out / f"{i}_{j}.json", tile)
+save(out / "access.json", restrictions)
 save(
     out / "map.json",
     dict(
@@ -197,11 +219,15 @@ save(
         osm=src["sha256"],
         date=src["timestamp"],
         overture="2026-12-16.0",
+        northTerrain=hashlib.sha256(
+            Path("data/terrain-2069.png").read_bytes()
+        ).hexdigest(),
         terrain=hashlib.sha256(Path("data/terrain.png").read_bytes()).hexdigest(),
     ),
 )
 report = dict(
     tiles=len(alltiles),
+    restrictedWays=len(restrictions),
     km2=len(alltiles) / 16,
     additionalTiles=len(payload),
     newTrees=len(treeIds),
@@ -215,3 +241,16 @@ save(out / "quality.json", report)
 if not Path("src/city.json").exists() or read("src/city.json") != config:
     save(Path("src/city.json"), config)
 print(report, changed, "files updated", sorted(licenses))
+
+# A single lossless bootstrap saves a second round trip and repeated JSON key bytes.
+import gzip
+
+bundle = read(out / "map.json")
+bundle["restricted"] = [r for segments in restrictions.values() for r in segments]
+raw = json.dumps(bundle, separators=(",", ":"), allow_nan=False).encode()
+packed = gzip.compress(raw, compresslevel=6, mtime=0)
+assert gzip.decompress(packed) == raw
+target = out / "bootstrap.bin"
+if not target.exists() or target.read_bytes() != packed:
+    target.write_bytes(packed)
+print("Bootstrap", len(raw), "to", len(packed))

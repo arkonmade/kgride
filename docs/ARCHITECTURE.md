@@ -82,3 +82,19 @@ Each extraction accepts a configuration path. Overture uses the exact manifest b
 ### Evidence and estimates
 
 The city quality report counts new tile records. OSM way IDs align with the arrays in each tile. New tree IDs and Overture record/provider IDs align with the suffixes of the combined tree and place arrays. Vegetation, land use and waterways are imported where tagged. Selected categories affect terrain color and water strokes. Others remain metadata. Waterway widths and road widths are estimates. The visual skyline remains the original compressed Copernicus profile, with increasing approximation away from its origin. Original procedural landmark meshes are batched with their owning footprints and follow normal tile LOD and building collisions. See ASSETS.md for verified geometry and estimates.
+
+## Phase 4.6 | Runtime and compiler changes
+
+The worker times geometry and painting separately. It reuses the elevation array, applies the current tile's 25 m refinement and caches up to 256 conversion colors. The main thread retains a local index per resident tile. Installing or removing one tile no longer rebuilds all neighbourhood indexes. Only one worker result is committed per animation frame. This is a count cap, not a millisecond deadline. Jobs can individually exceed a frame. Two jobs may be outstanding. Projected travel six seconds ahead prioritizes detailed mesh upgrades. The fallback surface window is limited to nine by nine tiles around the active centre. Removed fallback buffers and materials are disposed. The existing normal level-of-detail and 50-source cache bounds remain.
+
+tools/region.py produces public/city/bootstrap.bin containing gzipped JSON with the combined map and flattened access geometry. Browser DecompressionStream handles decoding. Older clients and failed packed responses use the original map and access JSON. No HTTP content encoding should be added solely based on the internal format. tools/check46.py verifies the unpacked data byte-for-value against both source payloads. The new north terrain image must be cached before recompiling.
+
+    curl.exe -fL https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2390/2069.png -o data/terrain-2069.png
+
+Run the three existing regional Python commands from the project root with tools/kigali.json. The compiler samples across the shared DEM pixel boundary using floor for negative offsets. It never edits public/world. The original terrain, roads and footprints there are still checked against the local baseline commits.
+
+### Riding access and geometry conflicts
+
+Where available, bicycle tags take precedence over vehicle and access tags. Explicit no, private, dismount, use_sidepath and motorway corridors are excluded from regional road generation. access.json stores restricted source identifiers and centre segments. The runtime also suppresses matching starts on the archived pilot. It guards a 1.8 m half-width around restricted centrelines, with short end margins so a side road cannot obstruct the public junction. This approximate guard cannot enforce every private parcel, one-way rule or conditional restriction. Verify real-world access separately. OSM 554690139 carries access=no beyond the end of the benchmark segment. The avenue regression follows its original inputs but now checks for a stop at the mapped closure and zero speed with loaded, error-free tiles. The earlier route to the unrestricted test endpoint is superseded.
+
+In the new districts a tree point inside a mapped carriageway is drawn and collided with at the same estimated verge point. Source coordinates remain in the compiled data. A KG 5 Avenue ride identified this conflict near X -431, Z -1545. Golf course, fairway, bunker, tee and water polygons have ordered terrain fills. The civic and garden facade and roof palettes are deterministic approximations using local coordinates and tagged levels. The skyline remains a visual estimate.

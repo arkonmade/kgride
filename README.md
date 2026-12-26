@@ -45,7 +45,7 @@ The current compiler additionally reads data/dem.tif, downloading the public Cop
 
 ## Phase 2.2 local review
 
-Run npm.cmd run dev on loopback and open [KG 2 comparison and ride](http://127.0.0.1:5173/tools/corridor.html). Press P in the simulator or [open diagnostics](http://127.0.0.1:5173/?perf). See [acceptance instructions](ACCEPTANCE.md) and [asset register](ASSETS.md). Captures remain in ignored data/ and are absent from production builds.
+Run npm.cmd run dev on loopback and open [KG 2 comparison and ride](http://127.0.0.1:5173/tools/corridor.html). Press P in the simulator or [open diagnostics](http://127.0.0.1:5173/?perf). See [acceptance instructions](docs/ACCEPTANCE.md) and [asset register](docs/ASSETS.md). Captures remain in ignored data/ and are absent from production builds.
 
 ## Explore Kimihurura
 
@@ -59,7 +59,7 @@ For local review with Vite running use node tools/explore.mjs 35 and node tools/
 
 Open [Kigali](http://127.0.0.1:5173/) and use the search box, or open the [Convention Centre](http://127.0.0.1:5173/?at=1099.90,-40.40), [Kigali Heights](http://127.0.0.1:5173/?at=968,-227.73) or [KN 5 Road crossing](http://127.0.0.1:5173/?at=714.10,-330.06). These links choose a nearby road. OSM geometries and Overture labels do not establish legal access. In the simulator, travel southeast on KN 5 Road to cross the former pilot limit and approach the roundabout.
 
-See [Phase 4 results](PERFORMANCE.md), [compiler and attribution](ARCHITECTURE.md), [landmark evidence](ASSETS.md) and [ordered coverage review](ROADMAP.md). Preserve public/world as the Phase 3 baseline. The earlier recompile instructions concern the original pilot only.
+See [Phase 4 results](docs/PERFORMANCE.md), [compiler and attribution](docs/ARCHITECTURE.md), [landmark evidence](docs/ASSETS.md) and [ordered coverage review](docs/ROADMAP.md). Preserve public/world as the Phase 3 baseline. The earlier recompile instructions concern the original pilot only.
 
 ### Repeat the regional tests
 

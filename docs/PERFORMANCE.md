@@ -146,3 +146,26 @@ Two independent 1801-second sessions followed the same mapped carriageway from X
 The final run observed 57 geography responses totalling 600443 content-length bytes. CDP main-thread task time averaged 6.47 ms per callback after the first sample. This excludes worker CPU and GPU time. The main-thread JS heap ranged from 9.61 to 36.38 MB. Median usage in the first and last ten samples was 15.71 and 32.54 MB. It dropped to 10.3 MB at minute 29. The samples show collection cycles and do not rule out slow retention. The first run used browser performance.memory with a different scope. Do not compare heap totals between runs. Renderer counts are object counts, not VRAM.
 
 After both runs exited, the isolated six-second movement test measured 17.0 ms p95 over 350 frames, with 1539.8 ms initial tile p95. Cold loading sometimes exceeds budget even in isolation. Isolated long frames remain visible in the endurance data. Profile tile assembly, shader compilation and GC on real desktop and mobile hardware before increasing coverage. The Three.js chunk still triggers Vite's 500 kB warning. See README.md for physical test directions and commands. Raw logs remain local. Recompute summaries with py tools/report_city.py.
+
+## Phase 4.6 | Initial profiling
+
+Local headless Edge at 980 by 600. Run node tools/profile46.mjs followed by a label on the development server. The test includes startup, six forced relocations and a keyboard ride. CDP recorded major and minor collection events. Worker timings isolate generation and painting. Instrumented WebGL calls measure synchronous submission cost and can miss later driver stalls. They do not measure GPU execution. Long tasks use PerformanceObserver. One run per condition is indicative only.
+
+| Measurement | 44e1f60 with timing hooks | Stabilized 9.75 km2 | Northern 21.25 km2 before packing |
+|---|---:|---:|---:|
+| Cold navigation to ready, ms | 3511 | 2576 | 2647 |
+| Initial tile-job p95, ms | 921 | 734 | 732 |
+| Whole test frame p95 / p99, ms | 66.8 / 166.8 | 49.8 / 83.5 | 49.9 / 116.5 |
+| Long tasks / longest ms | 8 / 852 | 4 / 706 | 5 / 701 |
+| Main assembly p95 / p99, ms | 9.9 / 25.6 | 5.7 / 13.1 | 8.8 / 11.9 |
+| Worker generation p95 / p99, ms | 133.5 / 226.2 | 81.5 / 111.2 | 89.5 / 120.4 |
+| Worker paint p95 / p99, ms | 1.9 / 3.2 | 1.3 / 2.4 | 1.7 / 4.1 |
+| Buffer submission p99, ms | 2.6 | 1.7 | 1.3 |
+| Texture submission p99, ms | 19.9 | 17.8 | 16.7 |
+| GC event p99, ms | 14.69 | 11.55 | 9.89 |
+
+After initial readiness, the stabilized stress run still reached 149.8 ms during relocations. No single cause for every earlier 200 ms pause was established. Worker throughput, upload bursts, collection and initial shader work remain separate risks.
+
+The northern production sample fell from 380744 uncompressed geography bytes to 285788 file bytes with a 72928-byte lossless bootstrap. The sweep settled all 340 centres. Peak sampled calls, triangles, geometries and textures were 96, 504136, 100 and 23. Peak main heap was 36.87 MB. The slowest settle was 2734 ms. Five repeated warm returns stayed at 88 geometries and 20 textures. Concurrent startup tile p95 reached 1733 ms. The new KG 2 access check passed at 998.83 m and 16.9 ms p95, beyond the unchanged 430.87 m benchmark. KG 5 video playback decoded 1374 frames at 1280 by 720 over 71.945 seconds.
+
+Northern endurance on KG 5 Avenue completed 901 active seconds and 5872.64 m across 36 tile changes, 12 turns and zero tile errors. The 30-second window median p95/p99 was 16.8/16.9 ms, worst window 24.7/33.4 ms. Peak samples were 90 calls, 346961 triangles, 173 geometries, 39 textures and 27.26 MB CDP JS heap. Final rolling tile p95 was 481.9 ms. The test reported two browser long tasks. Browser and independent Node timers both paused for a total of 1574.4 seconds. Those gaps are excluded from active time. The highest retained frame interval, 2677 ms, was in the following reporting window. Its cause is unresolved. This result is interrupted. An earlier run completed 23 minutes and 9.10 km before losing its development connection. It was not joined to the 901-second sample.

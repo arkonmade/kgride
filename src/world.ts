@@ -10,6 +10,7 @@ type Point = [number, number];
 
 export interface MapData {
   grid: number[];
+  restricted: number[][];
   edges: number[];
   background: string[];
   roads: [number, number, number, number, number, string][];
@@ -56,6 +57,30 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     bounds: number[][];
     walls: [number, number, number, number, string][];
   };
+  const closed = new Index<number[]>();
+  for (const r of data.restricted)
+    closed.add(
+      r,
+      Math.min(r[0], r[2]),
+      Math.min(r[1], r[3]),
+      Math.max(r[0], r[2]),
+      Math.max(r[1], r[3]),
+    );
+  function restricted(x: number, z: number) {
+    for (const [a, b, c, d] of closed.near(x, z, 2)) {
+      const dx = c - a,
+        dz = d - b,
+        len = Math.hypot(dx, dz);
+      const along = ((x - a) * dx + (z - b) * dz) / len;
+      if (
+        along > Math.min(4, len * 0.15) &&
+        along < len - Math.min(4, len * 0.15) &&
+        Math.abs((x - a) * dz - (z - b) * dx) < 1.8 * len
+      )
+        return true;
+    }
+    return false;
+  }
   const places = new Index<MapData["places"][number]>();
   for (const p of data.places) places.add(p, p[0], p[1]);
   const indexes = new Map<
@@ -67,13 +92,14 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       colliders = new Index<Tile>();
     indexes.set(key, { streets, colliders });
     for (const r of t.roads)
-      streets.add(
-        r,
-        Math.min(r[0], r[2]),
-        Math.min(r[1], r[3]),
-        Math.max(r[0], r[2]),
-        Math.max(r[1], r[3]),
-      );
+      if (!restricted((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))
+        streets.add(
+          r,
+          Math.min(r[0], r[2]),
+          Math.min(r[1], r[3]),
+          Math.max(r[0], r[2]),
+          Math.max(r[1], r[3]),
+        );
     if (t.level) {
       for (const [a, b, c, d] of t.bounds) colliders.add(t, a, b, c, d);
       for (const [a, b] of t.points) colliders.add(t, a, b);
@@ -297,6 +323,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
   function blocked(x: number, z: number) {
     if (
       sites.blocked(x, z) ||
+      restricted(x, z) ||
       !inside(x, z) ||
       !loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level
     )

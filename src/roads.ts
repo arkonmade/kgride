@@ -5,6 +5,15 @@ import type { MapData } from "./world";
 export type Road = MapData["roads"][number];
 // Composite by surface class across all ways so joins cannot stack coplanar faces.
 export type Cover = [string, [number, number][]];
+function coverOrder(k: string) {
+  return k === "water" || k === "stream"
+    ? 3
+    : k === "golf_course"
+      ? 0
+      : ["fairway", "green", "bunker", "tee"].includes(k)
+        ? 2
+        : 1;
+}
 export function paint(
   roads: Road[],
   x: number,
@@ -19,11 +28,29 @@ export function paint(
     ctx = canvas.getContext("2d")!;
   const scale = size / 256;
   ctx.setTransform(scale, 0, 0, scale, (3 - x) * scale, (3 - z) * scale);
-  ctx.fillStyle = "#839357";
+  ctx.fillStyle =
+    z < -1500
+      ? x >= 900
+        ? "#7e9d59"
+        : "#879264"
+      : x >= 3000
+        ? "#a69476"
+        : "#839357";
   ctx.fillRect(x - 3, z - 3, 256, 256);
-  for (const [kind, ring] of cover) {
+  for (const [kind, ring] of cover
+    .slice()
+    .sort(([a], [b]) => coverOrder(a) - coverOrder(b))) {
     const palette: Record<string, string> = {
       grass: "#8ca666",
+      golf_course: "#759450",
+      fairway: "#9ebb68",
+      green: "#aac871",
+      tee: "#99bc6c",
+      bunker: "#d8c49c",
+      rough: "#779b50",
+      scrub: "#728c50",
+      farmland: "#b19c68",
+      swimming_pool: "#5b9db6",
       meadow: "#91aa62",
       forest: "#506f40",
       wood: "#557741",

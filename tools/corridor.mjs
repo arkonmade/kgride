@@ -8,8 +8,17 @@ import {
 } from "node:fs";
 import assert from "node:assert/strict";
 const film = process.argv.includes("--film");
-const extended = process.argv.includes("--city");
+const route = process.argv.find((a) => a.startsWith("--route="))?.slice(8);
+const extended = !!route || process.argv.includes("--city");
+const file = route ? "data/" + route + ".webm" : "data/kg2.webm";
 const profile = extended && process.argv.includes("--profile");
+if (route && !["north", "east", "west"].includes(route))
+  throw Error("Unknown route");
+const duration = process.argv.includes("--district")
+  ? 901
+  : extended
+    ? 1801
+    : 901;
 const mode = film ? "video" : profile ? "profile" : extended ? "city" : "soak";
 mkdirSync("data", { recursive: true });
 const path = new Map();
@@ -25,21 +34,23 @@ for (const key of ["-1_-1", "-1_0"]) {
 }
 const pilot = [...path].sort((a, b) => a[0] - b[0]);
 assert.equal(pilot.length, 15);
-const points = extended
-  ? [
-      [491.78, -436.69],
-      [562.12, -410.69],
-      [583.59, -402.89],
-      [601.62, -394.58],
-      [672.53, -357.68],
-      [707.41, -334.79],
-      [714.1, -330.06],
-      [744.6, -307.79],
-      [817.22, -245.22],
-      [839.53, -226.77],
-      [857.3, -213.58],
-    ]
-  : pilot;
+const points = route
+  ? JSON.parse(readFileSync("tools/" + route + ".json", "utf8"))
+  : extended
+    ? [
+        [491.78, -436.69],
+        [562.12, -410.69],
+        [583.59, -402.89],
+        [601.62, -394.58],
+        [672.53, -357.68],
+        [707.41, -334.79],
+        [714.1, -330.06],
+        [744.6, -307.79],
+        [817.22, -245.22],
+        [839.53, -226.77],
+        [857.3, -213.58],
+      ]
+    : pilot;
 const server = await createServer({
   server: {
     host: "127.0.0.1",
@@ -64,6 +75,20 @@ try {
   const p = await browser.newPage({
     viewport: film ? { width: 1280, height: 720 } : { width: 640, height: 400 },
   });
+  // Never let a dev-server websocket reconnection reload a recorded ride.
+  await p.routeWebSocket(/^ws:\/\/127\.0\.0\.1:\d+\//, () => {});
+  const gaps = [];
+  let tick = Date.now();
+  const heartbeat = setInterval(() => {
+    const now = Date.now();
+    if (now - tick > 4000) gaps.push([tick, now]);
+    tick = now;
+  }, 500);
+  heartbeat.unref();
+  await p.exposeFunction("checkGap", async (t, ms) => {
+    await new Promise((r) => setTimeout(r, 700));
+    return gaps.some(([a, b]) => a < t && b > t - ms && b - a > ms * 0.8);
+  });
   const errors = [];
   const cdp = await p.context().newCDPSession(p);
   let assetBytes = 0,
@@ -71,7 +96,7 @@ try {
   if (profile) {
     await cdp.send("Performance.enable");
     p.on("response", async (response) => {
-      if (!/\/(world|city)\/.*\.json$/.test(response.url())) return;
+      if (!/\/(world|city)\/.*\.(json|bin)$/.test(response.url())) return;
       const size = await response.headerValue("content-length");
       assetBytes += Number(size) || 0;
       assetCount++;
@@ -88,10 +113,11 @@ try {
     }
   });
   await p.exposeFunction("chunk", (s) =>
-    appendFileSync("data/kg2.webm", Buffer.from(s, "base64")),
+    appendFileSync(file, Buffer.from(s, "base64")),
   );
-  if (film) writeFileSync("data/kg2.webm", "");
-  const log = "data/" + mode + (extended ? "4" : "22") + ".jsonl";
+  if (film) writeFileSync(file, "");
+  const log =
+    "data/" + (route || "") + mode + (extended ? "4" : "22") + ".jsonl";
   writeFileSync(log, "");
   await p.exposeFunction("report", async (stats) => {
     if (profile) {
@@ -127,7 +153,11 @@ try {
   await p.waitForFunction(() => window.rideTest.stats().ready);
   await p.waitForTimeout(1800);
   const result = await p.evaluate(
-    async ({ points, film, extended }) => {
+    async ({ points, film, extended, duration }) => {
+      let longTasks = 0;
+      new PerformanceObserver(
+        (l) => (longTasks += l.getEntries().length),
+      ).observe({ type: "longtask" });
       performance.setResourceTimingBufferSize(5000);
       const api = window.rideTest;
       const active = new Set();
@@ -183,14 +213,24 @@ try {
           minSpeed = 100,
           maxError = 0;
         const times = [];
-        function frame(now) {
+        let suspended = 0;
+        async function frame(now) {
+          if (
+            now - prev > 5000 &&
+            (await window.checkGap(Date.now(), now - prev))
+          ) {
+            suspended += now - prev;
+            prev = now;
+            last = now;
+          }
+
           const state = api.stats(),
             { yaw, speed, distance, center } = state,
             x = extended ? state.z : state.x,
             z = extended ? state.x : state.z;
           const lo = points[0][0],
             hi = points.at(-1)[0];
-          const ms = now - start;
+          const ms = now - start - suspended;
           if (old && old !== center) tiles++;
           old = center;
           frames++;
@@ -201,12 +241,15 @@ try {
             previousDistance = distance;
           }
           if (ms > 4000) minSpeed = Math.min(minSpeed, speed);
-          const end = film ? z >= 195.8 : ms >= (extended ? 1801000 : 901000);
-          const failed = now - last > 6000 || state.errors > 0;
+          const end = film ? z >= hi - 0.25 : ms >= duration * 1000;
+          const failed =
+            times.at(-1) > 5000 || now - last > 6000 || state.errors > 0;
           if (ms >= reportAt || end || failed) {
             times.sort((a, b) => a - b);
             const report = {
               ...state,
+              suspended,
+              longTasks,
               heap: performance.memory?.usedJSHeapSize,
               transfer: performance
                 .getEntriesByType("resource")
@@ -217,11 +260,12 @@ try {
               frames,
               minSpeed,
               maxError,
+              p99: times[Math.floor(times.length * 0.99)],
               p95: times[Math.floor(times.length * 0.95)],
               maxFrame: times.at(-1),
               finished: end && !failed,
             };
-            window.report(report);
+            window.reporting = window.report(report);
             reportAt += 30000;
             times.length = 0;
             if (end || failed) {
@@ -258,16 +302,17 @@ try {
         await done;
         await queue;
       }
+      await window.reporting;
       return finish;
     },
-    { points, film, extended },
+    { points, film, extended, duration },
   );
   console.log(result);
   assert.deepEqual(errors, []);
   assert(result.finished);
   if (!film)
     assert(
-      result.seconds >= (extended ? 1800 : 900) &&
+      result.seconds >= duration - 1 &&
         result.tiles >= 10 &&
         result.minSpeed > 0,
     );

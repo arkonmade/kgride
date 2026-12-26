@@ -88,35 +88,57 @@ export function block(
       (industrial ? 1 : Math.max(1, Math.round(h / 3.3)));
     const [cx, cz] = pts[0];
     const local = nearAvenue(cx, cz);
-    const style = tags?.name?.startsWith("Embassy")
-      ? "portico"
-      : kind === "apartments"
-        ? "terraces"
-        : industrial
-          ? "shed"
-          : local
-            ? ["terraces", "screens", "portico", "villa"][seed % 4]
-            : "standard";
+    const district = tags?.district;
+    const style =
+      district === "civic" && levels >= 3
+        ? "portico"
+        : district === "garden" && levels >= 2
+          ? "terraces"
+          : district === "arena" && levels > 2
+            ? "screens"
+            : tags?.name?.startsWith("Embassy")
+              ? "portico"
+              : kind === "apartments"
+                ? "terraces"
+                : industrial
+                  ? "shed"
+                  : local
+                    ? ["terraces", "screens", "portico", "villa"][seed % 4]
+                    : "standard";
     const shaped = tags?.["roof:shape"];
     const ys = pts.map(([x, z]) => height(x, z)),
       base = Math.min(...ys) - 0.6,
       ground = Math.max(...ys),
       top = ground + h;
+
     const wall =
-      style === "portico"
-        ? 0xe7dfcc
-        : style === "terraces"
-          ? 0xf9ecd8
-          : style === "screens"
-            ? 0xb56d4a
-            : seed % 3 === 1
-              ? 0xb55c3e
-              : industrial
-                ? 0xb0b5b2
-                : house
-                  ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][seed % 5]
-                  : 0xe1ded2;
-    const roof = [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
+      district === "civic"
+        ? [0xe3d4b2, 0xd5bf9a, 0xb17e5e][seed % 3]
+        : district === "garden"
+          ? [0xece6ce, 0xd6c9a6, 0xc9bca5][seed % 3]
+          : district === "arena"
+            ? [0x91a8ae, 0xb97851, 0xd7c1a2][seed % 3]
+            : style === "portico"
+              ? 0xe7dfcc
+              : style === "terraces"
+                ? 0xf9ecd8
+                : style === "screens"
+                  ? 0xb56d4a
+                  : seed % 3 === 1
+                    ? 0xb55c3e
+                    : industrial
+                      ? 0xb0b5b2
+                      : house
+                        ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][
+                            seed % 5
+                          ]
+                        : 0xe1ded2;
+    const roof =
+      district === "garden"
+        ? [0x654843, 0x4b5a61, 0x97432d][seed % 3]
+        : district === "civic"
+          ? 0x576673
+          : [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
     batch.roof = roof;
     batch.brick = style === "screens" || wall === 0xb55c3e ? wall : 0;
     if (tags?.osm === "454634582") dome(batch, top, detail);

@@ -15,7 +15,27 @@ import { world, type MapData } from "./world";
 import "./style.css";
 const el = (id: string) => document.getElementById(id)!;
 async function start() {
-  const data: MapData = await (await fetch(city.map)).json();
+  async function load(): Promise<MapData> {
+    if (typeof DecompressionStream !== "undefined") {
+      try {
+        const r = await fetch("/city/bootstrap.bin");
+        if (r.ok && r.body)
+          return await new Response(
+            r.body.pipeThrough(new DecompressionStream("gzip")),
+          ).json();
+      } catch {
+        console.warn("Retrying geography with the JSON sources");
+      }
+    }
+    const [data, restricted] = await Promise.all(
+      [city.map, "/city/access.json"].map(async (url) =>
+        (await fetch(url)).json(),
+      ),
+    );
+    data.restricted = Object.values(restricted).flat();
+    return data;
+  }
+  const data = await load();
   const scene = new T.Scene();
   const sky = document.createElement("canvas");
   sky.width = 2;
@@ -241,9 +261,15 @@ async function start() {
     }
     el("street").textContent = street;
     el("district").textContent =
-      Math.max(Math.abs(x), Math.abs(z)) <= 730
-        ? "Kimihurura"
-        : "Central Kigali";
+      x >= 3000
+        ? "Remera"
+        : z < -1500 && x < 900
+          ? "Kacyiru"
+          : z < -1500 && x >= 900
+            ? "Nyarutarama"
+            : Math.max(Math.abs(x), Math.abs(z)) <= 730
+              ? "Kimihurura"
+              : "Central Kigali";
     let nearest = 150,
       label = "";
     for (const [a, b, name] of terrain.places.near(x, z, 150)) {
