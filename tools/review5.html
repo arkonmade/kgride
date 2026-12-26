@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KGRide | Phase 5 ride review</title>
+  <style>
+    body {
+      background: #102125;
+      color: #f4faf6;
+      font: 16px/1.5 system-ui;
+      max-width: 1220px;
+      margin: auto;
+      padding: 4vw;
+    }
+    strong,
+    a {
+      color: #c2fa65;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      margin: 0.2em 0;
+    }
+    p {
+      max-width: 65ch;
+      color: #c3cecd;
+    }
+    figure {
+      margin: 0;
+    }
+    img,
+    video {
+      width: 100%;
+      border-radius: 10px;
+    }
+    figcaption {
+      margin-bottom: 12px;
+    }
+    section {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+    }
+    video {
+      background: #061819;
+    }
+    article {
+      padding: 1em 0;
+      border-bottom: 1px solid #335056;
+    }
+    @media (max-width: 700px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <strong>ARKON STUDIO / KGRIDE</strong>
+  <h1>Street life in Kigali</h1>
+  <p>
+    Compare activity at the same KG 2 Avenue start. The silent recordings show
+    the ride after each sample. These local captures require the ignored data
+    directory.
+  </p>
+  <a href="/?ride&activity=off">Ride with activity off</a>
+  &nbsp;
+  <a href="/?ride">Ride with activity on</a>
+  <h2>KG 2 Avenue</h2>
+  <section>
+    <figure>
+      <figcaption>Off</figcaption>
+      <img alt="Empty street" src="../data/phase55-off.png" />
+    </figure>
+    <figure>
+      <figcaption>Normal</figcaption>
+      <img alt="Street activity" src="../data/phase55-normal.png" />
+    </figure>
+  </section>
+  <h2>KN 5 Road</h2>
+  <img
+    src="../data/phase55-stop.png"
+    alt="Pedestrians at a blue bus stop sign with the Convention Centre visible ahead"
+  />
+  <h2>Ride recordings</h2>
+  <section id="clips"></section>
+  <script>
+    const labels = [
+      "Traffic pilot",
+      "Junction behaviour",
+      "Pedestrians",
+      "Roadside activity",
+      "Integrated ride",
+    ];
+    labels.forEach((title, i) => {
+      const n = 51 + i;
+      document
+        .querySelector("#clips")
+        .insertAdjacentHTML(
+          "beforeend",
+          "<article><h3>5." +
+            (i + 1) +
+            " / " +
+            title +
+            '</h3><video muted controls playsinline preload="none" poster="../data/phase' +
+            n +
+            '-normal.png" src="../data/phase' +
+            n +
+            '.webm"></video></article>',
+        );
+    });
+  </script>
+</html>

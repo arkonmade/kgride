@@ -45,3 +45,7 @@ No third-party assets or geographical changes. The optional binary packs in igno
 ## Phase 5 | City activity
 
 Original Arkon Studio box and cylinder vehicle components. public/activity.bin derives from the same ODbL OpenStreetMap contributors extract dated 2026-12-24. Regenerate with py tools/activity.py after tools/extract.py. Retain source attribution and ODbL terms. Colors and vehicle dimensions are estimates.
+
+### Phase 5.3 to 5.5
+
+Arkon Studio created the articulated pedestrian parts, bus-stop signs, awnings, vehicle variants and synthetic air, moto, motor and crowd effects in code. No external media, paid APIs or model dependencies. Source graph features retain OSM way or node IDs. Bus stop and crossing markers are mapped where present. Lane placement, clothing, sound, parking, phase timing, bus and taxi movements, building colors and shop canopies are estimates. No claim of actual transit schedules, congestion or storefront identity. Review clips and screenshots are local test artifacts.

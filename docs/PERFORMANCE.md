@@ -296,3 +296,45 @@ The validation rerun swept 400 centres. The 95th percentile and maximum of the r
 ## Phase 5 | City activity
 
 Before activity on 33d9b26 with the owner shell, node tools/profile46.mjs east50 recorded 668 ms spawn p95, 176.8 ms warm and 116.4 ms frame p99. The matched stationary pilot and subsequent comparisons are in docs/reports. The earlier performance failures remain unresolved.
+
+### Phase 5 comparison and reproduction
+
+Use the same local Edge installation, Vite on port 5173, unthrottled GPU and separate runs. The saved off/on comparison uses activity=off and the Normal default. Development-only test visits reset activity and then repopulate it. The switching tests include the five-second riding tail and differ from a continuous ride. These numbers preserve the earlier unresolved failures.
+
+| Run | Spawn p95 ms | Warm tile p50/95/99 ms | Warm frame p50/95/99 ms | Frames over 50/100 ms | End calls | End triangles | Main heap MB |
+|---|---:|---|---|---|---:|---:|---:|
+| 33d9b26 baseline | 668 | 40.1/176.8/201.8 | 16.7/33.4/116.4 | 30/8 | 90 | 407906 | 31.30 |
+| 5.5 Off | 822 | 54/257.4/294.5 | 16.7/50.2/166.5 | 42/16 | 90 | 410984 | 11.52 |
+| 5.5 Normal | 940 | 57.8/262.1/286.9 | 16.7/66.6/149.8 | 44/15 | 92 | 415356 | 32.15 |
+
+Normal carried 12 vehicles, 17 walkers and five parked cars at the endpoint. CPU timings in the subphase reports cover simulation and instance changes. They exclude GPU completion, initial graph construction, Web Audio and browser scheduling. Main heap includes the loaded activity graph, transient work and GC variation. It excludes full process and GPU memory. The compressed sidecar adds 125631 bytes on enabled rides. The measured switching p95 frame cost was higher with activity. The stationary and switching results do not establish a universal slowdown or speedup. Stationary entity counts exclude parking. Never compare the eight-second settled intervals directly to startup.
+
+Run npm.cmd run build and start npm.cmd run dev. Use the following in another terminal. Keep saved artifacts under data/ and choose fresh labels if preserving earlier evidence.
+
+    node tools/validate5.mjs 55
+    node tools/profile46.mjs east55Off
+    node tools/profile46.mjs east55On
+    node tools/explore.mjs 55
+    node tools/evidence5.mjs
+    node tools/crossing5.mjs
+
+For endurance run each command in a separate terminal, then run the report.
+
+    node tools/corridor.mjs --route=north --profile --phase5
+    node tools/corridor.mjs --route=east --profile --phase5
+    py tools/report5.py
+
+Physical review still required. Use the private LAN production preview instructions in 4.8. Compare Off, Light and Normal with the same start, resolution, graphics setting, route and duration. Record the browser, hardware, thermal state and refresh rate. On desktop ride KG 2 using keys and free look. On a phone use portrait and landscape touch steering and check pause menu scrolling. Enable sound by gesture, check mute, volume, pause and background silence. Check approaching traffic, an intersection, KN 5 bus stop, sidewalks and crossings, return to overview and switch quickly between the stadium and Convention Centre. Repeat in economy mode. Record stalls, missed controls and heap trends after 30 minutes. No physical device claims follow from headless Edge.
+
+### Integrated endurance
+
+Two concurrent, isolated 640 by 400 Edge contexts on the same host used the existing KG 5 and KG 11 routes, with Normal activity and adaptive narrow-viewport caps. Neither run reported suspended time. Each triple is the median of 60 window p50/p95/p99 values in ms. Tile windows without new jobs are omitted. Tail samples count toward totals and peaks.
+
+| Route | Seconds | Metres | Changes | Frames | Frame ms | Tile ms | Activity CPU p95 median / peak | >50 / >100 | Final / peak rolling tile p95 |
+|---|---:|---:|---:|---:|---|---|---|---|---|
+| North | 1801.00 | 11712.05 | 72 | 103450 | 17.8/18.4/18.7 | 55.45/213/216.4 | 1.5/2.2 | 125/9 | 227.5/274.9 |
+| East | 1801.01 | 12698.84 | 65 | 103425 | 17.7/18.4/18.7 | 72.7/247.9/270.65 | 1.7/2.3 | 131/5 | 311.2/581.5 |
+
+No tile errors. Sampled peaks north/east were 8/8 moving vehicles, 8/13 walkers, 2/6 parked vehicles, 92/99 calls, 386827/528508 triangles, 175/170 geometries and 40/40 textures. CDP main JS heap peaked at 45.47/45.85 MB. Ten-minute heap lows in MB were 18.97, 24.07, 18.32 north and 18.45, 21.71, 18.60 east. This shows recurring decreases in the measured heap. It does not establish total system stability. Browser long tasks numbered three and two.
+
+Maximum intervals were 907.3 and 907.2 ms. Both rides had spikes over 180 ms in the same windows ending at 210, 720, 1290 and 1770 s. A shared cause is possible but unproven. These outliers remain in the measurements. No matched half-hour Off run was made. Compare short paired runs separately. The corresponding Phase 4.7 endurance window medians had lower p95 at 16.9 ms but different machine conditions. No pedestrian crossing completed on those two Phase 5 routes. The separate crossing5 browser run observed one near (1990, -176).

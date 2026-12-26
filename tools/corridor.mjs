@@ -19,7 +19,8 @@ const duration = process.argv.includes("--district")
   : extended
     ? 1801
     : 901;
-const run47 = process.argv.includes("--phase47");
+const integrated = process.argv.includes("--phase5");
+const run47 = integrated || process.argv.includes("--phase47");
 const mode = film ? "video" : profile ? "profile" : extended ? "city" : "soak";
 mkdirSync("data", { recursive: true });
 const path = new Map();
@@ -129,7 +130,7 @@ try {
     "data/" +
     (route || "") +
     mode +
-    (run47 ? "47" : extended ? "4" : "22") +
+    (integrated ? "5" : run47 ? "47" : extended ? "4" : "22") +
     ".jsonl";
   writeFileSync(log, "");
   await p.exposeFunction("report", async (stats) => {
@@ -228,7 +229,9 @@ try {
         const times = [],
           tileTimes = [];
         addEventListener("tileTiming", (e) => tileTimes.push(e.detail.tile));
-        let stalls = 0;
+        let stalls = 0,
+          over50 = 0;
+        const costs = [];
         function summarize() {
           const samples = tileTimes.splice(0).sort((a, b) => a - b);
           return [
@@ -259,6 +262,8 @@ try {
           if (old && old !== center) tiles++;
           old = center;
           frames++;
+          costs.push(state.activity?.cpu ?? 0);
+          if (now - prev > 50) over50++;
           if (now - prev > 100) stalls++;
           times.push(now - prev);
           prev = now;
@@ -272,7 +277,10 @@ try {
             times.at(-1) > 5000 || now - last > 6000 || state.errors > 0;
           if (ms >= reportAt || end || failed) {
             times.sort((a, b) => a - b);
+            costs.sort((a, b) => a - b);
             const report = {
+              over50,
+              cpu95: costs[Math.floor(costs.length * 0.95)],
               ...state,
               tileWindow: summarize(),
               stalls,
@@ -297,6 +305,7 @@ try {
             window.reporting = window.report(report);
             reportAt += 30000;
             times.length = 0;
+            costs.length = 0;
             if (end || failed) {
               resolve(report);
               return;

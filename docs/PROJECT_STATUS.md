@@ -1,6 +1,6 @@
 # KGRide | Arkon Studio
 
-## Phase 5 authorized
+## Phase 5 implemented for owner review
 
 Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 6 is locked.
 
@@ -8,6 +8,7 @@ Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Co
 
 - Search mapped places, inspect the aerial map, rotate, zoom, pan, select a nearby rideable road and descend. The ride button waits for tile readiness and collision checks. Reduced motion is available.
 - Pedal, steer and brake via keyboard or on-screen controls. Slopes affect speed. The cockpit supports free look. A compass minimap and HUD show roads, bearings, position, proximity and grade.
+- Select Normal, Light or Off in Pause to control estimated motor traffic, roadside activity and pedestrians. [Local evidence](http://127.0.0.1:5173/tools/review5.html).
 - Enable synthesized cycling, air and foliage sounds, adjust volume, pause, restart, return to overview, change graphics settings, toggle fullscreen and share a starting location.
 
 ## World and engineering
@@ -18,13 +19,15 @@ Python processes open geographical sources. TypeScript, native Three.js and Vite
 
 ## Readiness
 
-Verified on automated Edge runs including mobile viewport checks. Warm tile processing met 250 ms p95 on three runs. Isolated startup and switching frame p99 exceeded the required limits. Main heap samples and retained buffer estimates are partial memory measures. Physical desktop and phone validation, auditory quality, user recognition and visual acceptance are open. Repeated facades, sparse forecourts and compressed minimap labels affect immersion. No traffic, pedestrians, multiplayer or citywide route planner.
+Verified on automated Edge runs including mobile viewport checks. Phase 4.8 met 250 ms warm tile p95 on three runs. The Phase 5 matched switching test measured 262.1 ms with activity on. Isolated startup and switching frame p99 exceeded the required limits. Main heap samples and retained buffer estimates are partial memory measures. Physical desktop and phone validation, auditory quality, user recognition and visual acceptance are open. Repeated facades, sparse forecourts and compressed minimap labels affect immersion. Moving and parked vehicles and pedestrians are available. No multiplayer or citywide route planner.
 
 Run npm.cmd run dev and open the localhost URL. See [benchmark and device instructions](PERFORMANCE.md). Local evidence requires ignored captures. [Welcome](http://127.0.0.1:5173/data/phase48-welcome.png) | [KG 2](http://127.0.0.1:5173/data/phase48-ride.png) | [Arena](http://127.0.0.1:5173/data/arena-aerial.png) | [Landing](http://127.0.0.1:5173/data/phase48-arrival.webm) | [Cycling](http://127.0.0.1:5173/data/phase48-freelook.webm)
 
 ## History and recommendation
 
 [4.7 recovery and optimization](reports/PHASE_4_7_REPORT.md) | [4.8 runtime and product review](reports/PHASE_4_8_REPORT.md)
+
+[Integrated Phase 5 report](reports/PHASE_5_REPORT.md) | Two uninterrupted 1801-second runs completed with no tile errors. Shared frame spikes up to 907 ms remain unexplained.
 
 [Phase 5.1](reports/PHASE_5_1_REPORT.md) | Traffic foundation on KG 2 Avenue. Vehicles run on KG 2 way 392346899.
 
@@ -33,3 +36,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 [Phase 5.3](reports/PHASE_5_3_REPORT.md) | Pedestrian simulation. Pedestrians use estimated roadside paths on eligible segments.
 
 [Phase 5.4](reports/PHASE_5_4_REPORT.md) | Street atmosphere. Roadside detail and optional sound accompany the ride.
+
+[Phase 5.5](reports/PHASE_5_5_REPORT.md) | Integrated city activity. Normal, Light and Off activity work within the existing cycling and aerial flow.

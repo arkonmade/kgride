@@ -99,3 +99,7 @@ The 25 square kilometre build remains the review candidate. Warm tile latency pa
 ## Phase 5 | City activity
 
 Phase 4 is conditionally accepted. Phase 5.1 KG 2 traffic foundation verified. Downtown is deferred. Phase 6 locked.
+
+### Phase 5.2 through 5.5
+
+Motor behaviour, pooled pedestrians, roadside atmosphere and activity integration implemented for owner review. The paired endurance checks finished without tile failures. See [evidence and limitations](reports/PHASE_5_REPORT.md). Physical acceptance remains open. Phase 6 requires separate authorization. Retain the deferred expansion and Phase 4.8 performance debt.

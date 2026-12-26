@@ -78,7 +78,12 @@ export class Crowd {
             : 3 + ((e.len - 6) * ((id >>> 8) % 100)) / 100,
           side = e.width / 2 + 1.23,
           p = along(e, s, side);
-        if (dist(p, rider) < 9 || dist(p, rider) > 105 || !free(p)) continue;
+        if (
+          dist(p, rider) < 9 ||
+          dist(p, rider) > (this.people.length < 5 ? 55 : 105) ||
+          !free(p)
+        )
+          continue;
         this.people.push(
           Object.assign(this.pool.pop() ?? ({} as Person), p, {
             e,

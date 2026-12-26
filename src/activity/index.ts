@@ -34,6 +34,8 @@ export function activity(scene: Scene, terrain: Terrain) {
     new URLSearchParams(location.search).get("activity") === "off"
       ? "Off"
       : "Normal";
+  if (new URLSearchParams(location.search).get("activity") === "light")
+    select.value = "Light";
   const label = document.createElement("label");
   label.append("City activity ", select);
   document.getElementById("quality")!.closest("label")!.after(label);
@@ -57,6 +59,8 @@ export function activity(scene: Scene, terrain: Terrain) {
     audio.motor = audio.moto = audio.talk = 0;
     stats.people = 0;
     stats.cars = 0;
+    stats.moves = stats.turns = 0;
+    crowd.moved = crowd.crossings = stats.walks = stats.crossings = 0;
     seed = 173;
     spawn = elapsed = 0;
     models.begin();
@@ -85,7 +89,8 @@ export function activity(scene: Scene, terrain: Terrain) {
     stats.cpu = 0;
     if (mode === "pause" && select.value !== "Off") return;
     if (mode !== "riding" || select.value === "Off") {
-      clear();
+      if (cars.length || parked.length || crowd.people.length || stats.stops)
+        clear();
       return;
     }
     if (!graph) {
@@ -98,12 +103,15 @@ export function activity(scene: Scene, terrain: Terrain) {
       }
       return;
     }
+    if (document.hidden) return;
     const start = performance.now();
     elapsed += dt;
     spawn -= dt;
     slow = slow * 0.97 + Math.min(0.1, dt) * 0.03;
     const cap =
-      select.value === "Light" || slow > 0.035
+      select.value === "Light" ||
+      slow > 0.035 ||
+      (document.getElementById("quality") as HTMLSelectElement).value === "low"
         ? 5
         : innerWidth < 720
           ? 8
@@ -114,6 +122,7 @@ export function activity(scene: Scene, terrain: Terrain) {
     const busy = rider.x > 2600 || (rider.x > 550 && rider.z > -900);
     const civic = rider.z < -1400 && rider.x <= 850;
     decor -= dt;
+    if (parked.length > cap - 2) parked.length = cap - 2;
     if (decor <= 0) {
       decor = 0.6;
       for (let i = parked.length - 1; i >= 0; i--)
@@ -177,6 +186,7 @@ export function activity(scene: Scene, terrain: Terrain) {
           dist(p, rider) < 19 ||
           dist(p, rider) > 145 ||
           crowd.people.some((a) => dist(p, a) < 6) ||
+          parked.some((a) => dist(p, a) < 5) ||
           !vacant(p, kind) ||
           !free(p, e, kind)
         )
@@ -218,6 +228,7 @@ export function activity(scene: Scene, terrain: Terrain) {
           c.speed > 0.03 &&
           dist(p, rider) > lengths[c.kind] / 2 + 6 &&
           !crowd.people.some((a) => touches({ ...c, ...p }, a, 0.85)) &&
+          !parked.some((a) => touches(a, p, widths[c.kind] * 0.5)) &&
           vacant(p, c.kind, c) &&
           !terrain.blocked(p.x, p.z)
         ) {
@@ -285,8 +296,8 @@ export function activity(scene: Scene, terrain: Terrain) {
       graph,
       terrain,
       models,
-      cars,
-      busy ? cap + 5 : civic ? cap : cap + 2,
+      cars.concat(parked),
+      cap === 5 ? 6 : busy ? cap + 5 : civic ? cap : cap + 2,
       random,
       start,
     );

@@ -101,7 +101,12 @@ try {
     }
   });
   await p.goto(
-    "http://127.0.0.1:5173/?bench" + (label.includes("Baked") ? "&baked" : ""),
+    "http://127.0.0.1:5173/?bench" +
+      (label.includes("Baked")
+        ? "&baked"
+        : label.endsWith("Off")
+          ? "&activity=off"
+          : ""),
   );
   const cold = await p.evaluate(async () => {
     while (!window.rideTest?.stats().ready)
