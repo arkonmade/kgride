@@ -83,3 +83,7 @@ A. Profile and stabilize frame and tile processing before growing the pilot. The
 B. Kacyiru and Nyarutarama extend the connected envelope to 340 tiles. The approximate architectural zones are independent of administrative boundaries. Keep KG 2 Avenue at the original coordinates. Respect the mapped closure beyond its benchmark corridor.
 
 C. Validate a connected Remera extension after the northern tests. D. Consider downtown only if the preceding measurements permit. The remaining regions are outside this approval.
+
+### 4.6C | Remera baseline accepted for optimization
+
+The 400-tile, 25 square kilometre build includes KG 11 Avenue, Amahoro National Stadium and BK Arena. Downtown remains paused pending consistent processing latency below 500 ms. Phase 5 remains locked.

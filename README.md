@@ -11,7 +11,7 @@ npm.cmd ci
 npm.cmd run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Open http://127.0.0.1:5173/ in a browser with WebGL2 and worker OffscreenCanvas support. W or Up pedals, S or Down brakes, A/D or Left/Right steers, R resets. Touch controls appear on coarse pointers and narrow displays. The connected region spans 3.25 by 3 km with a 20 m outer margin. Turn in place or reset if blocked.
+Open http://127.0.0.1:5173/ in a browser with WebGL2 and worker OffscreenCanvas support. W or Up pedals, S or Down brakes, A/D or Left/Right steers, R resets. Touch controls appear on coarse pointers and narrow displays. The connected region covers 25 square kilometres with a 20 m outer margin. Turn in place or reset if blocked.
 
 ## Verify
 With Vite on port 5173 and Microsoft Edge installed, run from the project root in another terminal.

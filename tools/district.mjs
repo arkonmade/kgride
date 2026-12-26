@@ -13,7 +13,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   const cases = {
     north: ["Kigali Golf Club", 1222.84, -2074.99],
-    east: ["Amahoro Stadium", 3500, 0],
+    east: ["Amahoro National Stadium", 3389, 3],
     west: ["Kigali City Tower", -3300, -600],
   };
   const [name, x, z] = cases[stage];
@@ -57,6 +57,16 @@ try {
     .map(Number);
   console.log(stage, coords);
   assert(Math.hypot(x - coords[0], z - coords[1]) <= 125.1);
+  if (stage === "east") {
+    await p.click("#overview");
+    await search("BK Arena");
+    await ready();
+    await p.waitForTimeout(500);
+    await shotArena();
+    async function shotArena() {
+      await p.screenshot({ path: "data/arena-aerial.png" });
+    }
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

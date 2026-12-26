@@ -73,17 +73,56 @@ try {
   });
   await p.evaluate(() => (window.metrics.warm = window.metrics.frame.length));
   const start = await p.evaluate(() => window.rideTest.stats());
-  for (const point of [
-    [490, -410],
-    [540, -400],
-    [765, -300],
-    [840, -230],
-    [1100, -108],
-    [-130, 22],
-  ]) {
+  const testEast = label.startsWith("east");
+  const circuit = [
+    [2954, 395],
+    [3118, 317],
+    [3291, 248],
+    [3409, 200],
+    [3291, 248],
+    [3118, 317],
+    [2954, 395],
+  ];
+  let step = 0,
+    prev;
+  for (const point of testEast
+    ? [...circuit, ...circuit.slice(1), ...circuit.slice(1)]
+    : [
+        [490, -410],
+        [540, -400],
+        [765, -300],
+        [840, -230],
+        [1100, -108],
+        [-130, 22],
+      ]) {
     await p.evaluate(([x, z]) => window.rideTest.visit(x, z), point);
     await p.waitForFunction(() => window.rideTest.stats().ready);
     await p.waitForTimeout(400);
+    if (testEast && ++step === circuit.length)
+      prev = await p.evaluate(() => {
+        const m = window.metrics;
+        for (const k of [
+          "frame",
+          "assembly",
+          "tile",
+          "buffer",
+          "texture",
+          "paint",
+          "worker",
+          "long",
+        ])
+          m[k] = [];
+        m.warm = 0;
+        return window.rideTest.stats();
+      });
+  }
+  if (testEast) {
+    const now = await p.evaluate(() => window.rideTest.stats());
+    console.log(
+      "Warm jobs / cached",
+      now.requests - prev.requests,
+      now.hits - prev.hits,
+    );
   }
   await p.keyboard.down("w");
   await p.waitForTimeout(5500);

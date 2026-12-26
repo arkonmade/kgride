@@ -38,6 +38,9 @@ for district in (
     print(district, len(pts) - 1, "connected route sections")
 print(len(covers), "land-use/water features", len(denied), "excluded ways")
 
+if any(r["id"] == "east" for r in city["regions"]):
+    assert blocks[1231375013][4]["name"] == "Amahoro National Stadium"
+    assert blocks[715821982][4]["name"] == "BK Arena"
 assert "554690139" in denied
 bootstrap = json.loads(gzip.decompress(Path("public/city/bootstrap.bin").read_bytes()))
 assert bootstrap.pop("restricted") == [r for v in denied.values() for r in v]

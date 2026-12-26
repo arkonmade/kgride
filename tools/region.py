@@ -125,7 +125,7 @@ for id, p, t in src["nodes"]:
 restrictions = {}
 for id, pts, t in src["ways"]:
     closed = len(pts) > 3 and pts[0] == pts[-1]
-    if closed and "building" in t:
+    if closed and ("building" in t or id == 1231375013):
         ring = pts[:-1]
         x, z = [sum(a) / len(a) for a in zip(*ring)]
         try:
@@ -141,12 +141,18 @@ for id, pts, t in src["ways"]:
             tags["district"] = (
                 "arena" if x >= 3000 else "garden" if x >= 900 else "civic"
             )
-        if id in (454634582, 472371264):
+        if id in (454634582, 472371264, 715821982, 1231375013):
             tags["osm"] = str(id)
         add(
             key(x, z),
             "buildings",
-            [ring, round(max(3, min(90, h)), 1), id % 97, t["building"], tags],
+            [
+                ring,
+                round(max(3, min(90, h)), 1),
+                id % 97,
+                t.get("building", "stadium"),
+                tags,
+            ],
             id,
         )
     kind = t.get("highway")

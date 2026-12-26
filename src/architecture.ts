@@ -1,3 +1,4 @@
+import { venue } from "./venues";
 import * as T from "three";
 type Point = [number, number];
 export type Building = [
@@ -80,6 +81,10 @@ export function block(
       return Math.hypot(x - a - u * f, z - b - v * f) < 64;
     });
   for (const [pts, h, seed, kind, tags] of buildings) {
+    if (tags?.osm === "715821982" || tags?.osm === "1231375013") {
+      venue(batch, pts, height, detail, tags.osm === "1231375013");
+      continue;
+    }
     const type = use(kind, seed),
       industrial = type === "industrial",
       house = type === "residential";
