@@ -38,3 +38,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 [Phase 5.4](reports/PHASE_5_4_REPORT.md) | Street atmosphere. Roadside detail and optional sound accompany the ride.
 
 [Phase 5.5](reports/PHASE_5_5_REPORT.md) | Integrated city activity. Normal, Light and Off activity work within the existing cycling and aerial flow.
+
+Runtime checkpoint 361195d is the owner review build. Verify clearance, audible balance and switching stalls on physical hardware before accepting Phase 5.
