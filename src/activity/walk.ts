@@ -50,7 +50,32 @@ export class Crowd {
       for (let i = 0; i < 8 && options.length; i++) {
         const e = options[(random() >>> 7) % options.length],
           id = random();
-        const s = 3 + ((e.len - 6) * ((id >>> 8) % 100)) / 100,
+        const stop = graph.markers
+          .near(e.x, e.z, e.len + 8)
+          .find(
+            (p) =>
+              p.kind === "bus_stop" &&
+              dist(
+                p,
+                along(
+                  e,
+                  Math.max(
+                    0,
+                    Math.min(e.len, (p.x - e.x) * e.dx + (p.z - e.z) * e.dz),
+                  ),
+                  e.width / 2 + 1.23,
+                ),
+              ) < 6,
+          );
+        const s = stop
+            ? Math.max(
+                2,
+                Math.min(
+                  e.len - 2,
+                  (stop.x - e.x) * e.dx + (stop.z - e.z) * e.dz + 1.4,
+                ),
+              )
+            : 3 + ((e.len - 6) * ((id >>> 8) % 100)) / 100,
           side = e.width / 2 + 1.23,
           p = along(e, s, side);
         if (dist(p, rider) < 9 || dist(p, rider) > 105 || !free(p)) continue;
@@ -63,7 +88,7 @@ export class Crowd {
             id,
             walk: 0,
             age: 0,
-            wait: id % 5 === 0 ? 25 : 0,
+            wait: stop || id % 5 === 0 ? 25 : 0,
             cross: 0,
           }),
         );

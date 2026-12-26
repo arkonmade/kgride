@@ -304,6 +304,21 @@ export function block(
             door ? 0x523832 : shop ? 0x315961 : 0x384b52,
             0.085,
           );
+          if (!level && shop && district && len > 5 && (seed + j) % 3 !== 0) {
+            // Estimated storefront shades with a contrasting fascia.
+            const tint = [0x136d68, 0xae4936, 0xcd8a29, 0x2d5980][seed % 4];
+            const a = Math.max(0.1, center - r),
+              b = Math.min(len - 0.1, center + r);
+            batch.quad(
+              tint,
+              point(a, Y + 0.39, 0.1),
+              point(b, Y + 0.39, 0.1),
+              point(b, Y + 0.15, 0.88),
+              point(a, Y + 0.15, 0.88),
+            );
+            panel(a, b, Y - 0.04, Y + 0.15, tint, 0.88);
+            panel(a, b, Y + 0.08, Y + 0.12, 0xf5d4a6, 0.89);
+          }
           if (!door) {
             panel(
               center - r - 0.14,

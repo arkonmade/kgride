@@ -1,4 +1,5 @@
 import { get } from "./flight";
+type CitySound = { motor: number; moto: number; talk: number };
 function create() {
   const ctx = new AudioContext(),
     master = ctx.createGain();
@@ -23,10 +24,13 @@ function create() {
   }
   const air = layer(360, 0.6),
     chain = layer(3200, 2),
-    leaves = layer(1600, 1);
+    leaves = layer(1600, 1),
+    motor = layer(110, 5),
+    moto = layer(255, 9),
+    talk = layer(690, 2);
   return {
     ctx,
-    update(volume: number, speed: number, distance: number) {
+    update(volume: number, speed: number, distance: number, city: CitySound) {
       const t = ctx.currentTime,
         ratio = Math.min(1, Math.abs(speed) / 12);
       master.gain.setTargetAtTime(volume, t, 0.04);
@@ -35,6 +39,17 @@ function create() {
         0.15 * ratio * Math.pow(0.5 + 0.5 * Math.cos(distance * 13), 4),
         t,
         0.009,
+      );
+      motor.setTargetAtTime(city.motor * 0.58, t, 0.12);
+      moto.setTargetAtTime(
+        city.moto * (0.37 + 0.07 * Math.sin(t * 52)),
+        t,
+        0.08,
+      );
+      talk.setTargetAtTime(
+        city.talk * (0.08 + 0.03 * Math.sin(13 * t) * Math.cos(7 * t)),
+        t,
+        0.15,
       );
       leaves.setTargetAtTime(0.025 + 0.012 * Math.sin(t * 0.78), t, 0.2);
     },
@@ -52,11 +67,17 @@ export function sound() {
     toggle.textContent = enabled ? "Mute" : "Enable sound";
     toggle.setAttribute("aria-pressed", String(enabled));
   };
-  return (riding: boolean, speed: number, distance: number) => {
+  return (
+    riding: boolean,
+    speed: number,
+    distance: number,
+    city: CitySound,
+  ) => {
     audio?.update(
       enabled && riding && !document.hidden ? volume.valueAsNumber / 100 : 0,
       speed,
       distance,
+      city,
     );
   };
 }

@@ -323,7 +323,7 @@ async function start() {
     terrain.commit();
     tour.update(dt);
     cityLife.update(dt, { x, z }, tour.mode);
-    mix(tour.mode === "riding", speed, distance);
+    mix(tour.mode === "riding", speed, distance, cityLife.audio);
     bars.visible = tour.mode === "riding" || tour.mode === "pause";
     if (tour.mode === "riding") {
       stream(x, z, yaw, speed);
