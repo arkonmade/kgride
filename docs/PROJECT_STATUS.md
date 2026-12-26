@@ -39,7 +39,7 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 
 [Phase 5.5](reports/PHASE_5_5_REPORT.md) | Integrated city activity. Normal, Light and Off activity work within the existing cycling and aerial flow.
 
-Runtime checkpoint 361195d is the owner review build. Verify clearance, audible balance and switching stalls on physical hardware before accepting Phase 5.
+Phase 5 review build 361195d was superseded by conditional acceptance at a6c93b7.
 
 [Phase 6.1](reports/PHASE_6_1_REPORT.md) | Product audit and baseline. Baseline captured before modifying the runtime.
 
@@ -51,7 +51,7 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 
 [Phase 6.5](reports/PHASE_6_5_REPORT.md) | Rider experience and accessibility. Riders can find Kigali Heights and BK Arena and adjust motion and graphics while paused.
 
-[Phase 6.6](reports/PHASE_6_6_REPORT.md) | Local beta candidate. Local candidate for review only. Follow [release checklist](../BETA.md).
+[Phase 6.6](reports/PHASE_6_6_REPORT.md) | Local beta candidate. Local candidate for review only. Follow [release checklist](BETA.md).
 
 [Phase 6](reports/PHASE_6_REPORT.md) | Integrated performance and public beta review. Local review candidate completed. Public beta blocked.
 
@@ -59,4 +59,12 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 
 ## Phase 6.7
 
-Ready for restricted internal testing only. Public distribution blocked. See [gates](RELEASE_READINESS.md), [device matrix](DEVICE_TEST_MATRIX.md) and [6.7 report](reports/PHASE_6_7_REPORT.md). Ready for restricted private testing only. See [blocker register and distribution audit](../RELEASE_READINESS.md).
+Ready for restricted internal testing only. Public distribution blocked. See [gates](RELEASE_READINESS.md), [device matrix](DEVICE_TEST_MATRIX.md) and [6.7 report](reports/PHASE_6_7_REPORT.md).
+
+[Phase 6.8](reports/PHASE_6_8_REPORT.md) | Private beta and real-world validation.
+
+## Phase 6.8 | Internal validation
+
+[Setup](BETA.md) | [Tester journey](PRIVATE_BETA_GUIDE.md) | [Feedback](PRIVATE_BETA_FEEDBACK.md) | [Results](PRIVATE_BETA_RESULTS.md) | [Development report](reports/PHASE_6_8_REPORT.md)
+
+RC2 stays frozen at c41f903. A separate local review package offers optional diagnostic downloads. Owner-operated physical tests and distribution clearance are pending. Ready for restricted private testing only. Public release remains blocked and Phase 7 stays locked.

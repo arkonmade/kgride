@@ -109,7 +109,10 @@ export function activity(scene: Scene, terrain: Terrain) {
             graph = g;
             select.dataset.ready = "true";
           })
-          .catch(() => (retry = performance.now() + 5000))
+          .catch(() => {
+            retry = performance.now() + 5000;
+            dispatchEvent(new Event("activityretry"));
+          })
           .finally(() => (loading = false));
       }
       return;

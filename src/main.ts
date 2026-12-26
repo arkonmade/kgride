@@ -285,7 +285,7 @@ async function start() {
   };
   const map = navigation(data, terrain, tour);
   const mix = sound();
-  const monitor = diagnostics(renderer, status);
+  const monitor = diagnostics(renderer, status, cityLife.stats);
   function updateLocation() {
     let best = Infinity,
       street = "Kimihurura";

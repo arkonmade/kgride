@@ -111,3 +111,7 @@ Subphases 6.1 through 6.6 have local checkpoints. Review the [integrated report]
 ## Phase 6.7
 
 Initial scope frozen at 400 tiles. Phase 6.7 private review only. Downtown and all new regions deferred. Phase 7 locked.
+
+## Phase 6.8 | Private validation
+
+Internal validation only within the existing 25 square kilometres. Physical participation, release gates and distribution clearance remain pending. No public launch or Phase 7 authorization.

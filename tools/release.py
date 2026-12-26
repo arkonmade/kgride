@@ -30,8 +30,11 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 digests = {name: sha(root/name) for name in assets}
 world = hashlib.sha256(json.dumps({k:digests[k] for k in sorted(required)}).encode()).hexdigest()
-manifest = {"candidate":"6-rc2","world":world,"sha256":digests}
-out = Path("data/KGRide-6-rc2.zip")
+if b'content="kgride-private-review"' not in (root/"index.html").read_bytes():
+    raise ValueError("Use npm run build -- --mode beta")
+tag = "review"
+manifest = {"candidate":"6-"+tag,"world":world,"sha256":digests}
+out = Path(f"data/KGRide-6-{tag}.zip")
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out,"w") as z:
     for name in assets:

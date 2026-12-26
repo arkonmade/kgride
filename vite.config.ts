@@ -12,7 +12,10 @@ export default defineConfig(({ mode }) => ({
           return mode === "beta"
             ? execFileSync("git", ["show", "HEAD:index.html"], {
                 encoding: "utf8",
-              })
+              }).replace(
+                "<head>",
+                '<head><meta name="build" content="kgride-private-review">',
+              )
             : html;
         },
       },
