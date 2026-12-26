@@ -112,6 +112,13 @@ export function finish(map?: T.Texture) {
  diffuseColor.rgb*=1.+.27*rib;relief=.09;
  }else if(kgType==3.){
  kgR=.14;relief=0.;
+ if(p.x>3170.&&p.x<3670.&&p.z> -455.&&p.z<155.){
+   vec3 dir=reflect(normalize(kgPos-cameraPosition),normalize(kgFace));
+   float ridge=.06+.034*sin(dir.x*16.)+.014*sin(dir.z*39.);
+   float windowSky=smoothstep(ridge-.016,ridge+.02,dir.y);
+   vec3 tint=mix(vec3(.025,.048,.048),vec3(.26,.43,.55),windowSky);
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint,.65);
+ }
  float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),3.);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.49,.66),.18+fresnel*.46+.11*sin(p.y*1.8)+.14*mid);
  }

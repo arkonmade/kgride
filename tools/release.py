@@ -17,7 +17,7 @@ if any((root/p).read_bytes() != (Path("public")/p).read_bytes() for p in require
     raise ValueError("World payload mismatch")
 import gzip, re
 for name in assets:
-    if name.startswith("assets/") and not re.fullmatch(r"assets/[\w.-]+\.(js|css|jpg)", name):
+    if name.startswith("assets/") and not re.fullmatch(r"assets/[\w.-]+\.(js|css|jpg|glb)", name):
         raise ValueError(name)
     data = (root/name).read_bytes()
     if data.startswith(b"\x1f\x8b"):
@@ -32,7 +32,7 @@ digests = {name: sha(root/name) for name in assets}
 world = hashlib.sha256(json.dumps({k:digests[k] for k in sorted(required)}).encode()).hexdigest()
 if b'content="kgride-private-review"' not in (root/"index.html").read_bytes():
     raise ValueError("Use npm run build -- --mode beta")
-tag = "review"
+tag = "benchmark-a" if any(p.endswith(".glb") for p in assets) else "review"
 manifest = {"candidate":"6-"+tag,"world":world,"sha256":digests}
 out = Path(f"data/KGRide-6-{tag}.zip")
 out.parent.mkdir(exist_ok=True)

@@ -199,7 +199,8 @@ self.onmessage = async ({ data }) => {
         ],
       },
     );
-  } catch {
+  } catch (error) {
+    if(import.meta.env.DEV && !job.signal.aborted) console.warn("Tile preparation",key,error);
     if (job.signal.aborted) self.postMessage({ key, cancelled: true });
     else {
       cache.delete(key);

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { precinct } from "../arenaDistrict";
 import type { Point, Edge } from "./graph";
 export const lengths = [4.1, 2, 5.4, 8.6];
 export const widths = [1.75, 0.65, 1.93, 2.25];
@@ -98,7 +99,33 @@ export class Models {
       scene.add(m);
     }
   }
-  begin() {
+  private assets?: Awaited<ReturnType<typeof import("./fleet").fleet>>;
+  private fetching = false;
+  private disposed = false;
+  private active = false;
+  private retryAt = 0;
+  begin(rider?: Point) {
+    this.active = !!rider && precinct(rider.x, rider.z);
+    if (
+      this.active &&
+      !this.fetching &&
+      !this.assets &&
+      performance.now() > this.retryAt
+    ) {
+      this.fetching = true;
+      import("./fleet")
+        .then((m) => m.fleet(this.scene))
+        .then((pool) => {
+          if (this.disposed) pool.dispose();
+          else this.assets = pool;
+        })
+        .catch((e) => {
+          console.warn("Street models unavailable", e);
+          this.retryAt = performance.now() + 5000;
+        })
+        .finally(() => (this.fetching = false));
+    }
+    this.assets?.begin();
     this.visibility = 1;
     this.shadows.count =
       this.curves.count =
@@ -143,6 +170,11 @@ export class Models {
     m.setColorAt(m.count++, this.color.setHex(c));
   }
   person(id: number, swing: number, near: boolean) {
+    if (this.active && near && this.assets && this.visibility > 0.25) {
+      this.contact(1.04, 0.85);
+      this.assets.person(this.root, Math.abs(id), swing);
+      return;
+    }
     const skin = [0x563323, 0x855339, 0x41281f][id % 3];
     const shirt = [0xebb643, 0x4ba2a6, 0x903d5c, 0x4372b4, 0xe6ebd8, 0x37764f][
       (id >>> 6) % 6
@@ -217,6 +249,10 @@ export class Models {
     const r = bike ? 0.31 : bus ? 0.39 : 0.32;
     const h = bike ? 0.88 : bus ? (kind === 3 ? 2.98 : 2.38) : 1.45;
     this.contact(w * 1.65, l * 1.4);
+    if (this.active && near && this.assets && this.visibility > 0.25) {
+      this.assets.vehicle(this.root, Math.abs(id), kind);
+      return;
+    }
     if (!bike) this.box(0, h * 0.45, 0, w, h * 0.52, l, paint);
     if (bike) {
       this.box(0, 0.52, 0, 0.34, 0.36, 1.15, 0x232730);
@@ -326,6 +362,7 @@ export class Models {
     }
   }
   end() {
+    this.assets?.end();
     for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       m.visible = m.count > 0;
       if (!m.visible) continue;
@@ -341,6 +378,8 @@ export class Models {
     }
   }
   dispose() {
+    this.disposed = true;
+    this.assets?.dispose();
     for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       this.scene.remove(m);
       m.dispose();

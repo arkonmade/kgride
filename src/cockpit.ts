@@ -49,6 +49,54 @@ export function cockpit(
     bars.add(grip);
   }
 
+  // Small LCD and cable-operated brake levers, enabled on the review corridor.
+  const detail = new T.Group();
+  bars.add(detail);
+  const display = document.createElement("canvas");
+  display.width = 192;
+  display.height = 192;
+  const ctx = display.getContext("2d")!;
+  const face = new T.CanvasTexture(display);
+  face.colorSpace = T.SRGBColorSpace;
+  const lcd = new T.Mesh(
+    new T.PlaneGeometry(0.065, 0.074),
+    new T.MeshBasicMaterial({ map: face }),
+  );
+  lcd.rotation.x = -Math.PI / 2;
+  lcd.position.y = 0.019;
+  mount.add(lcd);
+  let lastSpeed = -1;
+  for (const s of [-1, 1]) {
+    const curve = new T.CatmullRomCurve3([
+      new T.Vector3(s * 0.205, -0.323, -0.572),
+      new T.Vector3(s * 0.238, -0.327, -0.622),
+      new T.Vector3(s * 0.334, -0.342, -0.602),
+      new T.Vector3(s * 0.352, -0.339, -0.592),
+    ]);
+    detail.add(
+      new T.Mesh(
+        new T.TubeGeometry(curve, 14, 0.006, 8),
+        new T.MeshStandardMaterial({ color: 0x434a50, metalness: 0.36 }),
+      ),
+    );
+    const grip = new T.InstancedMesh(
+      new T.TorusGeometry(0.022, 0.0016, 5, 20),
+      new T.MeshStandardMaterial({ color: 0x353638 }),
+      14,
+    );
+    for (let i = 0; i < 14; i++)
+      grip.setMatrixAt(
+        i,
+        new T.Matrix4()
+          .makeRotationY(s * 1.31)
+          .setPosition(
+            s * (0.248 + 0.0067 * i),
+            -0.322 + 0.00047 * i,
+            -0.545 + 0.00168 * i,
+          ),
+      );
+    detail.add(grip);
+  }
   return {
     reset() {
       pitch = look = tilt = dx = dy = 0;
@@ -63,7 +111,26 @@ export function cockpit(
       distance: number,
       lean: number,
       grade: number,
+      actualSpeed = speed,
     ) {
+      const district = x > 3170 && x < 3670 && z > -455 && z < 155;
+      detail.visible = lcd.visible = district;
+      const kph = Math.round(actualSpeed * 3.6);
+      if (district && kph !== lastSpeed) {
+        lastSpeed = kph;
+        ctx.fillStyle = "#a8b4a1";
+        ctx.fillRect(0, 0, 192, 192);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#18211f";
+        ctx.font = "bold 25px sans-serif";
+        ctx.fillText("KG RIDE", 96, 32);
+        ctx.fillRect(14, 42, 164, 3);
+        ctx.font = "bold 101px monospace";
+        ctx.fillText(String(kph).padStart(2, "0"), 96, 134);
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText("KM/H", 96, 173);
+        face.needsUpdate = true;
+      }
       bars.rotation.y = steering * 0.085;
       const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
       pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);

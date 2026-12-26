@@ -166,7 +166,11 @@ async function start() {
   if (import.meta.env.DEV && window.location.search.includes("bench"))
     Object.assign(window, {
       rideTest: {
-        visit(a: number, b: number) {
+        visit(a: number, b: number, heading?: number) {
+          if (heading !== undefined) {
+            yaw = heading;
+            view.reset();
+          }
           cityLife.clear();
           x = a;
           z = b;
@@ -194,6 +198,22 @@ async function start() {
   let steering = 0,
     lean = 0;
   let startPose = data.spawn;
+  if (import.meta.env.DEV && location.search.includes("bench")) {
+    const key = new URLSearchParams(location.search).get("arena");
+    const poses: Record<string, typeof startPose> = {
+      avenue: [3456.99, -334.62, 2.33],
+      approach: [3330, -208, -1.52],
+      street: [3426.98, -309.28, -2.59],
+      gate: [3440, -256, -2.15],
+      stadium: [3290, -154, -2.55],
+      ride: [3195.68, -38.67, -0.65],
+      shops: [3386, -271, 0.67],
+    };
+    if (key && Object.hasOwn(poses, key)) {
+      startPose = poses[key];
+      [x, z, yaw] = startPose;
+    }
+  }
   function reset() {
     cityLife.clear();
     [x, z, yaw] = startPose;
@@ -381,6 +401,7 @@ async function start() {
         tour.reduced ? 0 : distance,
         tour.reduced ? 0 : lean,
         grade,
+        speed,
       );
       el("hud").dataset.heading = String(
         Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),

@@ -115,3 +115,7 @@ Initial scope frozen at 400 tiles. Phase 6.7 private review only. Downtown and a
 ## Phase 6.8 | Private validation
 
 Internal validation only within the existing 25 square kilometres. Physical participation, release gates and distribution clearance remain pending. No public launch or Phase 7 authorization.
+
+## Phase 6.9 | Corrective visual review
+
+The owner rejected the Phase 6.8 street experience. Public beta preparation is suspended. [Benchmark A](VERTICAL_SLICE_ACCEPTANCE.md) is playable and unaccepted. B, C and scaling await owner approval. Phase 7 remains locked.

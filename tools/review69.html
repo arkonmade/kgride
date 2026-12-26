@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>KGRide &middot; Remera field review</title>
+  <style>
+    body {
+      margin: auto;
+      max-width: 1120px;
+      padding: 3vw;
+      background: #0e1b20;
+      color: #eff5ea;
+      font: 16px/1.5 system-ui;
+    }
+    small,
+    a {
+      color: #c6ed89;
+    }
+    small {
+      letter-spacing: 0.16em;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 60px);
+      letter-spacing: -0.05em;
+      margin: 0.25em 0;
+    }
+    nav,
+    section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    button,
+    .go {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 0;
+      background: #263940;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button[aria-pressed="true"],
+    .go {
+      background: #c6ed89;
+      color: #112221;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    img,
+    video {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+    }
+    #after {
+      position: absolute;
+      inset: 0;
+    }
+    input {
+      accent-color: #b5ed78;
+    }
+    #slider {
+      width: 100%;
+    }
+    b {
+      position: absolute;
+      background: #0a191fdd;
+      padding: 6px 10px;
+      bottom: 8px;
+      border-radius: 6px;
+    }
+    #models a {
+      flex: 1 1 155px;
+    }
+    #ref {
+      max-height: 64vh;
+      object-fit: contain;
+    }
+    p {
+      color: #c0ced1;
+    }
+    hr {
+      border: 1px solid #273a42;
+      margin: 2em 0;
+    }
+  </style>
+  <small>ARKON STUDIO / KGRIDE / 06.9</small>
+  <h1>Remera &middot; KG 17 Avenue</h1>
+  <p>
+    Benchmark A &middot; Local visual review &middot; Owner decision pending
+  </p>
+  <nav id="shots"></nav>
+  <figure>
+    <img id="before" alt="Previous rendering" /><img
+      id="after"
+      alt="Reconstruction"
+    /><b style="left: 8px">6.8</b><b style="right: 8px">6.9</b>
+  </figure>
+  <input
+    id="slider"
+    aria-label="Amount of previous rendering"
+    type="range"
+    value="50"
+  />
+  <section>
+    <a class="go" id="play">Explore this view &nearr;</a
+    ><a href="/?bench&arena=ride">Ride the avenue</a
+    ><label><input type="checkbox" id="hud" /> Show HUD</label>
+  </section>
+  <details>
+    <summary>Compare with your local reference</summary>
+    <p>
+      Open the corresponding file from public/kg-review-images on this device.
+      Nothing is uploaded. Street View is historical, August 2022. Different
+      lenses, dates and rider heights limit alignment.
+    </p>
+    <strong id="hint"></strong>
+    <input type="file" accept="image/*" id="file" /><img
+      id="ref"
+      hidden
+      alt=""
+    />
+  </details>
+  <p>
+    Check the silhouette, street edges and scale before reading the signs.
+    Compare the
+    <a href="https://www.yazgandesign.com/kigali-arena"
+      >architect's arena views</a
+    >
+    and
+    <a href="https://www.flickr.com/photos/govrw/albums/72177720321637267/"
+      >stadium opening</a
+    >. Frontages and furniture are estimates.
+  </p>
+  <hr />
+  <h2>One continuous ride</h2>
+  <video controls muted preload="metadata" src="/data/ride69.webm"></video>
+  <h2>Model inspection</h2>
+  <p>
+    Open a model to orbit it. These are isolated studies under studio light.
+  </p>
+  <section id="models"></section>
+  <script type="module">
+    const $ = (s) => document.getElementById(s);
+    let current = "avenue";
+    const refs = {
+      avenue: "bkarena-amahoro-real.webp",
+      street: "bk-arena-view.png",
+      gate: "bk-arena-view.png",
+      stadium: "amahoro-stadium.jpg",
+      shops: "bk-arena.png",
+      approach: "bk-arena.png",
+      aerial: "amahoro.jpg",
+    };
+    function draw() {
+      const aerial = current === "aerial";
+      $("hud").disabled = aerial;
+      for (const tag of ["before", "after"])
+        $(tag).src =
+          "/data/" +
+          tag +
+          "69-" +
+          current +
+          (!aerial && $("hud").checked ? "-hud" : "") +
+          ".png";
+      $("play").href = aerial
+        ? "/?at=3426.98,-309.28"
+        : "/?bench&arena=" + current;
+      $("hint").textContent = refs[current];
+      for (const el of $("shots").children)
+        el.setAttribute("aria-pressed", el.value === current);
+    }
+    for (const [key, title] of Object.entries({
+      avenue: "KG 17",
+      street: "BK Arena",
+      gate: "Plaza",
+      stadium: "Amahoro",
+      shops: "Frontages",
+      approach: "Approach",
+      aerial: "Aerial",
+    })) {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.value = key;
+      b.onclick = () => {
+        current = key;
+        draw();
+      };
+      $("shots").append(b);
+    }
+    $("hud").onchange = draw;
+    $("slider").oninput = () =>
+      ($("after").style.clipPath = "inset(0 0 0 " + $("slider").value + "%)");
+    $("slider").oninput();
+    draw();
+    $("file").onchange = () => {
+      const f = $("file").files[0];
+      if (f) {
+        URL.revokeObjectURL($("ref").src);
+        $("ref").src = URL.createObjectURL(f);
+        $("ref").hidden = false;
+      }
+    };
+    for (const name of ["car", "suv", "van", "bus", "moto", "people"])
+      $("models").insertAdjacentHTML(
+        "beforeend",
+        '<a href="studio69.html?' +
+          name +
+          '"><img alt="' +
+          name +
+          '" src="/data/69-' +
+          name +
+          '.png">' +
+          name +
+          " &nearr;</a>",
+      );
+  </script>
+</html>

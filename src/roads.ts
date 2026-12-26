@@ -73,6 +73,34 @@ export function paint(
       ctx.fill();
     }
   }
+  if (x >= 3000 && x <= 3500 && z >= -500 && z <= 0) {
+    // Plaza paving follows the axis of the two approaches. Road strokes retain priority.
+    for (const [X, Z] of [
+      [3427, -309],
+      [3254, -117],
+    ]) {
+      ctx.save();
+      ctx.translate(X, Z);
+      ctx.rotate(-0.7076);
+      ctx.fillStyle = "#c2bcb0";
+      ctx.fillRect(-46, 4, 92, 74);
+      for (let j = -44; j < 45; j += 4) {
+        ctx.fillStyle = j % 12 === 0 ? "#897d70" : "#b0a597";
+        ctx.fillRect(j, 4, 0.42, 74);
+      }
+      for (let i = 8; i < 74; i += 5) ctx.fillRect(-46, i, 92, 0.24);
+      for (const sign of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const u = sign * (11 + j * 10);
+          ctx.fillStyle = "rgba(63,52,40,.34)";
+          ctx.fillRect(u - 3.5, 20.5, 7, 4);
+        }
+        ctx.fillStyle = "#848c59";
+        ctx.fillRect(sign * 38 - 3.8, 17, 7.6, 48);
+      }
+      ctx.restore();
+    }
+  }
   ctx.lineCap = "round";
   function stroke([a, b, c, d]: Road, width: number, color: string) {
     ctx.strokeStyle = color;
@@ -82,7 +110,14 @@ export function paint(
     ctx.lineTo(c, d);
     ctx.stroke();
   }
-  for (const r of roads) stroke(r, r[4] + (r[4] >= 6 ? 4.4 : 1), "#ad7351");
+  for (const r of roads)
+    stroke(
+      r,
+      r[4] + (r[4] >= 6 ? 4.4 : 1),
+      r[5] === "KG 17 Avenue" && r[0] > 3170 && r[0] < 3670
+        ? "#9d9a90"
+        : "#ad7351",
+    );
   for (const r of roads) if (r[4] >= 6) stroke(r, r[4] + 3.6, "#c5b6a3");
   for (const r of roads) if (r[4] < 3) stroke(r, r[4], "#d6c6af");
   for (const r of roads) if (r[4] >= 3) stroke(r, r[4], "#45484d");

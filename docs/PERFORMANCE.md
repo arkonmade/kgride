@@ -376,3 +376,18 @@ Prior 873 ms isolated stall and synchronized 891 ms stalls remain open. The 21.5
 ## Phase 6.8 | Local diagnostic protocol
 
 See [recorded results](PRIVATE_BETA_RESULTS.md). No change to rendering budgets or physics. The optional collector holds at most 3600 frame samples and 3600 riding CPU samples. Percentiles use the latest window. Counts and maxima span the current navigation, including background interruptions between callbacks. Hidden transitions are counted separately. Peaks are sampled every 500 ms. Tile p95 uses the existing runtime buffer. Script, rejection, context loss and graph retry counters omit messages and stacks. The previous ready time is one sessionStorage number. A reload does not guarantee a fully warm cache. Use a fresh tab and annotate screen locks, task switches, device heat and network changes.
+
+## 6.9 | Remera visual cost
+
+Headless local Windows Edge via Playwright, SwiftShader permitted, GPU backend unverified. Vite dev server, fresh contexts, 1280 x 768, same fixed poses, daylight, 72 degree vertical FOV. After readiness and 2.3 s settling, sample requestAnimationFrame for 8 s at street, 1.6 s elsewhere. Each cell is before then after. Counters are end snapshots with live traffic. Short runs cannot measure sustained performance.
+
+|Pose|Frame p50/p95/p99 ms|Activity CPU p95 ms|Calls|Triangles|Geometries / textures|
+|---|---|---|---|---|---|
+|Arena street|16.7/16.8/16.9 to 16.7/16.8/17|1.5 to 1.5|65 to 82|138103 to 256197|69/17 to 82/22|
+|KG 17|16.7/16.8/16.8 to 16.6/16.9/17|1.2 to 0.9|87 to 101|308921 to 396097|94/25 to 109/32|
+|Gate|16.7/16.9/17.6 to 16.7/17/17.3|0.8 to 1|63 to 74|129966 to 200909|98/25 to 113/32|
+|Stadium|16.7/16.8/17 to 16.7/16.8/16.8|0.9 to 1|78 to 95|202303 to 304499|104/28 to 119/36|
+|Shops|16.6/16.9/16.9 to 16.6/16.8/17|1.1 to 1|103 to 120|562722 to 637800|123/32 to 138/43|
+|Approach|16.6/16.8/17.1 to 16.7/16.8/17.1|0.8 to 1.1|90 to 103|182223 to 293753|124/29 to 139/40|
+
+Navigation to first ready 3729.7 to 4194 ms. Street tile p95 849 to 1008 ms, over 500 ms. Readiness excludes guaranteed fleet completion. GLB 1,628,144 B, offline gzip estimate 502,047 B. Loader and pool chunks 43.88 and 2.62 kB minified. Injected 503 then successful local GLB request took 26.2 ms for the successful request alone on emulated phone in the final run (49.1 ms in the earlier trial). No new external textures. Existing 731707 B 1K asphalt and 256 square grain cost about 5.67 MiB combined assuming RGBA8 with full mips. The 192 square speedometer adds about 0.19 MiB with mips. Excludes shadows, bone textures, GPU buffers and driver allocations. Counts do not prove GPU stability. Historical stalls, switching, cold loads, heat and long-session residency remain open. See data/before69.json, after69.json, mobile69.json and ride69.json locally.

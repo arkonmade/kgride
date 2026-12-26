@@ -72,6 +72,8 @@ export function environment(
             })
           )
             continue;
+          if (name === "KG 17 Avenue" && tx > 3230 && tx < 3540 && side < 0)
+            continue;
           const corridor =
             name === "KG 2 Avenue" && z >= -208.03 && Z <= 195.99;
           if (level && s + 4 < len - 2) {
@@ -122,9 +124,18 @@ export function environment(
         }
     }
   }
-  palms(scene, accents, height);
   const obstacles = points.concat(accents);
-  points.push(...garden);
+  for (const [u, v] of garden) {
+    if (u > 3170 && u < 3570 && v > -390 && v < -60) {
+      shrubs.push([u, v]);
+      if (
+        Math.abs((u - 3427) * 0.76 - (v + 309) * 0.65) > 25 &&
+        Math.floor(u) % 7 === 0
+      )
+        accents.push([u, v]);
+    } else points.push([u, v]);
+  }
+  palms(scene, accents, height);
   plant(scene, points, height, level, shrubs);
   if (!level) return points;
   function streetPart(

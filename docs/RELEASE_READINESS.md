@@ -1,3 +1,7 @@
+# Phase 6.9 | Visual hold
+
+The owner rejected street quality. Public beta preparation is suspended. No distribution or Phase 7 approval. [Benchmark A review](VERTICAL_SLICE_ACCEPTANCE.md) is pending. The record below applies to the historical candidate only. RC2 and the private diagnostic archive remain frozen. A GLB build uses a separate benchmark-a package name if packaged locally.
+
 # RC2 | Ready for restricted private testing only
 
 Keep this candidate inside Arkon Studio pending distribution review. No external sharing or public launch. Initial scope is frozen at the existing 25 square kilometres.

@@ -144,3 +144,7 @@ Production includes the packed activity graph and attribution files. The beta mo
 ## Phase 6.7
 
 More map collapses the existing overview without changing the camera or tile contract. RC2 preserves the original scheduler. Vite ignores local evidence and license downloads after a Windows watcher lock. Beta copy includes notice texts. The release script checks tracked data, archive paths, credential patterns and asphalt identity. The unpacker checks all payload hashes before static review.
+
+## 6.9 | Benchmark A
+
+The existing tile compiler and world schema remain unchanged. staticMesh calls venue-specific geometry, KG 17 road and frontage rules and arenaDistrict fixtures. Ground sampling and the existing wall index support estimated rail, post and planter contact. No claim of complete collision coverage. The activity simulation still owns motion. models selects a dynamically loaded Three.js GLB pool near the precinct. Detailed moving vehicles within 85 m, parked within 75 m and near walkers yield to simpler models at distance or on download failure. Retry delay is five seconds. Resources persist for reuse until teardown. See [authoring](ASSET_PIPELINE.md). Developer poses are gated by Vite DEV and bench. The local viewer uses ignored data files and a file picker. Vite excludes public reference folders from production.

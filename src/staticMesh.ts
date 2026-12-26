@@ -1,3 +1,4 @@
+import { grounds } from "./arenaDistrict";
 import { frontage } from "./frontage";
 import { markings } from "./markings";
 import { block } from "./architecture";
@@ -25,7 +26,8 @@ export function compile(
     height,
     roads.filter(
       (r: import("./roads").Road) =>
-        r[5] === "KG 2 Avenue" && r[1] >= -208.03 && r[3] <= 195.99,
+        (r[5] === "KG 2 Avenue" && r[1] >= -208.03 && r[3] <= 195.99) ||
+        (r[5] === "KG 17 Avenue" && r[0] > 3170 && r[0] < 3670),
     ),
   );
   const built = performance.now();
@@ -34,6 +36,7 @@ export function compile(
   const { walls, garden, paths } = level
     ? frontage(batch, roads, buildings, barriers, gates, x, z, height)
     : { walls: [], garden: [], paths: [] };
+  if (level) grounds(batch, x, z, roads, height, garden, walls);
   const fronted = performance.now();
   const g = batch.mesh().geometry;
   const [position, normal, color, finishId] = [

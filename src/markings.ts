@@ -1,3 +1,4 @@
+import { avenue } from "./arenaDistrict";
 import type { Road } from "./roads";
 import type { Batch } from "./architecture";
 type P = [number, number];
@@ -57,10 +58,12 @@ export function markings(
     const len = Math.hypot(c - a, d - b),
       dx = (c - a) / len,
       dz = (d - b) / len;
+    const arena = avenue(a, b, name);
     const pilot =
-      name === "KG 2 Avenue" &&
-      Math.min(b, d) >= -208.03 &&
-      Math.max(b, d) <= 195.99;
+      arena ||
+      (name === "KG 2 Avenue" &&
+        Math.min(b, d) >= -208.03 &&
+        Math.max(b, d) <= 195.99);
     const start = (degree.get(a + "," + b) || 0) > 2,
       end = (degree.get(c + "," + d) || 0) > 2;
     // Oblique junctions need additional clearance along the approach.
@@ -165,8 +168,20 @@ export function markings(
           -0.073,
           0.073,
           0.018,
-          pilot ? 0xe2ad47 : 0xfaf2dc,
+          pilot && !arena ? 0xe2ad47 : 0xfaf2dc,
         );
+    if (
+      arena &&
+      !start &&
+      !end &&
+      len > 32 &&
+      a > 3400 &&
+      a < 3460 &&
+      hi - lo > 19
+    ) {
+      for (let t = -w / 2 + 0.55; t < w / 2 - 0.6; t += 0.85)
+        stripe(len * 0.48, len * 0.48 + 3.5, t, t + 0.45, 0.035);
+    }
     if (hi - lo > 9)
       for (const s of [start ? clearance : -1, end ? hi - 3 : -1])
         if (s > 0)

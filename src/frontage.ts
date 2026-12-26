@@ -177,6 +177,8 @@ export function frontage(
     };
   });
   for (const road of roads) {
+    if (road[5] === "KG 17 Avenue" && road[0] > 3170 && road[0] < 3670)
+      continue;
     const pilot =
       road[5] === "KG 2 Avenue" && road[1] >= -208.03 && road[3] <= 195.99;
 

@@ -221,7 +221,7 @@ export function activity(scene: Scene, terrain: Terrain) {
         break;
       }
     }
-    models.begin();
+    models.begin(rider);
     for (let i = cars.length - 1; i >= 0; i--) {
       const c = cars[i],
         d = dist(c, rider);

@@ -79,3 +79,15 @@ Both archives use the same geography. The RC2 notices remain unchanged. The comp
 |Copernicus GLO-30 derived skyline|Keep the adaptation notice above and confirm the applicable [product terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).|Check original acquisition terms and rights for the derived horizon before release.|
 
 Local central.osm.pbf, terrain.png and terrain-2069.png match the three hashes in city/sources.json. The separate rwanda.osm.pbf is not the pinned central input. No identified prohibited payload requires immediate removal from internal builds. Withhold external distribution pending owner and legal review. If rights are denied, replace or exclude the affected layer in the compiler and repeat geography and release validation.
+
+## 6.9 | Benchmark A provenance
+
+|Work|Source and use|Rights and disposition|
+|---|---|---|
+|Arena, stadium, shop modules, metalwork, street props, cockpit and shader variations|Arkon Studio original TypeScript over existing attributed mapped inputs|Internal project assets. Keep existing geographical notices. Plain names identify places. No extracted brand graphics. Review likeness, architecture and signage before distribution.|
+|precinct.glb, SHA256 43C8FCC4672075AC4A7B33B2CC05BFFFB89832C06961B9308705049DD4DAD589|Original tools/buildFleet.mjs, six vehicle variants including moto and passenger, three skinned walkers. Clothing and paint are illustrative.|Arkon Studio project use. No external model license granted or required for original meshes. Three.js exporter, loader and skeleton helpers under existing MIT notice. No embedded photography.|
+|Existing Asphalt 02|Reuse of credited Poly Haven JPEG above|CC0. Retain credit.|
+|Owner's 15 local kg-review-images files|Review only. Includes historical Google Street View and game captures. Other photographers, licenses or dates not established.|No republication permission assumed. Ignored by Git, omitted from dist. Select locally for comparison. No texture sampling or tracing.|
+|Game captures and video|Generated locally from simulator, stored under data|Private review only. Retain underlying notices and review rights before sharing.|
+
+Visual references only. [Yazgan](https://www.yazgandesign.com/kigali-arena) for screen, glass and canopy, [ENR](https://www.enr.com/articles/50102-award-of-merit-sportsentertainment-kigali-arena) for Imigongo context, [renovation announcement](https://www.mininfra.gov.rw/updates/news-details/he-president-kagame-inaugurates-renovated-amahoro-stadium-pledges-continued-investment-in-sports-infrastructure-1) and [government album](https://www.flickr.com/photos/govrw/albums/72177720321637267/) for the stadium. No third-party reference files incorporated. See [asset pipeline](ASSET_PIPELINE.md) and [comparators](VISUAL_GAP_ASSESSMENT.md).

@@ -70,7 +70,8 @@ export function block(
 ) {
   const batch = new Batch();
   const nearAvenue = (x: number, z: number) =>
-    avenue.some(([a, b, c, d]) => {
+    avenue.some(([a, b, c, d, , name]) => {
+      if (name !== "KG 2 Avenue") return false;
       const u = c - a,
         v = d - b,
         f = T.MathUtils.clamp(
@@ -235,6 +236,63 @@ export function block(
       if (!detail) return;
       panel(0, len, top - 0.28, top, roof, 0.035);
       panel(0, len, base, ground + 0.28, 0x947862, 0.035);
+      // Deep shop bays along the west edge of the venue corridor.
+      if (
+        len > 5 &&
+        x > 3170 &&
+        x < 3550 &&
+        z < -90 &&
+        z > -420 &&
+        avenue.some(([a, b, c, d, , name]) => {
+          if (name !== "KG 17 Avenue") return false;
+          const u = c - a,
+            v = d - b,
+            t = Math.max(
+              0,
+              Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)),
+            );
+          const dx = a + t * u - x,
+            dz = b + t * v - z;
+          return (
+            Math.hypot(dx, dz) < 42 && ((Z - z) * dx - (X - x) * dz) * sign > 0
+          );
+        })
+      ) {
+        const trim = [0x304147, 0x805040, 0x20464b][seed % 3];
+        const n = Math.ceil(len / 3.6),
+          step = len / n;
+        const y = Math.min(top - 0.32, ground + 3);
+        for (let j = 0; j < n; j++) {
+          const u = j * step;
+          panel(
+            u + 0.16,
+            u + step - 0.16,
+            ground + 0.12,
+            y - 0.36,
+            0x315961,
+            0.09,
+          );
+          for (let k = 1; k < 4; k++)
+            panel(
+              u + (k * step) / 4,
+              u + (k * step) / 4 + 0.055,
+              ground + 0.12,
+              y - 0.36,
+              trim,
+              0.12,
+            );
+          panel(u + 0.05, u + 0.2, ground, y, 0xd5cbbc, 0.24);
+          batch.quad(
+            trim,
+            point(u, y, 0.16),
+            point(u + step, y, 0.16),
+            point(u + step, y - 0.25, 1.2),
+            point(u, y - 0.25, 1.2),
+          );
+          panel(u, u + step, y - 0.53, y - 0.25, trim, 1.2);
+        }
+        if (levels === 1) return;
+      }
       const front = !entrance && len > 5;
       if (front) entrance = true;
       if (local && len > 5) {

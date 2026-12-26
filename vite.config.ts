@@ -41,10 +41,15 @@ export default defineConfig(({ mode }) => ({
         cpSync("public/world", options.dir + "/world", { recursive: true });
       },
       configureServer(server) {
-        server.middlewares.use("/sample-reference-images", (_req, res) => {
-          res.statusCode = 404;
-          res.end();
-        });
+        for (const route of [
+          "/kg-review-images",
+          "/public/kg-review-images",
+          "/sample-reference-images",
+        ])
+          server.middlewares.use(route, (_req, res) => {
+            res.statusCode = 404;
+            res.end();
+          });
       },
     },
   ],

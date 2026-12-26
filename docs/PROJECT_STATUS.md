@@ -69,4 +69,4 @@ Ready for restricted internal testing only. Public distribution blocked. See [ga
 
 RC2 stays frozen at c41f903. A separate local review package offers optional diagnostic downloads. Owner-operated physical tests and distribution clearance are pending. Ready for restricted private testing only. Public release remains blocked and Phase 7 stays locked.
 
-[Phase 6.9](reports/PHASE_6_9_REPORT.md) | Visual fidelity recovery and real-world reconstruction in progress.
+[Phase 6.9](reports/PHASE_6_9_REPORT.md) | Benchmark A implemented for local inspection. [Owner review](VERTICAL_SLICE_ACCEPTANCE.md) pending. The near character rigs and shop surroundings remain stylized. Cold latency and physical validation remain open. The previous readiness statement applies to 6.8 only. B, C and citywide reconstruction are on hold.

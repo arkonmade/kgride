@@ -3,3 +3,5 @@ dist/
 data/
 __pycache__/
 /public/sample-reference-images/
+
+/public/kg-review-images/
