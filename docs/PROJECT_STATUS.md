@@ -29,3 +29,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 [Phase 5.1](reports/PHASE_5_1_REPORT.md) | Traffic foundation on KG 2 Avenue. Vehicles run on KG 2 way 392346899.
 
 [Phase 5.2](reports/PHASE_5_2_REPORT.md) | Traffic behaviour. Local traffic follows the graph across districts.
+
+[Phase 5.3](reports/PHASE_5_3_REPORT.md) | Pedestrian simulation. Pedestrians use estimated roadside paths on eligible segments.

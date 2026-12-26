@@ -1,3 +1,4 @@
+import { Crowd } from "./walk";
 import type { Scene } from "three";
 import type { world } from "../world";
 import { Graph, loadGraph, along, dist, type Edge, type Point } from "./graph";
@@ -6,6 +7,7 @@ import { Models, lengths, widths } from "./models";
 export type Terrain = ReturnType<typeof world>;
 import { desired, route, touches, type Car } from "./traffic";
 export function activity(scene: Scene, terrain: Terrain) {
+  const crowd = new Crowd();
   const models = new Models(scene);
   const cars: Car[] = [],
     pool: Car[] = [];
@@ -32,9 +34,19 @@ export function activity(scene: Scene, terrain: Terrain) {
   const label = document.createElement("label");
   label.append("City activity ", select);
   document.getElementById("quality")!.closest("label")!.after(label);
-  const stats = { cars: 0, cpu: 0, moves: 0, turns: 0 };
+  const stats = {
+    people: 0,
+    walks: 0,
+    crossings: 0,
+    cars: 0,
+    cpu: 0,
+    moves: 0,
+    turns: 0,
+  };
   function clear() {
     pool.push(...cars.splice(0));
+    crowd.clear();
+    stats.people = 0;
     stats.cars = 0;
     seed = 173;
     spawn = elapsed = 0;
@@ -64,7 +76,7 @@ export function activity(scene: Scene, terrain: Terrain) {
     stats.cpu = 0;
     if (mode === "pause" && select.value !== "Off") return;
     if (mode !== "riding" || select.value === "Off") {
-      if (cars.length) clear();
+      if (cars.length || crowd.people.length) clear();
       return;
     }
     if (!graph) {
@@ -96,6 +108,7 @@ export function activity(scene: Scene, terrain: Terrain) {
         if (
           dist(p, rider) < 19 ||
           dist(p, rider) > 145 ||
+          crowd.people.some((a) => dist(p, a) < 6) ||
           !vacant(p, kind) ||
           !free(p, e, kind)
         )
@@ -136,6 +149,7 @@ export function activity(scene: Scene, terrain: Terrain) {
         if (
           c.speed > 0.03 &&
           dist(p, rider) > lengths[c.kind] / 2 + 1.2 &&
+          !crowd.people.some((a) => touches({ ...c, ...p }, a, 0.85)) &&
           vacant(p, c.kind, c) &&
           !terrain.blocked(p.x, p.z)
         ) {
@@ -151,6 +165,20 @@ export function activity(scene: Scene, terrain: Terrain) {
       models.place(c, c.e, terrain.height);
       models.vehicle(c.kind, c.id, d < 85);
     }
+    crowd.update(
+      dt,
+      rider,
+      graph,
+      terrain,
+      models,
+      cars,
+      cap + 2,
+      random,
+      start,
+    );
+    stats.people = crowd.people.length;
+    stats.walks = crowd.moved;
+    stats.crossings = crowd.crossings;
     models.end();
     stats.cars = cars.length;
     stats.cpu = performance.now() - start;

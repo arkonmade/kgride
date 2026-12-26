@@ -58,6 +58,61 @@ export class Models {
     m.setMatrixAt(m.count, this.part.matrix);
     m.setColorAt(m.count++, this.color.setHex(c));
   }
+  person(id: number, swing: number, near: boolean) {
+    const skin = [0x563323, 0x855339, 0x41281f][id % 3];
+    const shirt = [0xebb643, 0x4ba2a6, 0x903d5c, 0x4372b4, 0xe6ebd8, 0x37764f][
+      (id >>> 6) % 6
+    ];
+    const trousers = id % 2 ? 0x28374a : 0x51413b;
+    this.box(0, 1.13, 0, 0.42, 0.64, 0.26, shirt);
+    this.box(0, 1.59, 0, 0.26, 0.32, 0.26, skin);
+    if (!near) {
+      this.box(0, 0.41, 0, 0.34, 0.82, 0.23, trousers);
+      return;
+    }
+    this.box(0, 1.72, -0.02, 0.28, 0.14, 0.29, 0x231c1b);
+    for (const b of [-1, 1]) {
+      this.box(
+        0.108 * b,
+        0.44,
+        0.39 * Math.sin(swing * b),
+        0.165,
+        0.8,
+        0.19,
+        trousers,
+        -swing * b,
+      );
+      this.box(
+        0.11 * b,
+        0.085,
+        0.75 * Math.sin(swing * b) + 0.05,
+        0.18,
+        0.14,
+        0.27,
+        0x16181a,
+      );
+      this.box(
+        0.258 * b,
+        1.12,
+        -0.28 * Math.sin(swing * b),
+        0.104,
+        0.55,
+        0.135,
+        skin,
+        swing * b,
+      );
+      this.box(
+        0.255 * b,
+        1.34,
+        -0.08 * Math.sin(swing * b),
+        0.135,
+        0.24,
+        0.17,
+        shirt,
+        swing * b,
+      );
+    }
+  }
   vehicle(kind: number, id: number, near: boolean) {
     const w = widths[kind],
       l = lengths[kind],

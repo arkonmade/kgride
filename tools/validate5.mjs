@@ -1,6 +1,10 @@
 import { spawnSync } from "node:child_process";
 const stage = process.argv[2];
-if(spawnSync(process.execPath,["tools/junctions.mjs"],{stdio:"inherit"}).status!==0)throw Error("junctions")
+if (
+  spawnSync(process.execPath, ["tools/junctions.mjs"], { stdio: "inherit" })
+    .status !== 0
+)
+  throw Error("junctions");
 for (const name of ["check46", "check_city", "check_world", "check_corridor"]) {
   const r = spawnSync(
     process.platform === "win32" ? "py" : "python3",

@@ -61,6 +61,10 @@ for (const mode of ["off", "normal"]) {
     results.push({ summary, metrics });
     await p.screenshot({ path: "data/phase" + stage + "-" + mode + ".png" });
     if (mode === "normal") {
+      if (Number(stage) >= 53) {
+        assert(metrics.state.activity.people > 0);
+        assert(metrics.state.activity.walks > 0);
+      }
       assert(metrics.state.activity.moves > 0 && summary.entities[1] > 0);
       await p.evaluate(() => {
         const recorder = new MediaRecorder(
