@@ -1,27 +1,50 @@
 import { source } from "./city";
-import { frontage } from "./frontage";
-import { markings } from "./markings";
-import { block } from "./architecture";
+import {
+  compile,
+  unpack,
+  type StaticMesh,
+  type TileSource,
+} from "./staticMesh";
 import { paint } from "./roads";
 import { sampler, refine } from "./elevation";
 let grid: number[];
 // Cache immutable source payloads across LOD swaps. Keep at most two full 5 by 5 neighborhoods.
-type TileSource = {
-  cover?: import("./roads").Cover[];
-  buildings: import("./architecture").Building[];
-  roads: import("./roads").Road[];
-  relief: number[];
-  barriers?: [number, number, number, number, string][];
-  gates?: [number, number][];
-};
 const cache = new Map<string, TileSource>();
+// Only immutable arrays stay here. Transfer copies to avoid detaching the cached variant.
+const meshes = new Map<string, { mesh: StaticMesh; bytes: number }>();
+let retained = 0;
+const active = new Map<string, AbortController>();
+const refined = new Set<string>();
+function remember(id: string, mesh: StaticMesh, budget: number) {
+  const bytes =
+    mesh.position.byteLength * 3 +
+    mesh.finishId.byteLength +
+    128 * (mesh.walls.length + mesh.paths.length + mesh.garden.length);
+  if (bytes > budget) return;
+  while (meshes.size && (retained + bytes > budget || meshes.size >= 64)) {
+    const oldest = meshes.keys().next().value!;
+    retained -= meshes.get(oldest)!.bytes;
+    meshes.delete(oldest);
+  }
+  meshes.set(id, { mesh, bytes });
+  retained += bytes;
+}
 self.onmessage = async ({ data }) => {
   if (data.grid) {
     grid = data.grid;
     return;
   }
   const { key, level, size } = data;
+  if (data.cancel) {
+    active.get(key)?.abort();
+    return;
+  }
+  const job = new AbortController();
+  active.set(key, job);
   try {
+    const received = performance.timeOrigin + performance.now();
+    let decode = 0,
+      network = 0;
     let payload = cache.get(key);
     const hit = !!payload;
     if (!payload) {
@@ -30,11 +53,15 @@ self.onmessage = async ({ data }) => {
       const res = await fetch(
         (!region || region === "pilot" ? "/world/" : "/city/") + key + ".json",
         {
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.any([job.signal, AbortSignal.timeout(10000)]),
         },
       );
       if (!res.ok) throw Error(String(res.status));
-      payload = await res.json();
+      const raw = await res.text();
+      const dt = performance.now();
+      network = performance.timeOrigin + dt - received;
+      payload = JSON.parse(raw);
+      decode = performance.now() - dt;
     }
     if (
       !payload ||
@@ -46,32 +73,68 @@ self.onmessage = async ({ data }) => {
     cache.delete(key);
     cache.set(key, payload);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
-    const { buildings, roads, relief, barriers = [], gates = [] } = payload;
+    const { buildings, roads, relief } = payload;
     const [x, z] = key.split("_").map((n: string) => Number(n) * 250);
     const started = performance.now();
     const local = grid;
     refine(local, x, z, relief);
     const height = sampler(local);
-    const batch = block(
-      buildings,
-      level > 0,
-      height,
-      roads.filter(
-        (r: import("./roads").Road) =>
-          r[5] === "KG 2 Avenue" && r[1] >= -208.03 && r[3] <= 195.99,
-      ),
-    );
-    if (level > 0) markings(batch, roads, x, z, height);
-    const { walls, garden, paths } = level
-      ? frontage(batch, roads, buildings, barriers, gates, x, z, height)
-      : { walls: [], garden: [], paths: [] };
-    const g = batch.mesh().geometry;
-    const [position, normal, color, finishId] = [
-      "position",
-      "normal",
-      "color",
-      "finishId",
-    ].map((k) => g.attributes[k].array);
+    refined.add(key);
+    // Samples beyond a tile edge can change as adjacent DEM interiors arrive.
+    let mask = 0;
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++)
+        mask =
+          mask * 2 + Number(refined.has(x / 250 + i + "_" + (z / 250 + j)));
+    const id = key + "/" + Number(level > 0) + "/" + mask;
+    const cached = meshes.get(id);
+    if (cached) {
+      meshes.delete(id);
+      meshes.set(id, cached);
+    }
+    job.signal.throwIfAborted();
+
+    let mesh: StaticMesh | undefined;
+    let packedBytes = 0;
+    const terrainEnd = performance.now();
+    if (import.meta.env.DEV && data.baked && x >= 2250) {
+      const response = await fetch(
+        "/data/baked/" + key + "-" + Number(level > 0) + ".bin",
+      );
+      if (response.ok && response.body) {
+        packedBytes = Number(response.headers.get("content-length"));
+        mesh = unpack(
+          await new Response(
+            response.body.pipeThrough(new DecompressionStream("gzip")),
+          ).arrayBuffer(),
+        );
+      }
+    }
+    const generated =
+      mesh ?? cached?.mesh ?? compile(payload, x, z, level, height);
+    if (!mesh && !cached && !data.baked) remember(id, generated, data.budget);
+    const copy = meshes.has(id);
+    const {
+      walls,
+      garden,
+      paths,
+      position,
+      normal,
+      color,
+      finishId,
+      build,
+      roadsMs,
+      frontageMs,
+      arrays,
+    } = copy
+      ? {
+          ...generated,
+          position: generated.position.slice(),
+          normal: generated.normal.slice(),
+          color: generated.color.slice(),
+          finishId: generated.finishId.slice(),
+        }
+      : generated;
     const paintStart = performance.now();
     const bitmap = paint(
       roads,
@@ -87,6 +150,21 @@ self.onmessage = async ({ data }) => {
       {
         key,
         hit,
+        sent: performance.timeOrigin + performance.now(),
+        stages: {
+          queue: received - data.dispatch,
+          decode,
+          network,
+          terrain: terrainEnd - started,
+          packedBytes,
+          reuse: Number(!!cached),
+          retained,
+          build: cached ? 0 : build,
+          roads: cached ? 0 : roadsMs,
+          frontage: cached ? 0 : frontageMs,
+          arrays: cached ? 0 : arrays,
+          detail: Number(level > 0),
+        },
         workerMs: paintStart - started,
         paintMs: performance.now() - paintStart,
         walls,
@@ -103,16 +181,23 @@ self.onmessage = async ({ data }) => {
       },
       {
         transfer: [
-          position.buffer,
-          normal.buffer,
-          color.buffer,
-          finishId.buffer,
-          bitmap,
+          ...new Set([
+            position.buffer,
+            normal.buffer,
+            color.buffer,
+            finishId.buffer,
+            bitmap,
+          ]),
         ],
       },
     );
   } catch {
-    cache.delete(key);
-    self.postMessage({ key, error: true });
+    if (job.signal.aborted) self.postMessage({ key, cancelled: true });
+    else {
+      cache.delete(key);
+      self.postMessage({ key, error: true });
+    }
+  } finally {
+    active.delete(key);
   }
 };

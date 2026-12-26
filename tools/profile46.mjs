@@ -43,7 +43,7 @@ try {
       m.long.push(...list.getEntries().map((e) => e.duration)),
     ).observe({ type: "longtask" });
     addEventListener("tileTiming", (e) => {
-      for (const [k, v] of Object.entries(e.detail)) m[k].push(v);
+      for (const [k, v] of Object.entries(e.detail)) (m[k] ??= []).push(v);
     });
     const gl = WebGL2RenderingContext.prototype;
     for (const name of [
@@ -65,7 +65,9 @@ try {
       };
     }
   });
-  await p.goto("http://127.0.0.1:5173/?bench");
+  await p.goto(
+    "http://127.0.0.1:5173/?bench" + (label.includes("Baked") ? "&baked" : ""),
+  );
   const cold = await p.evaluate(async () => {
     while (!window.rideTest?.stats().ready)
       await new Promise(requestAnimationFrame);
@@ -98,20 +100,13 @@ try {
     await p.evaluate(([x, z]) => window.rideTest.visit(x, z), point);
     await p.waitForFunction(() => window.rideTest.stats().ready);
     await p.waitForTimeout(400);
+    if (testEast && step === 2)
+      await p.screenshot({ path: "data/" + label + "-view.png" });
     if (testEast && ++step === circuit.length)
       prev = await p.evaluate(() => {
         const m = window.metrics;
-        for (const k of [
-          "frame",
-          "assembly",
-          "tile",
-          "buffer",
-          "texture",
-          "paint",
-          "worker",
-          "long",
-        ])
-          m[k] = [];
+        window.coldMetrics = structuredClone(m);
+        for (const k of Object.keys(m)) m[k] = [];
         m.warm = 0;
         return window.rideTest.stats();
       });
@@ -144,14 +139,23 @@ try {
     const v = [...a].sort((a, b) => a - b);
     summary[k] = [
       v.length,
-      ...[0.95, 0.99, 1].map(
+      ...[0.5, 0.95, 0.99, 1].map(
         (n) => +(v[Math.ceil(n * v.length) - 1] || 0).toFixed(2),
       ),
     ];
   }
   console.log(label, summary);
   mkdirSync("data", { recursive: true });
-  writeFileSync("data/" + label + "-46.json", JSON.stringify({ summary, m }));
+  writeFileSync(
+    "data/" + label + "-46.json",
+    JSON.stringify({
+      summary,
+      m,
+      cold: await p.evaluate(() => window.coldMetrics),
+      stats: await p.evaluate(() => window.rideTest.stats()),
+      heap: await cdp.send("Runtime.getHeapUsage"),
+    }),
+  );
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

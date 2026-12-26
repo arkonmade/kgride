@@ -19,6 +19,7 @@ const duration = process.argv.includes("--district")
   : extended
     ? 1801
     : 901;
+const run47 = process.argv.includes("--phase47");
 const mode = film ? "video" : profile ? "profile" : extended ? "city" : "soak";
 mkdirSync("data", { recursive: true });
 const path = new Map();
@@ -54,13 +55,21 @@ const points = route
 const server = await createServer({
   server: {
     host: "127.0.0.1",
-    port: film ? 5175 : profile ? 5176 : 5174,
+    port: run47
+      ? route === "east"
+        ? 5182
+        : 5181
+      : film
+        ? 5175
+        : profile
+          ? 5176
+          : 5174,
     strictPort: true,
     hmr: false,
     watch: null,
     open: false,
   },
-  cacheDir: "data/vite-" + mode,
+  cacheDir: "data/vite-" + mode + (run47 ? route : ""),
 });
 await server.listen();
 const browser = await chromium.launch({
@@ -117,7 +126,11 @@ try {
   );
   if (film) writeFileSync(file, "");
   const log =
-    "data/" + (route || "") + mode + (extended ? "4" : "22") + ".jsonl";
+    "data/" +
+    (route || "") +
+    mode +
+    (run47 ? "47" : extended ? "4" : "22") +
+    ".jsonl";
   writeFileSync(log, "");
   await p.exposeFunction("report", async (stats) => {
     if (profile) {
@@ -212,7 +225,19 @@ try {
           previousDistance = 0,
           minSpeed = 100,
           maxError = 0;
-        const times = [];
+        const times = [],
+          tileTimes = [];
+        addEventListener("tileTiming", (e) => tileTimes.push(e.detail.tile));
+        let stalls = 0;
+        function summarize() {
+          const samples = tileTimes.splice(0).sort((a, b) => a - b);
+          return [
+            samples.length,
+            ...[0.5, 0.95, 0.99].map(
+              (q) => samples[Math.ceil(samples.length * q) - 1] ?? null,
+            ),
+          ];
+        }
         let suspended = 0;
         async function frame(now) {
           if (
@@ -234,6 +259,7 @@ try {
           if (old && old !== center) tiles++;
           old = center;
           frames++;
+          if (now - prev > 100) stalls++;
           times.push(now - prev);
           prev = now;
           if (distance > previousDistance + 0.2) {
@@ -248,6 +274,8 @@ try {
             times.sort((a, b) => a - b);
             const report = {
               ...state,
+              tileWindow: summarize(),
+              stalls,
               suspended,
               longTasks,
               heap: performance.memory?.usedJSHeapSize,
@@ -261,6 +289,7 @@ try {
               minSpeed,
               maxError,
               p99: times[Math.floor(times.length * 0.99)],
+              p50: times[Math.floor(times.length * 0.5)],
               p95: times[Math.floor(times.length * 0.95)],
               maxFrame: times.at(-1),
               finished: end && !failed,

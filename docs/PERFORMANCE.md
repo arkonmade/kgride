@@ -173,3 +173,48 @@ Northern endurance on KG 5 Avenue completed 901 active seconds and 5872.64 m acr
 ### Remera recovery
 
 The saved uninterrupted 901 s test covered 6347.64 m with 32 tile transitions, zero tile errors and 55 long tasks. Median window frame p95/p99 was 17/33.2 ms. The 400-centre sweep peaked at 504136 triangles and 100 geometries. Production preview revalidation passed with 300407 startup geography bytes. The original warm circuit recorded tile p95 696.2 ms. The fresh pre-optimization repeat measured 485.2 ms p95 and 627.6 ms p99 with 136/136 source hits. Frame p99 was 118.2 ms. Both runs used tools/profile46.mjs in east mode. A single sub-budget result is insufficient to authorize coverage.
+
+### Phase 4.7 | Controlled Remera circuit
+
+Use npm.cmd run dev on loopback port 5173. Run node tools/profile46.mjs eastOpt1, then eastOpt2 and eastOpt3 separately. The deep baseline was measured before optimization. Run node tools/bake47.mjs before the experimental eastBaked profile. Headless Edge with SwiftShader allowed, 980 by 600, same stops, 400 ms dwell, two repeat circuits and 5.5 seconds pedaling. No CPU throttling. Fresh browser for each run. This is a local browser benchmark. Hardware GPU completion and physical phone performance are unverified.
+
+Each cell with three values gives nearest-rank p50 / p95 / p99 in ms. Cold includes startup and the first circuit, 118 jobs. Spawn p95 isolates startup. Warm includes 136 jobs with 136 parsed-source hits in every run. Tile time runs from dispatch through installation, excluding time waiting in the wanted list. Frame intervals use requestAnimationFrame. Stalls count warm intervals over 100 ms.
+
+| Run | Spawn p95 | Cold tiles | Cold frames | Warm tiles | Warm frames | Stalls |
+|---|---:|---|---|---|---|---:|
+| Deep baseline | 2180 | 133/938/2180 | 33/134/267 | 167/742/819 | 33/100/217 | 34 |
+| Offline prototype | 2230 | 109/661/2230 | 17/133/366 | 97/262/332 | 17/50/133 | 23 |
+| Optimized 1 | 1289 | 87/377/1289 | 17/100/233 | 62/271/313 | 17/67/167 | 19 |
+| Optimized 2 | 1240 | 86/311/1239 | 17/100/283 | 61/268/332 | 17/67/167 | 20 |
+| Optimized 3 | 879 | 74/327/879 | 17/83/250 | 40/157/181 | 17/33/83 | 5 |
+
+Warm p95 in milliseconds, per stage. Quantiles are independent and cannot be added.
+
+| Stage | Deep | Offline | Optimized 1 |
+|---|---:|---:|---:|
+| Worker queue | 358.7 | 21.8 | 6.3 |
+| Worker terrain | 0.1 | 0.1 | 0.1 |
+| Buildings | 53.2 | 0 | 4.9 |
+| Road markings | 54 | 0 | 0 |
+| Frontages | 233 | 0 | 0 |
+| Array creation and normals | 55.2 | 0 | 1.9 |
+| Worker including mesh retrieval or copies | 381.1 | 85.3 | 11.5 |
+| Surface painting | 3.7 | 3.9 | 2.3 |
+| Post to main delivery | 21 | 18.5 | 31.8 |
+| Frame wait | 237.6 | 212.4 | 244.3 |
+| Main terrain and landmark update | 0.2 | 0.2 | 0.2 |
+| Buffer wrapping | 0.3 | 0.2 | 0.2 |
+| Surface creation | 1 | 0.6 | 0.6 |
+| Vegetation | 14.9 | 8.3 | 8 |
+| Index and swap | 1.4 | 0.8 | 0.9 |
+| Nonzero GL buffer calls | 1.1 | 1.2 | 1.3 |
+| Nonzero GL texture calls | 0.5 | 0.5 | 0.4 |
+| CDP GC events across whole run | 18.09 | 12.26 | 10.37 |
+
+Source decode p95 was zero warm and 0.7/0.5/0.3 ms cold respectively. Cold frontage p95 fell from 271.7 to 50.3 ms. Each optimized run reused 121 of 136 meshes. Coarse/detail warm worker p95 was 2.1/58 ms in run 1. Cached stages record zero. GL timings measure CPU submission only. Buffer calls reached 77.5 ms in run 1. Frame wait and cold worker contention remain significant. Warm long tasks numbered 6/2/6/5/1 in table order.
+
+The 42-tile source occupied 217883 gzip bytes. Both mesh variants totaled 224681380 raw, 32983743 gzip level 1 and an estimated 21648647 with quantization. Source data is still needed. End main JS heap was 23.3/23.0/23.3 MB for deep, offline and optimized 1. Corresponding CDP backing storage was 75.9/101.9/101.8 MB. The worker separately accounted up to 98.81 MB of retained mesh data. These snapshots exclude total GPU and process memory. Prefer runtime reuse to shipping either mesh pack.
+
+Run node tools/views.mjs after47 and open /tools/compare47.html with the saved before47 images. Run node tools/pixels47.mjs for a decoded RGB check. Spawn and bend matched exactly. Ridge changed 227 pixels with mean channel error 0.00019 on a 255 scale. Remera changed 42605 pixels with mean error 0.0472. Offline Remera error was 0.0467. These are sampled views only.
+
+For physical validation use a production preview on a trusted LAN, record browser, GPU, viewport, pixel ratio, power mode and graphics preset. Start with a fresh browser profile, repeat warm, move quickly across the overview, switch between Kigali Heights, Amahoro and BK Arena, land, then cycle KG 2 and both expansion routes. Check desktop keyboard, phone touch, rotation, pause, free look and audio. Use browser performance traces and diagnostics for stalls, uploads and memory after returns. Interrupt the network during selection, restore it and confirm landing recovers. Record sustained frame intervals and thermal throttling over 30 minutes on each device.

@@ -163,11 +163,21 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
               ? 512
               : 1024
             : 256;
-      worker.postMessage({ key, level, size });
+      worker.postMessage({
+        key,
+        level,
+        size,
+        budget: (innerWidth < 720 ? 24 : 96) * 1024 * 1024,
+        baked: import.meta.env.DEV && location.search.includes("baked"),
+        dispatch: performance.timeOrigin + performance.now(),
+      });
     }
   }
   const ready: MessageEvent[] = [];
-  worker.onmessage = (e) => ready.push(e);
+  worker.onmessage = (e) => {
+    e.data.arrived = performance.now();
+    ready.push(e);
+  };
   function commit() {
     // Only one transferable payload enters the scene in a render frame.
     const event = ready.shift();
@@ -178,6 +188,10 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     const began = performance.now();
     const since = pending.get(key)!;
     pending.delete(key);
+    if (m.cancelled) {
+      pump();
+      return;
+    }
     if (m.error) {
       failures.set(key, performance.now() + 3000);
       errors++;
@@ -198,6 +212,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       .map((n: number) => n * 250);
     refine(data.grid, x, z, m.relief);
     sites.update();
+    const prepared = performance.now();
     const group = new T.Group();
     const g = new T.BufferGeometry();
     for (const name of ["position", "normal", "color", "finishId"])
@@ -207,7 +222,9 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       );
     const mesh = new T.Mesh(g, material);
     mesh.castShadow = mesh.receiveShadow = true;
+    const created = performance.now();
     group.add(mesh, surface(x, z, height, bitmap));
+    const surfaced = performance.now();
     const points = environment(
       group,
       { ...data, roads },
@@ -217,6 +234,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       level,
       m.garden,
     );
+    const planted = performance.now();
     dispose(key);
     fallback.get(key)!.visible = false;
     scene.add(group);
@@ -245,6 +263,19 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
       window.dispatchEvent(
         new CustomEvent("tileTiming", {
           detail: {
+            ...m.stages,
+            dispatchToMain: performance.timeOrigin + m.arrived - m.sent,
+            frameWait: began - m.arrived,
+            terrainMain: prepared - began,
+            mainBuffers: created - prepared,
+            surface: surfaced - created,
+            plants: planted - surfaced,
+            indexSwap: performance.now() - planted,
+            meshBytes:
+              m.position.byteLength +
+              m.normal.byteLength +
+              m.color.byteLength +
+              m.finishId.byteLength,
             worker: m.workerMs,
             paint: m.paintMs,
             assembly: performance.now() - began,
@@ -258,6 +289,7 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
     pump();
   }
   let last = "";
+  const hold = new Map<string, number>();
   function stream(x: number, z: number, yaw = 0, speed = 0) {
     const a = Math.floor(x / 250),
       b = Math.floor(z / 250),
@@ -283,8 +315,30 @@ export function world(scene: T.Scene, data: MapData, dirty: () => void) {
         const [i, j] = key.split("_").map(Number);
         if (Math.max(Math.abs(i - a), Math.abs(j - b)) <= 2) wanted.set(key, 0);
       }
+      for (const key of pending.keys())
+        if (!wanted.has(key)) worker.postMessage({ key, cancel: true });
+      hold.clear();
+      if (speed > 2)
+        for (const [key, level] of wanted) {
+          const old = loaded.get(key)?.level;
+          if (old !== undefined && old > level) {
+            hold.set(key, level);
+            wanted.set(key, old);
+          }
+        }
       for (const key of loaded.keys()) if (!wanted.has(key)) dispose(key);
       backdrop(a, b);
+    }
+    // Hold the higher LOD through a 12 m boundary band during motion.
+    const edge = Math.min(
+      x - a * 250,
+      (a + 1) * 250 - x,
+      z - b * 250,
+      (b + 1) * 250 - z,
+    );
+    if (hold.size && (edge > 12 || speed <= 2)) {
+      for (const [key, level] of hold) wanted.set(key, level);
+      hold.clear();
     }
     if (speed > 2) {
       const i = Math.floor((x - Math.sin(yaw) * speed * 6) / 250),

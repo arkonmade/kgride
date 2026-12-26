@@ -87,3 +87,7 @@ C. Validate a connected Remera extension after the northern tests. D. Consider d
 ### 4.6C | Remera baseline accepted for optimization
 
 The 400-tile, 25 square kilometre build includes KG 11 Avenue, Amahoro National Stadium and BK Arena. Downtown remains paused pending consistent processing latency below 500 ms. Phase 5 remains locked.
+
+### 4.7 | World Engine Optimization and Scaling
+
+Local checkpoint 4befcf8 preserves Remera on top of 4f9ea95. The optimization keeps 400 connected tiles and the KG 2 Avenue benchmark. Three warm passes met the 500 ms processing budget. All three isolated cold starts missed it. Downtown remains paused. Resolve first-load scheduling and frame stalls before reconsidering coverage. Phase 5 remains locked.

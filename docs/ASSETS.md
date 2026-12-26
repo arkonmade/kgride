@@ -37,3 +37,7 @@ The same pinned Geofabrik 2026-12-24 and Overture Places 2026-12-16.0 sources su
 ### Remera sources
 
 [OSM 715821982](https://www.openstreetmap.org/way/715821982) supplies BK Arena's building footprint. [OSM 1231375013](https://www.openstreetmap.org/way/1231375013) is the stadium outline. Overture anchors are (3508.06, -199.87) and (3389.29, 2.87) respectively. The expanded Places records also include OpenTravel under CDLA-Permissive-2.0. Arkon Studio created the estimated seating, heights, roof, lattice, colors and field. These are illustrative and no external model was imported.
+
+### Phase 4.7 experiments
+
+No third-party assets or geographical changes. The optional binary packs in ignored data/baked are local Arkon Studio derivatives of the same attributed tile inputs. They inherit the underlying geographical obligations. Regenerate after source or generator changes and keep them out of distribution. Comparison images are local simulator captures. The [Bike NYC offline repository](https://github.com/markldn/bikenyc-offline) was used for architectural study only.

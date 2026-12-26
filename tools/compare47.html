@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" />
+  <title>KGRide | Phase 4.7 camera checks</title>
+  <style>
+    body {
+      background: #12221f;
+      color: #fff;
+      font: 16px system-ui;
+      margin: 3vw;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    img {
+      width: 100%;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      padding: 0.6rem 0;
+    }
+    @media (max-width: 720px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <h1>KGRide / Phase 4.7</h1>
+  <p>
+    Open each capture at native size to check rooflines, gates, street edges and
+    cockpit alignment.
+  </p>
+  <main></main>
+  <script>
+    for (const name of ["spawn", "bend", "ridge", "Remera"]) {
+      const pair =
+        name === "Remera"
+          ? ["eastDeep-view", "eastOpt1-view"]
+          : ["before47-" + name, "after47-" + name];
+      document
+        .querySelector("main")
+        .insertAdjacentHTML(
+          "beforeend",
+          "<h2>" +
+            name +
+            "</h2><section>" +
+            pair
+              .map(
+                (path, i) =>
+                  "<figure><figcaption>" +
+                  (i ? "Optimized" : "Baseline") +
+                  '</figcaption><a href="../data/' +
+                  path +
+                  '.png"><img alt="' +
+                  path +
+                  '" src="../data/' +
+                  path +
+                  '.png"></a></figure>',
+              )
+              .join("") +
+            "</section>",
+        );
+    }
+  </script>
+</html>
