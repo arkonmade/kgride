@@ -42,3 +42,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 Runtime checkpoint 361195d is the owner review build. Verify clearance, audible balance and switching stalls on physical hardware before accepting Phase 5.
 
 [Phase 6.1](reports/PHASE_6_1_REPORT.md) | Product audit and baseline. Baseline captured before modifying the runtime.
+
+[Phase 6.2](reports/PHASE_6_2_REPORT.md) | Visual fidelity and Kigali identity. Revised KG 2 and citywide rendering using reusable procedural details.

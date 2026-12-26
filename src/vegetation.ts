@@ -129,8 +129,8 @@ export function plant(
       (Math.round(x * 71) ^ Math.imul(Math.round(z * 31), 71731)) >>> 0,
     );
     const shrub = i >= points.length;
-    const w = shrub ? 0.23 + rand() * 0.05 : 0.79 + rand() * 0.48,
-      h = shrub ? 0.18 + rand() * 0.035 : 0.76 + rand() * 0.72;
+    const w = shrub ? 0.19 + rand() * 0.14 : 0.79 + rand() * 0.48,
+      h = shrub ? 0.15 + rand() * 0.083 : 0.76 + rand() * 0.72;
     const m = new T.Matrix4()
       .makeRotationY(rand() * 6.28)
       .scale(new T.Vector3(w, h, w))
@@ -141,7 +141,11 @@ export function plant(
       hedge.setMatrixAt(j, m);
       hedge.setColorAt(
         j,
-        new T.Color(Math.floor(x / 10) % 3 === 0 ? 0x974941 : 0x799d38),
+        new T.Color(
+          [0xa43f49, 0x56783a, 0x749943, 0x3e722f, 0x789d53][
+            Math.abs(Math.floor(x / 7) + Math.floor(z / 4)) % 5
+          ],
+        ),
       );
       return;
     }
@@ -149,7 +153,7 @@ export function plant(
     leaves.setColorAt(
       i,
       new T.Color(
-        [0x628637, 0x628a44, 0x7d9b41, 0x326837, 0x76974a][
+        [0x598840, 0x43865a, 0x9bab4d, 0x295e39, 0x789544][
           Math.floor(rand() * 5)
         ],
       ),

@@ -273,7 +273,16 @@ export function block(
             panel(a, a + 0.12, ground + 0.35, top - 0.15, 0xc47749, 0.41);
         } else if (style === "villa") canopy(ground + 2.78, 0.98, 0x935039);
       }
-      const bays = Math.floor(len / 3.1);
+      // Keep estimated trim inside the surveyed facade span.
+      const trim = [0xe8d4ae, 0x80513b, 0x4b625a, 0xd9c1a4][seed % 4];
+      if (len > 4 && front) {
+        panel(0.04, len - 0.04, base, ground + 0.38, 0x66554a, 0.032);
+        panel(0.04, len - 0.04, top - 0.32, top - 0.12, trim, 0.042);
+        if (levels > 1 && seed % 2)
+          for (const at of [0.23, len - 0.23])
+            panel(at - 0.14, at + 0.14, ground + 0.32, top - 0.3, trim, 0.055);
+      }
+      const bays = Math.floor(len / [3.05, 3.42, 3.68, 3.15][seed % 4]);
       for (let level = 0; level < levels; level++) {
         const floor = ground + (level * h) / levels,
           shop = type === "commercial" || (type === "mixed" && !level);
@@ -304,7 +313,25 @@ export function block(
             door ? 0x523832 : shop ? 0x315961 : 0x384b52,
             0.085,
           );
-          if (!level && shop && district && len > 5 && (seed + j) % 3 !== 0) {
+          if (front && !door && seed % 3 !== 0)
+            panel(center - 0.035, center + 0.035, y, Y, trim, 0.105);
+          if (door) {
+            panel(
+              center + 0.33,
+              center + 0.39,
+              ground + 0.86,
+              ground + 1.24,
+              0xddb57b,
+              0.11,
+            );
+          }
+          if (
+            !level &&
+            shop &&
+            (district || front) &&
+            len > 5 &&
+            (seed + j) % 3 !== 0
+          ) {
             // Estimated storefront shades with a contrasting fascia.
             const tint = [0x136d68, 0xae4936, 0xcd8a29, 0x2d5980][seed % 4];
             const a = Math.max(0.1, center - r),

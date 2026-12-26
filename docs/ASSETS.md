@@ -49,3 +49,7 @@ Original Arkon Studio box and cylinder vehicle components. public/activity.bin d
 ### Phase 5.3 to 5.5
 
 Arkon Studio created the articulated pedestrian parts, bus-stop signs, awnings, vehicle variants and synthetic air, moto, motor and crowd effects in code. No external media, paid APIs or model dependencies. Source graph features retain OSM way or node IDs. Bus stop and crossing markers are mapped where present. Lane placement, clothing, sound, parking, phase timing, bus and taxi movements, building colors and shop canopies are estimates. No claim of actual transit schedules, congestion or storefront identity. Review clips and screenshots are local test artifacts.
+
+## Phase 6 visual standards
+
+Arkon Studio authored the procedural 32 by 32 contact mask, new trim, canopy, gate, venue entrance, planted verge, rider and vehicle variations in source. Intended for KGRide under project ownership. No external media or additional license obligations. Materials, scale details, facade types and illumination are visual estimates. DEM, footprints, mapped stop positions and road alignments retain their existing attribution. Capture comparison uses identical camera fixtures with revised lighting.

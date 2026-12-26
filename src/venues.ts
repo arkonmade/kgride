@@ -42,6 +42,11 @@ export function venue(
       );
     band(0.94, bottom, 0.94, 6, glass);
     band(0.94, 6, 1, 7, ivory);
+    if (detail) {
+      band(0.94, 3.35, 0.985, 3.21, 0xded4b7);
+      band(0.985, 3.21, 0.985, 2.98, open ? 0x236591 : 0x268b83);
+      if (i % 3 === 0) band(0.944, bottom, 0.944, 3, steel);
+    }
     const n = detail ? 6 : 1;
     for (let k = 0; k < n; k++) {
       const a = i + k / n,

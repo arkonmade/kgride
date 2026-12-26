@@ -88,7 +88,7 @@ export function finish(map?: T.Texture) {
  diffuseColor.rgb*=1.+(grit.r-.5)*(grass?.76:.45)+mid*.29+cloud*(grass?.59:.16);
  if(grass)diffuseColor.rgb*=vec3(.79,.89,.71);
  vec3 stone=texture2D(asphalt,st*.165).rgb;
- if(!grass&&!pavement&&!soil)diffuseColor.rgb*=.5+stone*1.85;
+ if(!grass&&!pavement&&!soil)diffuseColor.rgb*=.55+stone*1.73;
  if(pavement&&!soil){
  vec2 grid=mat2(.8,-.6,.6,.8)*st*vec2(4.,8.);
  vec2 brick=grid;brick.x+=mod(floor(brick.y),2.)*.5;
@@ -113,7 +113,7 @@ export function finish(map?: T.Texture) {
  }else if(kgType==3.){
  kgR=.14;relief=0.;
  float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),3.);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.49,.66),.21+fresnel*.5+.1*sin(p.y*1.8));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.49,.66),.18+fresnel*.46+.11*sin(p.y*1.8)+.14*mid);
  }
  `
  }`,

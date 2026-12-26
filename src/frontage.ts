@@ -64,13 +64,41 @@ export function frontage(
         p(end, bottom),
       );
     }
-    panel(0, 1, -0.23, H, gate ? 0x283635 : fence ? 0xaa9173 : 0xbb8c6d);
+    const bay = Math.abs(Math.floor(cx / 24) + Math.floor(cz / 24)) % 4;
+    const metal = [0x244444, 0x54423b, 0x253039, 0x374942][bay];
+    panel(
+      0,
+      1,
+      -0.32,
+      H,
+      gate
+        ? metal
+        : fence
+          ? 0xa99178
+          : [0xbb8c6d, 0xc99573, 0xb4775a, 0xdac1a0][bay],
+    );
     panel(0, 1, H, H + 0.09, gate ? 0x475554 : 0xede0ca);
     if (fence || gate) {
       const n = Math.ceil(Math.hypot(X - x, Z - z) / 0.19);
       for (let j = 0; j < n; j++)
         panel(j / n, (j + 0.21) / n, H + 0.09, 1.98, 0x39413f);
       panel(0, 1, 1.92, 2, 0x353e3d);
+      if (gate) {
+        const rail = (s: number, h: number) => {
+          const q = p(s, h);
+          q[0] += (Z - z) * 0.012;
+          q[2] -= (X - x) * 0.012;
+          return q;
+        };
+        for (const h of [0.23, 1.52])
+          batch.quad(
+            0xb58b5f,
+            rail(0, h),
+            rail(0, h + 0.055),
+            rail(1, h + 0.055),
+            rail(1, h),
+          );
+      }
     }
     const dx = X - x,
       dz = Z - z,

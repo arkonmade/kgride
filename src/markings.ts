@@ -154,11 +154,14 @@ export function markings(
         );
       }
     }
+    // Leave the crossing and junction apron clear of centre dashes.
+    const dashStart = start && hi - lo > 9 ? lo + 3.3 : lo;
+    const dashEnd = end && hi - lo > 9 ? hi - 3.3 : hi;
     if (w >= 8 || name.includes("Avenue"))
-      for (let s = lo; s < hi; s += 6)
+      for (let s = dashStart; s < dashEnd; s += 6)
         stripe(
           s,
-          Math.min(s + 2.6, hi),
+          Math.min(s + 2.6, dashEnd),
           -0.073,
           0.073,
           0.018,

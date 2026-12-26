@@ -57,7 +57,7 @@ async function start() {
   context.fillRect(0, 0, 2, 512);
   scene.background = new T.CanvasTexture(sky);
   scene.background.colorSpace = T.SRGBColorSpace;
-  scene.fog = new T.FogExp2(0xb9cbbf, 0.00255);
+  scene.fog = new T.FogExp2(0xc2d3db, 0.00215);
   const camera = new T.PerspectiveCamera(
     72,
     innerWidth / innerHeight,
@@ -132,7 +132,7 @@ async function start() {
     0.023,
     0x98cc36,
   );
-  const sun = new T.DirectionalLight(0xffe3ba, 2.65);
+  const sun = new T.DirectionalLight(0xffe4bf, 2.83);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   const sunOffset = new T.Vector3(58, 65, 32);
@@ -152,7 +152,7 @@ async function start() {
   sun.shadow.normalBias = 0.065;
   sun.shadow.bias = -0.0004;
   scene.add(sun.target);
-  scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
+  scene.add(sun, new T.HemisphereLight(0xd7eaff, 0xefbd94, 1.61));
   const terrain = world(scene, data, worker, () => {
     renderer.shadowMap.needsUpdate = true;
   });

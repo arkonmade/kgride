@@ -3,7 +3,60 @@ import type { Point, Edge } from "./graph";
 export const lengths = [4.1, 2, 5.4, 8.6];
 export const widths = [1.75, 0.65, 1.93, 2.25];
 const paints = [0xd4e0e6, 0x216586, 0x8c3627, 0xfaf4e3, 0x405469];
+// One shared falloff mask for tyre and foot contact on graded roads.
+function contactMaterial() {
+  const pixels = new Uint8Array(32 * 32 * 4);
+  for (let i = 0; i < 1024; i++) {
+    const r = Math.hypot((i % 32) - 15.5, Math.floor(i / 32) - 15.5) / 16;
+    pixels[i * 4 + 3] = Math.round(135 * Math.max(0, 1 - r * r) ** 2);
+  }
+  const map = new T.DataTexture(pixels, 32, 32);
+  map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+}
 export class Models {
+  shade = contactMaterial();
+  shadows = new T.InstancedMesh(
+    new T.PlaneGeometry().rotateX(-Math.PI / 2),
+    this.shade,
+    56,
+  );
+  curves = new T.InstancedMesh(
+    new T.SphereGeometry(0.5, 10, 7),
+    this.materialForTrim(),
+    160,
+  );
+  private materialForTrim() {
+    return new T.MeshLambertMaterial();
+  }
+  contact(w: number, l: number) {
+    const m = this.shadows;
+    this.part.matrix
+      .makeScale(w, 1, l)
+      .setPosition(0, 0.04, 0)
+      .premultiply(this.root.matrix);
+    m.setMatrixAt(m.count, this.part.matrix);
+    m.setColorAt(m.count++, this.color.setHex(0xffffff));
+  }
+  round(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    l: number,
+    c: number,
+  ) {
+    const m = this.curves;
+    this.part.matrix
+      .makeScale(w, h, l)
+      .setPosition(x, y, z)
+      .premultiply(this.root.matrix);
+    m.setMatrixAt(m.count, this.part.matrix);
+    m.setColorAt(m.count++, this.color.setHex(c));
+  }
+
   material = new T.MeshLambertMaterial();
   boxes = new T.InstancedMesh(new T.BoxGeometry(), this.material, 1600);
   wheels = new T.InstancedMesh(
@@ -15,7 +68,7 @@ export class Models {
   part = new T.Object3D();
   color = new T.Color();
   constructor(private scene: T.Scene) {
-    for (const m of [this.boxes, this.wheels]) {
+    for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       m.count = 0;
       m.frustumCulled = false;
       m.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -23,7 +76,11 @@ export class Models {
     }
   }
   begin() {
-    this.boxes.count = this.wheels.count = 0;
+    this.shadows.count =
+      this.curves.count =
+      this.boxes.count =
+      this.wheels.count =
+        0;
   }
   place(p: Point, e: Edge, height: (x: number, z: number) => number) {
     this.root.position.set(p.x, height(p.x, p.z), p.z);
@@ -32,7 +89,9 @@ export class Models {
         (height(p.x + e.dx, p.z + e.dz) - height(p.x - e.dx, p.z - e.dz)) / 2,
       ),
       Math.atan2(e.dx, e.dz),
-      0,
+      Math.atan(
+        (height(p.x + e.dz, p.z - e.dx) - height(p.x - e.dz, p.z + e.dx)) / 2,
+      ),
       "YXZ",
     );
     this.root.updateMatrix();
@@ -65,12 +124,23 @@ export class Models {
     ];
     const trousers = id % 2 ? 0x28374a : 0x51413b;
     this.box(0, 1.13, 0, 0.42, 0.64, 0.26, shirt);
-    this.box(0, 1.59, 0, 0.26, 0.32, 0.26, skin);
+    this.contact(1.04, 0.85);
+    this.round(0, 1.59, 0, 0.29, 0.36, 0.29, skin);
     if (!near) {
       this.box(0, 0.41, 0, 0.34, 0.82, 0.23, trousers);
       return;
     }
-    this.box(0, 1.72, -0.02, 0.28, 0.14, 0.29, 0x231c1b);
+    this.round(
+      0,
+      1.71,
+      -0.025,
+      0.31,
+      0.19,
+      0.32,
+      id % 4 === 0 ? shirt : 0x221b17,
+    );
+    if (id % 3 === 0) this.box(0, 1.15, -0.18, 0.31, 0.42, 0.17, 0x374655);
+    if (id % 5 === 0) this.box(0, 0.77, 0, 0.45, 0.43, 0.29, shirt);
     for (const b of [-1, 1]) {
       this.box(
         0.108 * b,
@@ -121,13 +191,20 @@ export class Models {
     const paint = bus ? 0xf4f1dd : bike ? 0xcc3321 : paints[id % paints.length];
     const r = bike ? 0.31 : bus ? 0.39 : 0.32;
     const h = bike ? 0.88 : bus ? (kind === 3 ? 2.98 : 2.38) : 1.45;
-    this.box(0, h * 0.43, 0, w, h * 0.58, l, paint);
+    this.contact(w * 1.65, l * 1.4);
+    if (!bike) this.box(0, h * 0.45, 0, w, h * 0.52, l, paint);
     if (bike) {
-      this.box(0, 1.05, 0, 0.5, 0.55, 0.72, 0xe69731);
-      this.box(0, 1.5, 0.19, 0.38, 0.37, 0.4, 0xcd2018);
-      this.box(0, 1.49, 0.36, 0.39, 0.17, 0.09, 0x152632);
+      this.box(0, 0.52, 0, 0.34, 0.36, 1.15, 0x232730);
+      this.round(0, 0.74, 0.28, 0.48, 0.38, 0.63, paint);
+      this.box(0, 0.75, -0.31, 0.44, 0.14, 0.82, 0x1b2023);
+      this.box(0, 1.08, 0, 0.45, 0.56, 0.36, 0xe69731, 0.13);
+      for (const b of [-1, 1])
+        this.box(b * 0.1, 0.62, 0.65, 0.046, 0.72, 0.05, 0xb1b3aa, -0.2);
+      this.round(0, 0.93, 0.73, 0.27, 0.27, 0.15, 0xffefbb);
+      this.round(0, 1.55, 0.12, 0.43, 0.44, 0.46, 0xd22921);
+      this.round(0, 1.55, 0.24, 0.425, 0.19, 0.265, 0x152632);
       if (near) {
-        this.box(0, 1.09, 0, 0.51, 0.1, 0.73, 0xe8ea99);
+        this.box(0, 1.09, 0, 0.47, 0.085, 0.395, 0xe8ea99);
         this.box(0, 0.96, 0.66, 0.83, 0.08, 0.12, 0x202226);
       }
     } else {
@@ -158,6 +235,14 @@ export class Models {
       }
     }
     if (!near) return;
+    if (!bike && !bus) {
+      this.box(0, 1.19, 1.23, 1.58, 0.11, 0.72, 0x345463, 0.62);
+      this.box(0, 1.18, -1.36, 1.58, 0.11, 0.56, 0x345463, -0.7);
+    }
+    if (bus) {
+      this.box(0, h * 0.94, l * 0.483, w * 0.79, 0.2, 0.07, 0x192228);
+      this.box(0, h * 0.945, l * 0.49, w * 0.36, 0.07, 0.05, 0xffcc5d);
+    }
     if (!bike) {
       this.box(0, 0.38, 0, w + 0.04, 0.16, l + 0.09, 0x232d31);
       this.box(0, 0.57, l * 0.5, 0.68, 0.19, 0.06, 0xf9f3d4);
@@ -203,19 +288,20 @@ export class Models {
           0.06,
           0xbb291b,
         );
-      this.box(
-        a * w * 0.32,
-        h * 0.56,
-        l * 0.502,
-        bike ? 0.12 : 0.36,
-        0.16,
-        0.06,
-        0xffedbc,
-      );
+      if (!bike)
+        this.box(
+          a * w * 0.32,
+          h * 0.56,
+          l * 0.502,
+          bike ? 0.12 : 0.36,
+          0.16,
+          0.06,
+          0xffedbc,
+        );
     }
   }
   end() {
-    for (const m of [this.boxes, this.wheels]) {
+    for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       m.visible = m.count > 0;
       if (!m.visible) continue;
       for (const a of [m.instanceMatrix, m.instanceColor!]) {
@@ -226,11 +312,14 @@ export class Models {
     }
   }
   dispose() {
-    for (const m of [this.boxes, this.wheels]) {
+    for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       this.scene.remove(m);
       m.dispose();
       m.geometry.dispose();
     }
+    this.shade.map!.dispose();
+    this.shade.dispose();
+    this.curves.material.dispose();
     this.material.dispose();
   }
 }

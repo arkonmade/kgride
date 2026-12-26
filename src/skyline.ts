@@ -9,7 +9,7 @@ export async function skyline(scene: T.Scene, camera: T.Camera) {
     colors: number[] = [],
     indices: number[] = [];
   rings.forEach((ring, level) => {
-    const tint = new T.Color([0x99afb7, 0x77979a, 0x668781][level]);
+    const tint = new T.Color([0xa3bac8, 0x749b9e, 0x527d74][level]);
     const haze = new T.Color(0xd2d5bd);
     const start = vertices.length / 3;
     ring.forEach(([y, d], k) => {
