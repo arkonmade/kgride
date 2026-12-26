@@ -418,3 +418,5 @@ nav button[data-key] {
     margin: 2px 0;
   }
 }
+
+#ideas[hidden]{display:none}

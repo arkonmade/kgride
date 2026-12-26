@@ -53,3 +53,9 @@ Arkon Studio created the articulated pedestrian parts, bus-stop signs, awnings, 
 ## Phase 6 visual standards
 
 Arkon Studio authored the procedural 32 by 32 contact mask, new trim, canopy, gate, venue entrance, planted verge, rider and vehicle variations in source. Intended for KGRide under project ownership. No external media or additional license obligations. Materials, scale details, facade types and illumination are visual estimates. DEM, footprints, mapped stop positions and road alignments retain their existing attribution. Capture comparison uses identical camera fixtures with revised lighting.
+
+## Beta candidate
+
+The archive includes this register and THREE-LICENSE.txt. Confirm provider notices and derivative data distribution terms before publication. Skyline adaptation notice follows.
+
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.

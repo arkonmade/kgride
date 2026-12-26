@@ -130,6 +130,7 @@ try {
     appendFileSync(file, Buffer.from(s, "base64")),
   );
   if (film) writeFileSync(file, "");
+  const processInfo = phase6 ? await browser.newBrowserCDPSession() : null;
   const log =
     "data/" +
     (route || "") +
@@ -162,6 +163,39 @@ try {
       });
     }
 
+    if (processInfo) {
+      const processes = (await processInfo.send("SystemInfo.getProcessInfo"))
+        .processInfo;
+      stats.processCpu = processes.map(({ type, cpuTime }) => [type, cpuTime]);
+      if (
+        process.platform === "win32" &&
+        Math.round(stats.seconds) % 120 === 30
+      ) {
+        const ids = processes
+          .map((p) => Number(p.id))
+          .filter(Number.isSafeInteger);
+        const { execFile } = await import("node:child_process");
+        const sample = Math.round(stats.seconds);
+        execFile(
+          "powershell.exe",
+          [
+            "-NoProfile",
+            "-Command",
+            "Get-Process -Id " +
+              ids.join(",") +
+              " -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum | Select-Object -ExpandProperty Sum",
+          ],
+          { windowsHide: true },
+          (err, out) => {
+            if (!err && Number(out))
+              appendFileSync(
+                log + ".memory",
+                JSON.stringify([sample, Number(out)]) + "\n",
+              );
+          },
+        );
+      }
+    }
     appendFileSync(log, JSON.stringify(stats) + "\n");
     console.log(
       mode,

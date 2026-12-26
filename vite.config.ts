@@ -1,10 +1,27 @@
 import { cpSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { defineConfig } from "vite";
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     {
       name: "world-only",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          return mode === "beta"
+            ? execFileSync("git", ["show", "HEAD:index.html"], {
+                encoding: "utf8",
+              })
+            : html;
+        },
+      },
       writeBundle(options) {
+        cpSync("public/activity.bin", options.dir + "/activity.bin");
+        cpSync(
+          "node_modules/three/LICENSE",
+          options.dir + "/THREE-LICENSE.txt",
+        );
+        cpSync("docs/ASSETS.md", options.dir + "/CREDITS.md");
         if (existsSync("public/city"))
           cpSync("public/city", options.dir + "/city", { recursive: true });
         cpSync("public/world", options.dir + "/world", { recursive: true });
@@ -21,4 +38,4 @@ export default defineConfig({
     copyPublicDir: false,
     rollupOptions: { output: { manualChunks: { three: ["three"] } } },
   },
-});
+}));

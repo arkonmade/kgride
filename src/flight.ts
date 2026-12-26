@@ -50,6 +50,8 @@ export function flight(
   camera.parent!.add(pin);
   const set = (m: string) => {
     get("link").hidden = true;
+    get("share").textContent = "Share location";
+    get("ideas")?.toggleAttribute("hidden", m === "descent");
     if (m === "pause") motion.checked = reduced.checked;
     const previous = mode;
     mode = m;
