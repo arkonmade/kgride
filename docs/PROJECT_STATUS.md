@@ -1,8 +1,8 @@
 # KGRide | Arkon Studio
 
-## Phase 5 implemented for owner review
+## Phase 6 underway
 
-Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 6 is locked.
+Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 5 conditionally accepted. Phase 6 authorized. Phase 7 locked.
 
 ## What a rider can do
 
@@ -40,3 +40,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 [Phase 5.5](reports/PHASE_5_5_REPORT.md) | Integrated city activity. Normal, Light and Off activity work within the existing cycling and aerial flow.
 
 Runtime checkpoint 361195d is the owner review build. Verify clearance, audible balance and switching stalls on physical hardware before accepting Phase 5.
+
+[Phase 6.1](reports/PHASE_6_1_REPORT.md) | Product audit and baseline. Baseline captured before modifying the runtime.
