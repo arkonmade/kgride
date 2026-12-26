@@ -44,3 +44,7 @@ The external stereo demonstration is an isolated engineering test. No Kigali rec
 ## Phase 6.9.3 | Kigali pilot
 
 External sample and reconstructed assets are excluded from production. The registry is a test adapter. Actual Kigali reference validation, data rights and physical device checks remain pending. No new release, deployment or commercial launch.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+No photographic acceptance evidence. Retain the release hold until the owner reviews a geographically validated playable comparison.

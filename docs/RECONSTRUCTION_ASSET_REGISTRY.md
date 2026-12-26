@@ -23,3 +23,7 @@ Register once and call prepare with the owning building list, camera distance, t
 Terrain contact tolerance is 15 cm at control samples. The envelope check requires intersection with the footprint bounding box and proximity to the base samples. These are rejection checks, not proof of continuous contact. Preserve mapped colliders only if the survey agrees. Inspect footprint offsets, entrances, steps, traffic and pavement clearance before approval. No runtime correction for bad control or foundation slope. On failed loading or failed checks the procedural object stays.
 
 Seven browser fixture cases cover near and distant assets, out-of-range fallback, invalid elevation, load failure, duplicate registration and inconsistent GPS. The fixture verifies that another object and all collision inputs survive. The existing game renderer is unchanged. No tested live substitution of a Kigali survey, geographic streaming of reconstruction tiles or measured collision QA yet.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+No Kigali entry added. Station B identifies a capture area only. Verify a specific footprint, independent surveyed controls and usage rights before replacement.

@@ -37,3 +37,7 @@ Convert cleared geometry to local GLBs with material atlases and test KTX2. Regi
 ## Phase 6.9.3 | Kigali pilot
 
 [Multi-view guide](MULTIVIEW_RECONSTRUCTION.md) supersedes the two-view-only limitation for controlled trials. The Chicago script remains specific to its pair. Camera recovery and the CPU plane sweep run locally on independent frames. No hidden surfaces are filled by stereo illustration.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+Stop at empty intake. Once originals arrive, run `py experiments/capture693/pilot.py check` and review private quality.json before registration.

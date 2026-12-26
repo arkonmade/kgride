@@ -160,3 +160,7 @@ The isolated [stereo experiment](RECONSTRUCTION_PIPELINE.md) uses CPU disparity 
 ## Phase 6.9.3 | Kigali pilot
 
 [Registry contract](RECONSTRUCTION_ASSET_REGISTRY.md) and [CPU workflow](MULTIVIEW_RECONSTRUCTION.md) remain isolated in experiments/capture693. Production code, source tiles, HUD, transport and gameplay are unchanged. Fixture success does not approve a substitution.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+The private intake was empty. No experimental route, asset loader or collision changes. The procedural shell stays active.

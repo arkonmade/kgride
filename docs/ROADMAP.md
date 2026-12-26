@@ -131,3 +131,7 @@ Corrective feasibility trial within Phase 6. No change to the seven stages. Phot
 ## Phase 6.9.3 | Kigali pilot
 
 6.9.3 remains within Phase 6. External multi-view proof only. Wait for actual Kigali photos or approved data access. No Benchmark B or C, new areas, public beta preparation or Phase 7.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+Phase 6 remains active pending authorized KG 17 photographs. Benchmark A is open. B, C, public beta and Phase 7 remain locked.

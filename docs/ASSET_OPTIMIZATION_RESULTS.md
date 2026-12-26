@@ -41,3 +41,7 @@ Assumptions per km², USD 200 per labour day, USD 0.025 per GB-month stored and 
 An observed compressed Chicago mesh was 1.71 MB. This informs the lower end of a single-surface allowance only. At full 25 km², B delivery storage alone costs USD 1.25–6.25 per month. For any strategy serving a 30 MB local subset to 1,000 visits costs USD 2.40 in egress under these assumptions. Raw working copies can require several times input size.
 
 Recommend C for one 20–30 m pilot and seek A in parallel only with owner permission. Evaluate B for rooftops if rights and overlap are confirmed. Avoid committing to citywide capture before testing geometric checks, human recognition and maintenance cost.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+No local mesh available for a paired comparison. External compression ratios cannot establish a Kigali quality target.

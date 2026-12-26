@@ -105,3 +105,7 @@ Visual references only. [Yazgan](https://www.yazgandesign.com/kigali-arena) for 
 [Drone Building Scans](https://huggingface.co/datasets/Matt1up/drone-building-scans) by [Matt1up](https://github.com/Matt1Up/drone-building-scans-dataset), CC BY 4.0 [license](https://creativecommons.org/licenses/by/4.0/), revision fde325fbd1d3636ffcf5d48aedc24cdbfc9a630f. Shingle-roof images 0101–0112 and 0371–0379, 16 August 2026 EXIF, Minnesota. Subset, reduced resolution, undistortion, own camera solution, depth, textured GLBs and screenshots. Preserve creator, links and changes. Local quality reports record file hashes. Source images and generated models ignored, absent from production. One published sidecar informed subset selection. No provider poses used in the solve.
 
 Chicago optimized adaptation retains Kim Scarborough attribution and CC BY-SA 3.0 US terms above. [Meshoptimizer](https://github.com/zeux/meshoptimizer) 0.22 under MIT from the local dependency tree. Keep notices if shipping. PyCOLMAP 3.13 CPU wheel, OpenCV, NumPy and Pillow are local tools only. No private Kigali photos, survey payloads or DANS data included.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+No new images, rights records or derived assets received. Keep originals and location metadata outside Git and releases. Institutional drafts remain unsent.

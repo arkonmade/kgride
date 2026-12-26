@@ -419,3 +419,7 @@ Windows headless Edge at 1152×720 and 390×844, local Vite, SwiftShader permitt
 ## Phase 6.9.3 | Kigali pilot
 
 [Measured optimization](ASSET_OPTIMIZATION_RESULTS.md). Chicago 8,451,868 to 1,712,736 B and 353,635 to 169,743 triangles with one draw. [Multi-view processing](MULTIVIEW_RECONSTRUCTION.md) on CPU registered 12/12 and 9/9 Minnesota views. Short runs do not resolve existing geographic cold loading, stalls, sustained memory or physical mobile acceptance.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+No Kigali asset to profile. Processing time, frame percentiles, memory and corridor costs remain unknown. Previous measurements apply only to their original fixtures.

@@ -84,3 +84,7 @@ The [external stereo trial](reports/PHASE_6_9_2_REPORT.md) produced explorable p
 ## Phase 6.9.3 | Kigali pilot
 
 [6.9.3 pilot](reports/PHASE_6_9_3_REPORT.md) has working CPU multi-view camera recovery and partial GLB surfaces from external Minnesota images. [Inspect](http://127.0.0.1:5173/experiments/capture693/?facade). No Kigali capture has arrived. Benchmark A remains unaccepted. Owner review of [capture](PHOTOGRAPHIC_CAPTURE_GUIDE.md) and [drafts](KIGALI_DATA_CONTACTS.md) pending.
+
+## Phase 6.9.4 | [Intake report](reports/PHASE_6_9_4_REPORT.md)
+
+Waiting for the owner to supply 36 authorized KG 17 photographs. The existing simulator and external examples remain unchanged. Benchmark A awaits evidence and owner review.
