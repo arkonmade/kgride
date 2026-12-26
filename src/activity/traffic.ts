@@ -8,6 +8,7 @@ export type Car = Point & {
   speed: number;
   age: number;
   stopped: number;
+  visible?: number;
 };
 export function touches(c: Car, p: Point, pad = 0.3) {
   const dx = p.x - c.x,
@@ -18,11 +19,35 @@ export function touches(c: Car, p: Point, pad = 0.3) {
   );
 }
 // The signal sites are mapped. Phasing, priorities and driving speeds are estimates.
+// Estimated 30-second cycle with a short all-red clearance interval.
 export function red(e: Edge, time: number) {
+  const phase = time % 30;
   return (
     e.signal &&
-    (Math.floor(time / 12) % 2 === 0) === Math.abs(e.dx) > Math.abs(e.dz)
+    (Math.abs(e.dx) > Math.abs(e.dz) ? phase < 15 || phase >= 28 : phase >= 13)
   );
+}
+export function separated(a: Point, e: Edge, k: number, b: Car) {
+  const dx = a.x - b.x,
+    dz = a.z - b.z;
+  // Separating axes of both oriented vehicle footprints.
+  for (const axis of [e, b.e]) {
+    const dot = Math.abs(e.dx * b.e.dx + e.dz * b.e.dz),
+      cross = Math.abs(e.dx * b.e.dz - e.dz * b.e.dx);
+    const i = axis === e ? k : b.kind,
+      j = axis === e ? b.kind : k;
+    if (
+      Math.abs(dx * axis.dx + dz * axis.dz) >
+      (lengths[i] + lengths[j] * dot + widths[j] * cross) * 0.5 + 0.55
+    )
+      return true;
+    if (
+      Math.abs(dx * axis.dz - dz * axis.dx) >
+      (widths[i] + widths[j] * dot + lengths[j] * cross) * 0.5 + 0.12
+    )
+      return true;
+  }
+  return false;
 }
 export function desired(
   c: Car,
@@ -40,7 +65,7 @@ export function desired(
   const half = lengths[c.kind] / 2;
   if (remain < 17) {
     const next = graph.next(e, c.id);
-    if (red(e, time)) limit(remain - half - 1);
+    if (red(e, time)) limit(remain - half - 0.65);
     if (
       e.mini ||
       (next && (next.flags & 2 || next.dx * e.dx + next.dz * e.dz < 0.85))
@@ -54,7 +79,14 @@ export function desired(
     ) {
       for (const o of cars) {
         if (o === c || o.e === e) continue;
-        if (dist(o, { x: e.u, z: e.v }) < 10 && (o.e.flags & 2 || o.id < c.id))
+        if (
+          dist(o, { x: e.u, z: e.v }) < Math.max(7, 1.6 * o.speed) &&
+          (o.e.flags & 2 ||
+            (o.e.end === e.end &&
+              (o.e.width > e.width ||
+                (o.e.width === e.width && o.id < c.id)))) &&
+          !(e.flags & 2)
+        )
           limit(remain - half - 2);
       }
     }
@@ -71,7 +103,13 @@ export function desired(
       lateral <
       widths[c.kind] / 2 + (other ? widths[other.kind] / 2 + 0.2 : 0.45)
     )
-      limit(ahead - half - (other ? lengths[other.kind] / 2 + 2 : 4));
+      limit(
+        ahead -
+          half -
+          (other
+            ? lengths[other.kind] / 2 + 1.4 + c.speed * 0.85
+            : 4 + c.speed * 0.6),
+      );
   }
   return speed;
 }

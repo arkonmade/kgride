@@ -65,7 +65,39 @@ try {
   for (let i = 0; i < 80; i++) tick();
   assert.equal(crowd.crossings, 1);
   assert(person.side < 0);
-  console.log("Pedestrian wait and crossing passed");
+  const link = new Graph({
+    edges: [
+      [0, 0, 0, 30, 6, 4, 1],
+      [0, 30, 1, 60, 6, 4, 2],
+    ],
+    nodes: [],
+  });
+  const first = link.exits.get("0,0")[0];
+  const moving = new Crowd();
+  moving.people.push({
+    ...person,
+    e: first,
+    s: 28.95,
+    dir: 1,
+    side: 4.23,
+    wait: 0,
+    cross: 0,
+    ...along(first, 28.95, 4.23),
+  });
+  for (let i = 0; i < 36; i++)
+    moving.update(
+      0.1,
+      { x: 20, z: 5 },
+      link,
+      { blocked: () => false, height: () => 0 },
+      { place() {}, person() {} },
+      [],
+      1,
+      () => 0,
+      performance.now(),
+    );
+  assert(moving.connections === 1 && moving.people[0].z > 30);
+  console.log("Pedestrian wait, crossing and connected path passed");
   console.log(
     "Lane, signal, rider, spacing, junction and one-way circle passed",
   );

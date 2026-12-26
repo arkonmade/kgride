@@ -44,3 +44,5 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 [Phase 6.1](reports/PHASE_6_1_REPORT.md) | Product audit and baseline. Baseline captured before modifying the runtime.
 
 [Phase 6.2](reports/PHASE_6_2_REPORT.md) | Visual fidelity and Kigali identity. Revised KG 2 and citywide rendering using reusable procedural details.
+
+[Phase 6.3](reports/PHASE_6_3_REPORT.md) | Connected walking and traffic refinement. Bounded traffic and walking with connected paths on eligible edges.

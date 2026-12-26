@@ -36,6 +36,7 @@ export class Models {
       .makeScale(w, 1, l)
       .setPosition(0, 0.04, 0)
       .premultiply(this.root.matrix);
+    m.geometry.attributes.coverage.setX(m.count, this.visibility);
     m.setMatrixAt(m.count, this.part.matrix);
     m.setColorAt(m.count++, this.color.setHex(0xffffff));
   }
@@ -53,6 +54,7 @@ export class Models {
       .makeScale(w, h, l)
       .setPosition(x, y, z)
       .premultiply(this.root.matrix);
+    m.geometry.attributes.coverage.setX(m.count, this.visibility);
     m.setMatrixAt(m.count, this.part.matrix);
     m.setColorAt(m.count++, this.color.setHex(c));
   }
@@ -64,11 +66,32 @@ export class Models {
     this.material,
     240,
   );
+  visibility = 1;
   root = new T.Object3D();
   part = new T.Object3D();
   color = new T.Color();
   constructor(private scene: T.Scene) {
     for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
+      const coverage = new T.InstancedBufferAttribute(
+        new Float32Array(m.instanceMatrix.count),
+        1,
+      );
+      coverage.setUsage(T.DynamicDrawUsage);
+      m.geometry.setAttribute("coverage", coverage);
+      m.material.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          "attribute float coverage; varying float kgCoverage;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\n kgCoverage=coverage;",
+          );
+        shader.fragmentShader =
+          "varying float kgCoverage;\n" +
+          shader.fragmentShader.replace(
+            "#include <alphatest_fragment>",
+            "#include <alphatest_fragment>\n if(kgCoverage < 1.0 && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=kgCoverage)discard;",
+          );
+      };
       m.count = 0;
       m.frustumCulled = false;
       m.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -76,6 +99,7 @@ export class Models {
     }
   }
   begin() {
+    this.visibility = 1;
     this.shadows.count =
       this.curves.count =
       this.boxes.count =
@@ -114,6 +138,7 @@ export class Models {
     this.part.rotation.set(angle, 0, wheel ? Math.PI / 2 : 0);
     this.part.updateMatrix();
     this.part.matrix.premultiply(this.root.matrix);
+    m.geometry.attributes.coverage.setX(m.count, this.visibility);
     m.setMatrixAt(m.count, this.part.matrix);
     m.setColorAt(m.count++, this.color.setHex(c));
   }
@@ -304,7 +329,11 @@ export class Models {
     for (const m of [this.boxes, this.wheels, this.shadows, this.curves]) {
       m.visible = m.count > 0;
       if (!m.visible) continue;
-      for (const a of [m.instanceMatrix, m.instanceColor!]) {
+      for (const a of [
+        m.instanceMatrix,
+        m.instanceColor!,
+        m.geometry.attributes.coverage as T.InstancedBufferAttribute,
+      ]) {
         a.clearUpdateRanges();
         a.addUpdateRange(0, m.count * a.itemSize);
         a.needsUpdate = true;

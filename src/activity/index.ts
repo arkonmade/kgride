@@ -5,7 +5,7 @@ import { Graph, loadGraph, along, dist, type Edge, type Point } from "./graph";
 import { Models, lengths, widths } from "./models";
 
 export type Terrain = ReturnType<typeof world>;
-import { desired, route, touches, type Car } from "./traffic";
+import { desired, route, touches, red, separated, type Car } from "./traffic";
 export function activity(scene: Scene, terrain: Terrain) {
   const parked: Car[] = [];
   const audio = { motor: 0, moto: 0, talk: 0 };
@@ -44,6 +44,7 @@ export function activity(scene: Scene, terrain: Terrain) {
     stops: 0,
     people: 0,
     walks: 0,
+    connections: 0,
     crossings: 0,
     cars: 0,
     cpu: 0,
@@ -53,6 +54,7 @@ export function activity(scene: Scene, terrain: Terrain) {
   function clear() {
     pool.push(...cars.splice(0));
     crowd.clear();
+    crowd.connections = stats.connections = 0;
     parked.length = 0;
     decor = 0;
     stats.parked = stats.stops = 0;
@@ -61,17 +63,14 @@ export function activity(scene: Scene, terrain: Terrain) {
     stats.cars = 0;
     stats.moves = stats.turns = 0;
     crowd.moved = crowd.crossings = stats.walks = stats.crossings = 0;
+    touching = undefined;
     seed = 173;
     spawn = elapsed = 0;
     models.begin();
     models.end();
   }
-  function vacant(p: Point, kind: number, other?: Car) {
-    return cars.every(
-      (c) =>
-        c === other ||
-        dist(c, p) > (lengths[kind] + lengths[c.kind]) * 0.5 + 0.6,
-    );
+  function vacant(p: Point, e: Edge, kind: number, other?: Car) {
+    return cars.every((c) => c === other || separated(p, e, kind, c));
   }
   function free(p: Point, e: Edge, k: number) {
     const l = lengths[k] * 0.46,
@@ -142,7 +141,7 @@ export function activity(scene: Scene, terrain: Terrain) {
           dist(p, rider) < 90 &&
           free(p, e, 0) &&
           parked.every((a) => dist(a, p) > 8) &&
-          vacant(p, 0) &&
+          vacant(p, e, 0) &&
           !options.some((n) => {
             const d = Math.max(
               0,
@@ -160,6 +159,7 @@ export function activity(scene: Scene, terrain: Terrain) {
             speed: 0,
             age: 0,
             stopped: 0,
+            visible: 0,
           });
       }
     }
@@ -187,7 +187,7 @@ export function activity(scene: Scene, terrain: Terrain) {
           dist(p, rider) > 145 ||
           crowd.people.some((a) => dist(p, a) < 6) ||
           parked.some((a) => dist(p, a) < 5) ||
-          !vacant(p, kind) ||
+          !vacant(p, e, kind) ||
           !free(p, e, kind)
         )
           continue;
@@ -199,6 +199,7 @@ export function activity(scene: Scene, terrain: Terrain) {
             id: random(),
             speed: 2,
             stopped: 0,
+            visible: 0,
             age: 0,
           }),
         );
@@ -210,7 +211,7 @@ export function activity(scene: Scene, terrain: Terrain) {
       const c = cars[i],
         d = dist(c, rider);
       c.age += dt;
-      if (d > 170 || i >= cap) {
+      if (d > 170 || (i >= cap && d > 75)) {
         pool.push(...cars.splice(i, 1));
         continue;
       }
@@ -220,16 +221,24 @@ export function activity(scene: Scene, terrain: Terrain) {
         const target = desired(c, cars, rider, graph, elapsed);
         c.speed += Math.max(-5 * step, Math.min(2 * step, target - c.speed));
         const p = route(c, graph, step);
-        if (!p || c.stopped > 7) {
+        if ((!p || c.stopped > 13) && d > 85) {
           pool.push(...cars.splice(i, 1));
           continue;
         }
         if (
+          p &&
           c.speed > 0.03 &&
-          dist(p, rider) > lengths[c.kind] / 2 + 6 &&
+          !(
+            red(c.e, elapsed) &&
+            c.s < c.e.len &&
+            c.s + c.speed * step > c.e.len - lengths[c.kind] / 2 - 0.3
+          ) &&
+          (dist(p, rider) > lengths[c.kind] / 2 + 5 ||
+            !touches({ ...c, ...p }, rider, 0.48) ||
+            dist(p, rider) > d) &&
           !crowd.people.some((a) => touches({ ...c, ...p }, a, 0.85)) &&
           !parked.some((a) => touches(a, p, widths[c.kind] * 0.5)) &&
-          vacant(p, c.kind, c) &&
+          vacant(p, p.e, c.kind, c) &&
           !terrain.blocked(p.x, p.z)
         ) {
           if (c.e !== p.e) stats.turns++;
@@ -246,13 +255,21 @@ export function activity(scene: Scene, terrain: Terrain) {
         audio[channel],
         Math.max(0, 1 - d / 55) ** 2 * (0.3 + (0.7 * c.speed) / 9),
       );
+      c.visible = Math.min(1, (c.visible ?? 0) + dt * 2.5);
+      models.visibility = Math.min(c.visible, Math.max(0, (170 - d) / 35));
       models.place(c, c.e, terrain.height);
       models.vehicle(c.kind, c.id, d < 85);
     }
     for (const a of parked) {
+      a.visible = Math.min(1, (a.visible ?? 0) + dt * 2);
+      models.visibility = Math.min(
+        a.visible,
+        Math.max(0, (105 - dist(a, rider)) / 20),
+      );
       models.place(a, a.e, terrain.height);
       models.vehicle(0, a.id, dist(a, rider) < 75);
     }
+    models.visibility = 1;
     stats.parked = parked.length;
     stats.stops = 0;
     for (const stop of graph.markers.near(rider.x, rider.z, 85)) {
@@ -308,6 +325,7 @@ export function activity(scene: Scene, terrain: Terrain) {
       );
     stats.people = crowd.people.length;
     stats.walks = crowd.moved;
+    stats.connections = crowd.connections;
     stats.crossings = crowd.crossings;
     models.end();
     stats.cars = cars.length;
@@ -317,17 +335,16 @@ export function activity(scene: Scene, terrain: Terrain) {
   addEventListener("pagehide", (event) => {
     if (!event.persisted) models.dispose();
   });
+  let touching: Car | undefined;
   function contact(x: number, z: number) {
-    const index = parked.findIndex((c) => touches(c, { x, z }));
-    if (index >= 0) {
-      parked.splice(index, 1);
-      return true;
-    }
-    const hit = cars.find((c) => touches(c, { x, z }));
-    if (!hit) return false;
-    // Slow the rider, then clear the yielding vehicle so a narrow lane cannot trap a rider.
-    pool.push(...cars.splice(cars.indexOf(hit), 1));
-    return true;
+    const p = { x, z };
+    const hit =
+      cars.find((c) => touches(c, p, 0.22)) ??
+      parked.find((c) => touches(c, p, 0.22));
+    const fresh = hit !== undefined && hit !== touching;
+    touching = hit;
+    if (hit) hit.speed = 0;
+    return fresh;
   }
   return { stats, update, clear, contact, audio };
 }

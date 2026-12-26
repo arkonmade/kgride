@@ -40,9 +40,9 @@ function create() {
         t,
         0.009,
       );
-      motor.setTargetAtTime(city.motor * 0.58, t, 0.12);
+      motor.setTargetAtTime(city.motor * 0.4, t, 0.12);
       moto.setTargetAtTime(
-        city.moto * (0.37 + 0.07 * Math.sin(t * 52)),
+        city.moto * (0.26 + 0.045 * Math.sin(t * 52)),
         t,
         0.08,
       );

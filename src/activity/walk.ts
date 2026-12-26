@@ -10,8 +10,10 @@ type Person = Point & {
   id: number;
   walk: number;
   wait: number;
+  visible?: number;
   age: number;
   cross: number;
+  link?: { e: Edge; side: number; s: number; dir: number };
 };
 export class Crowd {
   people: Person[] = [];
@@ -19,6 +21,7 @@ export class Crowd {
   timer = 0;
   moved = 0;
   crossings = 0;
+  connections = 0;
   clear() {
     this.pool.push(...this.people.splice(0));
     this.timer = 0;
@@ -93,18 +96,20 @@ export class Crowd {
             id,
             walk: 0,
             age: 0,
-            wait: stop || id % 5 === 0 ? 25 : 0,
+            wait: stop ? 12 + (id % 24) : id % 5 === 0 ? 20 : 0,
+            visible: 0,
             cross: 0,
+            link: undefined,
           }),
         );
         break;
       }
     }
     for (let i = this.people.length - 1; i >= 0; i--) {
-      const a = this.people[i],
-        e = a.e,
-        d = dist(a, rider);
-      if (i >= cap || d > 120 || dist(a, rider) < 0.6) {
+      const a = this.people[i];
+      let e = a.e;
+      const d = dist(a, rider);
+      if ((i >= cap && d > 60) || d > 120) {
         this.pool.push(...this.people.splice(i, 1));
         continue;
       }
@@ -116,45 +121,106 @@ export class Crowd {
         else {
           let s = a.s,
             side = a.side;
-          if (a.cross) {
-            if (
-              cars.some((c) => dist(c, a) < 7 + c.speed * 1.6) &&
-              Math.abs(side) > e.width / 2
-            )
-              a.wait = 0.7;
-            else side += a.cross * step * 1.65;
+          if (a.link) {
+            const target = along(a.link.e, a.link.s, a.link.side);
+            const fraction = Math.min(
+              1,
+              (step * 1.3) / Math.max(0.001, dist(a, target)),
+            );
+            const p = {
+              x: a.x + (target.x - a.x) * fraction,
+              z: a.z + (target.z - a.z) * fraction,
+            };
+            if (free(p, a)) {
+              a.walk += dist(a, p);
+              Object.assign(a, p);
+              if (fraction === 1) {
+                Object.assign(a, a.link);
+                e = a.e;
+                a.link = undefined;
+                this.connections++;
+              }
+            } else {
+              a.wait = 0.45;
+            }
           } else {
-            s += a.dir * step * (1.1 + (a.id % 5) * 0.1);
-            if (s < 1 || s > e.len - 1) {
-              s = a.s;
-              a.dir *= -1;
-              a.wait = 1.2;
-              const end = s < 2 ? e : { x: e.u, z: e.v };
+            if (a.cross) {
               if (
-                graph.markers
-                  .near(end.x, end.z, 4)
-                  .some((m) => m.kind === "crossing" && dist(end, m) < 4) &&
-                free(along(e, s, -side))
+                cars.some((c) => dist(c, a) < 7 + c.speed * 1.6) &&
+                Math.abs(side) > e.width / 2
               )
-                a.cross = -Math.sign(side);
+                a.wait = 0.7;
+              else side += a.cross * step * 1.65;
+            } else {
+              s += a.dir * step * (1.1 + (a.id % 5) * 0.1);
+              if (s < 1 || s > e.len - 1) {
+                s = a.s;
+                a.dir *= -1;
+                a.wait = 1.2;
+                const end = s < 2 ? e : { x: e.u, z: e.v };
+                if (
+                  graph.markers
+                    .near(end.x, end.z, 4)
+                    .some((m) => m.kind === "crossing" && dist(end, m) < 4) &&
+                  free(along(e, s, -side))
+                )
+                  a.cross = -Math.sign(side);
+                else {
+                  // Join gentle sidewalk continuations. Walking direction is independent of motor direction.
+                  const vx = -a.dir * e.dx,
+                    vz = -a.dir * e.dz;
+                  for (const n of graph.spatial.near(end.x, end.z, 1)) {
+                    const dir =
+                      n.x === end.x && n.z === end.z
+                        ? 1
+                        : n.u === end.x && n.v === end.z
+                          ? -1
+                          : 0;
+                    if (
+                      !dir ||
+                      n.len < 5 ||
+                      !(n.flags & 4) ||
+                      n.flags & 2 ||
+                      n.width < 6 ||
+                      (vx * n.dx + vz * n.dz) * dir < 0.83
+                    )
+                      continue;
+                    const offset =
+                        Math.sign(side) * -a.dir * dir * (n.width / 2 + 1.23),
+                      at = dir === 1 ? 1 : n.len - 1;
+                    const goal = along(n, at, offset);
+                    if (
+                      dist(a, goal) > 4 ||
+                      !free(goal, a) ||
+                      terrain.blocked((goal.x + a.x) / 2, (goal.z + a.z) / 2)
+                    )
+                      continue;
+                    a.link = { e: n, side: offset, s: at, dir };
+                    a.wait = 0;
+                    break;
+                  }
+                }
+              }
             }
-          }
-          const p = along(e, s, side);
-          if (free(p, a)) {
-            a.walk += dist(a, p);
-            Object.assign(a, p, { s, side });
-            this.moved++;
-            if (a.cross && side * a.cross >= e.width / 2 + 1.2) {
-              a.cross = 0;
-              this.crossings++;
-              a.wait = 0.6;
+            const p = along(e, s, side);
+            if (free(p, a)) {
+              a.walk += dist(a, p);
+              Object.assign(a, p, { s, side });
+              this.moved++;
+              if (a.cross && side * a.cross >= e.width / 2 + 1.2) {
+                a.cross = 0;
+                this.crossings++;
+                a.wait = 0.6;
+              }
+            } else {
+              a.wait = 0.5;
+              if (!a.cross) a.dir *= -1;
             }
-          } else {
-            a.wait = 0.5;
-            if (!a.cross) a.dir *= -1;
           }
         }
       }
+      a.visible = Math.min(1, (a.visible ?? 0) + dt * 2.5);
+      models.visibility = Math.min(a.visible, (120 - d) / 24);
       models.place(
         a,
         a.cross
@@ -162,7 +228,11 @@ export class Crowd {
           : { ...e, dx: e.dx * a.dir, dz: e.dz * a.dir },
         terrain.height,
       );
-      models.person(a.id, a.wait > 0 ? 0 : Math.sin(a.walk * 5) * 0.5, d < 48);
+      models.person(
+        a.id,
+        a.wait > 0 ? 0 : Math.sin(a.walk * (4.35 + (a.id % 5) * 0.21)) * 0.43,
+        d < 48,
+      );
     }
   }
 }
