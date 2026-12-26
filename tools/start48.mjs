@@ -14,6 +14,14 @@ for (let run = 0; run < 3; run++) {
     p.on("pageerror", (e) => errors.push(e.message));
     await p.addInitScript(() => {
       const t = (window.startTimes = {});
+      const original = WebGL2RenderingContext.prototype.drawElements;
+      WebGL2RenderingContext.prototype.drawElements = function (...args) {
+        original.apply(this, args);
+        if (!t.draw) {
+          t.draw = performance.now();
+          requestAnimationFrame(() => (t.scene = performance.now()));
+        }
+      };
       const observe = () => {
         const land = document.getElementById("land");
         if (!t.interaction && document.getElementById("in")?.onclick) {
@@ -39,4 +47,7 @@ for (let run = 0; run < 3; run++) {
   }
 }
 console.table(rows);
-writeFileSync("data/start48.json", JSON.stringify(rows));
+writeFileSync(
+  "data/start" + (process.argv[2] || "48") + ".json",
+  JSON.stringify(rows),
+);

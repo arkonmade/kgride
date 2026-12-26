@@ -218,9 +218,38 @@ async function start() {
     reset();
     el("resume").click();
   };
+  const quality = el("quality") as HTMLSelectElement;
+  quality.add(new Option("Adaptive", "adaptive"));
+  let samples = 0,
+    slow = 0,
+    stable = 0;
+  function adapt(interval: number) {
+    if (quality.value !== "adaptive" || document.hidden || interval <= 0)
+      return;
+    if (interval > 34) slow++;
+    if (++samples < 120) return;
+    stable = slow <= 3 ? stable + 1 : 0;
+    const delta = slow > 24 ? -0.12 : stable >= 4 ? 0.06 : 0;
+    samples = slow = 0;
+    if (!delta) return;
+    stable = 0;
+    const cap = Math.min(devicePixelRatio, 1.25);
+    const next = T.MathUtils.clamp(
+      renderer.getPixelRatio() + delta,
+      Math.min(cap, 0.65),
+      cap,
+    );
+    if (next !== renderer.getPixelRatio()) renderer.setPixelRatio(next);
+  }
   el("quality").onchange = () => {
     const high = (el("quality") as HTMLSelectElement).value === "high";
-    renderer.setPixelRatio(Math.min(devicePixelRatio, high ? 1.5 : 0.85));
+    renderer.setPixelRatio(
+      Math.min(
+        devicePixelRatio,
+        high ? 1.5 : quality.value === "adaptive" ? 1.25 : 0.85,
+      ),
+    );
+    samples = slow = stable = 0;
     renderer.shadowMap.enabled = high;
     renderer.shadowMap.needsUpdate = true;
     resize();
@@ -318,6 +347,7 @@ async function start() {
       });
   }
   renderer.setAnimationLoop((now) => {
+    adapt(now - last);
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
     terrain.commit();

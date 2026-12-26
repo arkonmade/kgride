@@ -14,12 +14,16 @@ const file = route ? "data/" + route + ".webm" : "data/kg2.webm";
 const profile = extended && process.argv.includes("--profile");
 if (route && !["north", "east", "west"].includes(route))
   throw Error("Unknown route");
-const duration = process.argv.includes("--district")
-  ? 901
-  : extended
-    ? 1801
-    : 901;
-const integrated = process.argv.includes("--phase5");
+const phase6 = process.argv.includes("--phase6"),
+  solo = phase6 && process.argv.includes("--solo");
+const duration = solo
+  ? 421
+  : process.argv.includes("--district")
+    ? 901
+    : extended
+      ? 1801
+      : 901;
+const integrated = phase6 || process.argv.includes("--phase5");
 const run47 = integrated || process.argv.includes("--phase47");
 const mode = film ? "video" : profile ? "profile" : extended ? "city" : "soak";
 mkdirSync("data", { recursive: true });
@@ -130,7 +134,17 @@ try {
     "data/" +
     (route || "") +
     mode +
-    (integrated ? "5" : run47 ? "47" : extended ? "4" : "22") +
+    (phase6
+      ? solo
+        ? "6solo"
+        : "6"
+      : integrated
+        ? "5"
+        : run47
+          ? "47"
+          : extended
+            ? "4"
+            : "22") +
     ".jsonl";
   writeFileSync(log, "");
   await p.exposeFunction("report", async (stats) => {
@@ -169,6 +183,26 @@ try {
   const result = await p.evaluate(
     async ({ points, film, extended, duration }) => {
       let longTasks = 0;
+      const gaps = [],
+        tasks = [],
+        spikes = [];
+      let timer = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        if (now - timer > 145)
+          gaps.push([
+            Math.round(performance.timeOrigin + now),
+            Math.round(now - timer),
+          ]);
+        timer = now;
+      }, 50);
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries())
+          tasks.push([
+            Math.round(performance.timeOrigin + e.startTime),
+            Math.round(e.duration),
+          ]);
+      }).observe({ type: "longtask" });
       new PerformanceObserver(
         (l) => (longTasks += l.getEntries().length),
       ).observe({ type: "longtask" });
@@ -265,6 +299,13 @@ try {
           costs.push(state.activity?.cpu ?? 0);
           if (now - prev > 50) over50++;
           if (now - prev > 100) stalls++;
+          if (now - prev > 100)
+            spikes.push([
+              Math.round(performance.timeOrigin + now),
+              Math.round(now - prev),
+              state.activity?.cpu,
+              state.waiting,
+            ]);
           times.push(now - prev);
           prev = now;
           if (distance > previousDistance + 0.2) {
@@ -279,6 +320,9 @@ try {
             times.sort((a, b) => a - b);
             costs.sort((a, b) => a - b);
             const report = {
+              gaps: gaps.splice(0),
+              tasks: tasks.splice(0),
+              spikes: spikes.splice(0),
               over50,
               cpu95: costs[Math.floor(costs.length * 0.95)],
               ...state,

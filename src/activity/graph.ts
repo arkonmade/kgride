@@ -22,7 +22,10 @@ export class Graph {
   constructor(data: Input) {
     for (const [x, z, kind] of data.nodes)
       this.markers.add({ x, z, kind }, x, z);
-    for (const [a, b, c, d, width, flags, way] of data.edges) {
+    this.append(data.edges);
+  }
+  append(edges: Input["edges"]) {
+    for (const [a, b, c, d, width, flags, way] of edges) {
       const add = (x: number, z: number, u: number, v: number) => {
         const len = Math.hypot(u - x, v - z);
         if (!len) return;
@@ -80,9 +83,17 @@ export function along(
 export async function loadGraph() {
   const r = await fetch("/activity.bin");
   if (!r.ok || !r.body) throw Error("Road graph unavailable");
-  return new Graph(
-    await new Response(
-      r.body.pipeThrough(new DecompressionStream("gzip")),
-    ).json(),
-  );
+  const data: Input = await new Response(
+    r.body.pipeThrough(new DecompressionStream("gzip")),
+  ).json();
+  const graph = new Graph({ nodes: data.nodes, edges: [] });
+  let start = performance.now();
+  for (let i = 0; i < data.edges.length; i += 256) {
+    graph.append(data.edges.slice(i, i + 256));
+    if (performance.now() - start >= 5) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      start = performance.now();
+    }
+  }
+  return graph;
 }

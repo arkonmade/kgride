@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 mkdirSync("data", { recursive: true });
 const stage = Number(process.argv[2] || 35);
 const browser = await chromium.launch({
-  channel: "msedge",
+  channel: process.argv[3] === "chrome" ? "chrome" : "msedge",
   args: ["--enable-unsafe-swiftshader"],
 });
 try {

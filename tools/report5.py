@@ -1,11 +1,11 @@
 """Summarize Phase 5 local evidence without combining independent rides."""
-import json
+import json, sys
 import statistics
 from pathlib import Path
 
 
 def ride(route):
-    rows = [json.loads(line) for line in Path(f"data/{route}profile5.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in Path(f"data/{route}profile{sys.argv[1] if len(sys.argv)>1 else 5}.jsonl").read_text().splitlines()]
     last = rows[-1]
     assert last["finished"] and last["seconds"] >= 1800
     assert last["tiles"] >= 10 and last["minSpeed"] > 0
