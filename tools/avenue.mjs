@@ -100,7 +100,23 @@ try {
   console.log(result);
   await p.screenshot({ path: "data/avenue.png" });
   assert.deepEqual(errors, []);
-  assert(result.finished && result.distance > 800);
+  // The old end point is on access=no way 554690139. Ride the original
+  // input path and verify the bicycle actually stops at the closure.
+  const closure = JSON.parse(readFileSync("public/city/access.json"))[
+    "554690139"
+  ];
+  if (closure) {
+    const [a, b, c, d] = closure[0];
+    assert(
+      !result.finished && result.distance > 980 && result.tiles.length >= 6,
+    );
+    assert(Math.hypot(result.x - a, result.z - b) < 5);
+    const end = await p.evaluate(() => window.rideTest.stats());
+    assert.equal(end.speed, 0);
+    assert(end.ready && end.errors === 0);
+    assert((result.x - a) * (c - a) + (result.z - b) * (d - b) > 0);
+    console.log("Reached mapped KG 2 access restriction", a, b);
+  } else assert(result.finished && result.distance > 800);
 } finally {
   await browser.close();
 }

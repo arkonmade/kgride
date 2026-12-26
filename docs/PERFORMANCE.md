@@ -1,0 +1,235 @@
+# Phase 2 measurements
+
+## Reproduction
+Use README.md on the same Windows host with Vite dev on loopback. All browser checks used Playwright Core and headless Edge with --enable-unsafe-swiftshader. The narrow viewport emulates touch, without mobile CPU throttling. Keep the same device and browser settings for comparisons. Callbacks measure browser scheduling. They do not prove GPU presentation rates.
+
+For the original baseline, use the local 8c50021 snapshot with the updated tools/smoke.mjs harness. Run node tools/smoke.mjs baseline. The harness waits 2.5 s after canvas creation and counts animation callbacks for four seconds at rest. Each stage passed tsc, the Vite production build and smoke tests for pedaling, braking, steering and reset. Local screenshots use data/<stage>-desktop.png and data/<stage>-mobile.png.
+
+| Stage | Desktop 980 x 600 callbacks/s | Touch 390 x 844 callbacks/s | Main page world bytes |
+|---|---:|---:|---:|
+| baseline |60.12|60.08|215913|
+| roads |60.10|60.07|215913|
+| architecture |60.15|60.08|215913|
+| environment |60.16|59.82|215913|
+| stream |60.09|60.06|78985|
+| terrain |60.08|60.05|39765|
+| bike |60.08|60.08|39765|
+| final (vector markings) |60.11|60.07|39765|
+| phase2 (background restored) |60.08|60.06|40080|
+
+The main page resource timing excludes worker loads. Counting the bootstrap file and 25 spawn tiles on disk, uncompressed world JSON fell from 310,927 to 230,175 bytes (26%). JavaScript is separate. The production worker grew to 128.13 kB because it now builds geometry and paints roads.
+
+## Ride checks
+- tools/check_world.py compared the local checkpoint with compiler output. All 2,262 road segments, 1,285 building rings with heights and seeds, spawn, places, trees and exported tile elevations matched. There are 36 pilot and 42 peripheral scenery tiles.
+- tools/ride.mjs made 10 forced tile changes. All five returns showed 92 GPU geometries and 12 textures. It then rode 46.4 m over a tile edge in 6.14 s. At spawn, renderer.info.render.calls decreased from 115 in the terrain pass to 74 after reducing distant props and limiting far clipping. Counters are per renderer and viewpoint. They do not measure total process memory.
+- tools/avenue.mjs steered with keyboard events along KG 2 Avenue. The ride traversed seven tile centers over 1,109.7 m in 107.23 seconds with 6,350 callbacks (59.2/s). The 95th percentile interval was 16.8 ms. This is a short route check. Physical GPU, thermal, mobile and multi-hour memory behavior remain unverified.
+
+## Visual review
+Compare data/baseline-desktop.png and data/phase2-desktop.png at the same spawn. The first road pass had blurry paint. The later mesh pass restores clear lane edges and curb relief. Distant roads, entrances, estimated crossings and generic architecture still require local visual review. The reference mirror README informed the separation of worker tasks and world files. No reference implementation or assets were imported.
+
+## Phase 2.1 | visual review pending
+
+Compare the local Phase 2 checkpoint 9a33b66 with the refinement using [the slider](http://127.0.0.1:5173/tools/comparison.html). Screenshots are local testing artifacts under ignored data/. tools/views.mjs uses 1280 x 800, fixed yaw from the same spawn tuple, identical stationary terrain pitch, 72 degree vertical FOV, and the same sun vector, intensity, hemisphere light and sky. Shadow filtering, materials and haze are intentional treatment changes. The portrait pair uses the 390 x 844 smoke viewport. Edge decoded both images in each pair and the linked sliders passed keyboard checks.
+
+| Measure | Phase 2 | Phase 2.1 |
+|---|---:|---:|
+| Desktop stationary callbacks/s | 60.11 | 60.10 |
+| Touch emulation stationary callbacks/s | 60.06 | 60.07 |
+| Spawn render calls at 1280 x 800 | 74 | 85 |
+| Spawn renderer geometries | 100 | 89 |
+| Spawn renderer textures | 17 | 25 |
+| Spawn world JSON bytes | 230175 | 252536 |
+| Main page world bytes | 40080 | 58445 |
+| Production worker kB | 128.13 | 131.90 |
+
+The full spawn world grew 9.7 percent, including 18,365 bytes of skyline profiles and 3,996 bytes of optional mapped boundary data. This counts JSON files on disk and excludes JS, compression and transport headers. Main page timing excludes worker loads. Render calls rose about 15 percent. Scene complexity differs by position. The bend used 80 calls versus 72 and the ridge used 82 versus 74.
+
+- First material pass. The browser exposed a shader directive formatting error after the build passed. Repaired and reran matched camera and smoke checks.
+- Foliage and frontage. Screened trees and masonry improve enclosure but nearby leaves can look flat. The metallic roof treatment is most visible from elevated angles. At the bend, compare the edge line, drainage slots, vegetation and gaps between walls. There is no field verification of individual gate locations, garden styles or species.
+- Timing. One pre-cache skyline pass measured 55.38 desktop and 57.02 touch callbacks/s. After caching shadow updates, desktop checks ranged from 58.35 to 60.10. Headless Edge results are not physical phone or GPU benchmarks. Run the checks sequentially.
+- Collision regression. A procedural wall stopped the first avenue run at 70 m. Only mapped non-gate spans from the new frontage layer now block travel. Garden planting and inferred walls remain decorative. The original unmodified avenue harness then completed 1109.49 m across seven tile centers in 107.05 s, 6321 callbacks and 16.9 ms p95.
+- A development-only readiness race allowed an empty queue to report ready before the first frame. After correction the transition harness measured 25 resident tiles at spawn and 86, 86, 86, 87, 87 geometries with 18 textures on all five returns. The 46.39 m ride logged 346 callbacks over 6.124 s and 16.8 ms p95. This passes the existing resource tolerance without establishing multi-hour stability.
+- Geography. The original 2,262 distinct road segments, 1,285 footprint rings and their seed/height values, original tree and place lists, spawn and all exported tile elevation samples passed tools/check_world.py. Existing controls and the 730 m axis limit remain unchanged.
+- Final avenue repeat with the readiness fix passed over seven tile centers. It covered 1109.68 m in 107.30 s with 6335 callbacks (59.04 per second) and 16.9 ms p95.
+
+## Phase 2.2 comparison against 4cd87d9
+
+Fixed camera and sun, 72 degree field of view, 1280 x 800. Values run from baseline to candidate. Triangle counts use the baseline with instrumentation enabled.
+
+| View | Draws | Triangles | Geometries | Textures |
+|---|---|---|---|---|
+| KG 2 spawn | 85 to 92 | 580546 to 475758 | 89 to 90 | 25 to 26 |
+| Bend | 80 to 87 | 529560 to 421888 | 91 to 92 | 25 to 26 |
+| Ridge | 82 to 90 | 522648 to 460174 | 95 to 96 | 23 to 24 |
+
+Spawn triangle count fell 18%. The extra surface and vegetation detail cost seven to eight draws per view. The asphalt adds 731707 bytes before transfer compression. Spawn geography increased from 252536 to 252940 bytes.
+
+Desktop and portrait smoke test callback rates went from 60.11 and 60.08 Hz to 58.43 and 60.06 Hz. A repeat during the long ride gave 58.11 and 60.07 Hz. Initial 25-job tile p95 increased from 601 to 799 ms, reaching 1205 ms in the concurrent rerun. These are single samples including worker startup, sensitive to machine load. Through ridge, total tile jobs went from 38 to 36 with six cache hits. The 11 follow-up jobs required five source reads. The existing two-ring loader remains in place.
+
+Headless Edge regression rerun during endurance testing
+
+- Ten forced transitions, five returns. Geometry counts were 87, 88, 88, 88, 88 with 19 textures each. The subsequent keyboard test traveled 46.58 m with 16.8 ms p95 over 360 frames.
+- Avenue test finished 1109.58 m across seven tile centres in 107.08 s, 6348 frames, 16.8 ms p95.
+- Injected HTTP 503 followed by incomplete JSON. Movement stayed blocked through both failures. Attempt three restored motion, 25 tiles and zero pending retries. The diagnostics toggle passed.
+- Frame callbacks and renderer object counts cannot establish physical GPU throughput or exclude all memory leaks. See [acceptance](ACCEPTANCE.md) for device checks and endurance results.
+
+## Phase 3 | Local Edge regression
+
+Compared with 801e0a2, spawn changed from 92 to 96 draws, 475758 to 475894 triangles, 90 to 94 geometries and stayed at 26 textures. Five return samples each showed 94 geometries and 20 textures. Initial tile p95 in this sample was 1329 ms versus 799 ms in the earlier comparison and 1205 ms during its concurrent rerun. Startup timing varies with load. This sample warrants further profiling.
+
+The browser ride crossed seven centres over 1109.55 m in 107.90 seconds with 6308 frames and 16.8 ms p95. Smoke cadence was 60.07 Hz desktop and 60.17 Hz portrait. These callback rates do not establish physical device performance. The final map label and cockpit angle adjustments followed the long avenue sample. The 15-minute endurance result above belongs to Phase 2.2.
+
+Production JS changed from 24.93 to 37.42 kB for the application and from 496.25 to 546.01 kB for Three.js. Vite warns about the latter exceeding 500 kB. GLTFLoader adds a lazy 43.88 kB chunk. No new world payloads. Local tests covered overview and shared-destination 503 recovery, malformed riding tile recovery, pause, reset, search, sharing, reduced motion, quality selection, free-look and opt-in audio state. Physical speaker quality, fullscreen behavior across browsers and real GLB placement remain unverified.
+
+## Phase 4 | Central Kigali scaling validation
+
+### Budgets for review
+
+Engineering targets for this first expansion, subject to physical device measurements. Averages can hide stutters. Record long intervals as well as p95.
+
+| Resource | Review threshold |
+|---|---|
+| Frame interval | 16.7 ms mean desktop, 33.3 ms mean mobile. Flag p95 above 20 or 40 ms respectively and individual stalls above 100 ms |
+| CPU | Main thread task time below 10 ms per callback desktop or 20 ms mobile on a warm route |
+| GPU workload | 120 draws, 600000 submitted triangles, 300 geometries and 50 textures at the reference views |
+| Memory | 128 MiB main-thread JS heap, 25 loaded tiles, 50 parsed worker entries, two outstanding jobs |
+| Network | Below 350 KiB uncompressed geographic payloads at spawn, below 1 MiB for the repeated crossing after warmup |
+| Latency | Warm tile-job p95 below 500 ms and initial tile-job p95 below 1500 ms on loopback |
+
+### Phase 3 comparison
+
+| Headless Edge sample | Phase 3 | Phase 4 |
+|---|---:|---:|
+| Spawn draws / triangles | 96 / 475894 | 96 / 475894 |
+| Spawn geometries / textures | 94 / 26 | 94 / 26 |
+| Initial geography, uncompressed bytes | 252940 | 290039 |
+| Application JS, kB | 37.42 | 39.61 |
+| Three.js chunk, kB | 546.01 | 546.01 |
+| Seven-centre KG 2 ride, metres | 1109.55 | 1109.74 |
+| Route p95 interval, ms | 16.8 | 16.9 |
+
+The final regression ran alongside the endurance sessions. Desktop and portrait smoke callbacks were 60.12 and 60.11 Hz. The six-second movement sample under concurrent load rose to 33.4 ms p95. Initial p95 varied from 1070 to 1815 ms and sometimes exceeded budget. Repeated forced moves returned to 96 geometries and 20 textures on each of five returns. Increasing the parsed source cache from 36 to 50 entries improved reuse from 51/266 to 219/266 jobs on this alternating destination test. Rendering remained limited to 25 loaded tiles. Cache hits avoid source reads but still require mesh assembly.
+
+The 156-centre sweep used a 640 by 400 headless browser. All centres settled with no failed tiles. The p95 and maximum settle times were 2292 and 3280 ms, including multiple jobs, browser polling and two animation callbacks. Peaks were 95 draws, 429865 triangles, 233 geometries, 23 textures and 36214352 JS heap bytes. This test visits tile centres directly. Many are off-road and this is not a traversal test. The separate road rides use keyboard input after initial positioning.
+
+Production preview verified all built geography against source bytes and rode from a Convention Centre launch. The 27 startup resources contain 290039 bytes before compression. The page resource timing counter excludes some worker traffic. Use the response counter in the profiled ride for local geography size. No WAN or phone throughput is inferred.
+
+### Tile encoding experiment
+
+Same records, per-tile gzip level 6 and lossless MessagePack round trip, bytes summed before HTTP headers. The first sample includes historical background tiles.
+
+| Dataset | JSON | MessagePack | gzip JSON | gzip MessagePack |
+|---|---:|---:|---:|---:|
+| Pilot 78 files | 333153 | 338173 | 121610 | 135439 |
+| Additional 120 files | 1678041 | 1615973 | 567643 | 582718 |
+
+Compressed JSON won both comparisons. Retain independently cacheable JSON with host compression where enabled. This test does not evaluate quantized schemas or archive range requests.
+
+### Continuous KN 5 Road endurance
+
+Two independent 1801-second sessions followed the same mapped carriageway from X 491.78 toward X 857.30, crossing the original pilot boundary repeatedly. One initial placement was followed solely by simulated steering, pedaling and braking, including slow U-turns. Sessions overlapped each other and portions of the regression suite. Each used headless Edge at 640 by 400 with software fallback permitted. Tile transitions count centre changes including both the pilot and new region. The route repeats a connection and does not traverse all neighbourhoods.
+
+| Measurement | Initial cache | Final profiled build |
+|---|---:|---:|
+| Duration, seconds | 1801.015 | 1801.008 |
+| Distance, m | 11207.79 | 11205.12 |
+| Turns / centre changes | 27 / 57 | 27 / 57 |
+| Minimum speed after startup, m/s | 1.028 | 1.010 |
+| Callbacks per second | 59.34 | 59.35 |
+| Median / highest 30-second interval p95, ms | 16.8 / 17.0 | 16.8 / 17.0 |
+| Maximum frame interval, ms | 199.9 | 200.2 |
+| Sampled peak draws / triangles | 108 / 249571 | 108 / 249254 |
+| Sampled peak geometries / textures | 228 / 38 | 229 / 38 |
+| Tile jobs / cache hits / errors | 801 / 745 / 0 | 801 / 746 / 0 |
+| Final rolling tile p95, ms | 222.1 | 187.9 |
+
+The final run observed 57 geography responses totalling 600443 content-length bytes. CDP main-thread task time averaged 6.47 ms per callback after the first sample. This excludes worker CPU and GPU time. The main-thread JS heap ranged from 9.61 to 36.38 MB. Median usage in the first and last ten samples was 15.71 and 32.54 MB. It dropped to 10.3 MB at minute 29. The samples show collection cycles and do not rule out slow retention. The first run used browser performance.memory with a different scope. Do not compare heap totals between runs. Renderer counts are object counts, not VRAM.
+
+After both runs exited, the isolated six-second movement test measured 17.0 ms p95 over 350 frames, with 1539.8 ms initial tile p95. Cold loading sometimes exceeds budget even in isolation. Isolated long frames remain visible in the endurance data. Profile tile assembly, shader compilation and GC on real desktop and mobile hardware before increasing coverage. The Three.js chunk still triggers Vite's 500 kB warning. See README.md for physical test directions and commands. Raw logs remain local. Recompute summaries with py tools/report_city.py.
+
+## Phase 4.6 | Initial profiling
+
+Local headless Edge at 980 by 600. Run node tools/profile46.mjs followed by a label on the development server. The test includes startup, six forced relocations and a keyboard ride. CDP recorded major and minor collection events. Worker timings isolate generation and painting. Instrumented WebGL calls measure synchronous submission cost and can miss later driver stalls. They do not measure GPU execution. Long tasks use PerformanceObserver. One run per condition is indicative only.
+
+| Measurement | 44e1f60 with timing hooks | Stabilized 9.75 km2 | Northern 21.25 km2 before packing |
+|---|---:|---:|---:|
+| Cold navigation to ready, ms | 3511 | 2576 | 2647 |
+| Initial tile-job p95, ms | 921 | 734 | 732 |
+| Whole test frame p95 / p99, ms | 66.8 / 166.8 | 49.8 / 83.5 | 49.9 / 116.5 |
+| Long tasks / longest ms | 8 / 852 | 4 / 706 | 5 / 701 |
+| Main assembly p95 / p99, ms | 9.9 / 25.6 | 5.7 / 13.1 | 8.8 / 11.9 |
+| Worker generation p95 / p99, ms | 133.5 / 226.2 | 81.5 / 111.2 | 89.5 / 120.4 |
+| Worker paint p95 / p99, ms | 1.9 / 3.2 | 1.3 / 2.4 | 1.7 / 4.1 |
+| Buffer submission p99, ms | 2.6 | 1.7 | 1.3 |
+| Texture submission p99, ms | 19.9 | 17.8 | 16.7 |
+| GC event p99, ms | 14.69 | 11.55 | 9.89 |
+
+After initial readiness, the stabilized stress run still reached 149.8 ms during relocations. No single cause for every earlier 200 ms pause was established. Worker throughput, upload bursts, collection and initial shader work remain separate risks.
+
+The northern production sample fell from 380744 uncompressed geography bytes to 285788 file bytes with a 72928-byte lossless bootstrap. The sweep settled all 340 centres. Peak sampled calls, triangles, geometries and textures were 96, 504136, 100 and 23. Peak main heap was 36.87 MB. The slowest settle was 2734 ms. Five repeated warm returns stayed at 88 geometries and 20 textures. Concurrent startup tile p95 reached 1733 ms. The new KG 2 access check passed at 998.83 m and 16.9 ms p95, beyond the unchanged 430.87 m benchmark. KG 5 video playback decoded 1374 frames at 1280 by 720 over 71.945 seconds.
+
+Northern endurance on KG 5 Avenue completed 901 active seconds and 5872.64 m across 36 tile changes, 12 turns and zero tile errors. The 30-second window median p95/p99 was 16.8/16.9 ms, worst window 24.7/33.4 ms. Peak samples were 90 calls, 346961 triangles, 173 geometries, 39 textures and 27.26 MB CDP JS heap. Final rolling tile p95 was 481.9 ms. The test reported two browser long tasks. Browser and independent Node timers both paused for a total of 1574.4 seconds. Those gaps are excluded from active time. The highest retained frame interval, 2677 ms, was in the following reporting window. Its cause is unresolved. This result is interrupted. An earlier run completed 23 minutes and 9.10 km before losing its development connection. It was not joined to the 901-second sample.
+
+### Remera recovery
+
+The saved uninterrupted 901 s test covered 6347.64 m with 32 tile transitions, zero tile errors and 55 long tasks. Median window frame p95/p99 was 17/33.2 ms. The 400-centre sweep peaked at 504136 triangles and 100 geometries. Production preview revalidation passed with 300407 startup geography bytes. The original warm circuit recorded tile p95 696.2 ms. The fresh pre-optimization repeat measured 485.2 ms p95 and 627.6 ms p99 with 136/136 source hits. Frame p99 was 118.2 ms. Both runs used tools/profile46.mjs in east mode. A single sub-budget result is insufficient to authorize coverage.
+
+### Phase 4.7 | Controlled Remera circuit
+
+Use npm.cmd run dev on loopback port 5173. Run node tools/profile46.mjs eastOpt1, then eastOpt2 and eastOpt3 separately. The deep baseline was measured before optimization. Run node tools/bake47.mjs before the experimental eastBaked profile. Headless Edge with SwiftShader allowed, 980 by 600, same stops, 400 ms dwell, two repeat circuits and 5.5 seconds pedaling. No CPU throttling. Fresh browser for each run. This is a local browser benchmark. Hardware GPU completion and physical phone performance are unverified.
+
+Each cell with three values gives nearest-rank p50 / p95 / p99 in ms. Cold includes startup and the first circuit, 118 jobs. Spawn p95 isolates startup. Warm includes 136 jobs with 136 parsed-source hits in every run. Tile time runs from dispatch through installation, excluding time waiting in the wanted list. Frame intervals use requestAnimationFrame. Stalls count warm intervals over 100 ms.
+
+| Run | Spawn p95 | Cold tiles | Cold frames | Warm tiles | Warm frames | Stalls |
+|---|---:|---|---|---|---|---:|
+| Deep baseline | 2180 | 133/938/2180 | 33/134/267 | 167/742/819 | 33/100/217 | 34 |
+| Offline prototype | 2230 | 109/661/2230 | 17/133/366 | 97/262/332 | 17/50/133 | 23 |
+| Optimized 1 | 1289 | 87/377/1289 | 17/100/233 | 62/271/313 | 17/67/167 | 19 |
+| Optimized 2 | 1240 | 86/311/1239 | 17/100/283 | 61/268/332 | 17/67/167 | 20 |
+| Optimized 3 | 879 | 74/327/879 | 17/83/250 | 40/157/181 | 17/33/83 | 5 |
+
+Warm p95 in milliseconds, per stage. Quantiles are independent and cannot be added.
+
+| Stage | Deep | Offline | Optimized 1 |
+|---|---:|---:|---:|
+| Worker queue | 358.7 | 21.8 | 6.3 |
+| Worker terrain | 0.1 | 0.1 | 0.1 |
+| Buildings | 53.2 | 0 | 4.9 |
+| Road markings | 54 | 0 | 0 |
+| Frontages | 233 | 0 | 0 |
+| Array creation and normals | 55.2 | 0 | 1.9 |
+| Worker including mesh retrieval or copies | 381.1 | 85.3 | 11.5 |
+| Surface painting | 3.7 | 3.9 | 2.3 |
+| Post to main delivery | 21 | 18.5 | 31.8 |
+| Frame wait | 237.6 | 212.4 | 244.3 |
+| Main terrain and landmark update | 0.2 | 0.2 | 0.2 |
+| Buffer wrapping | 0.3 | 0.2 | 0.2 |
+| Surface creation | 1 | 0.6 | 0.6 |
+| Vegetation | 14.9 | 8.3 | 8 |
+| Index and swap | 1.4 | 0.8 | 0.9 |
+| Nonzero GL buffer calls | 1.1 | 1.2 | 1.3 |
+| Nonzero GL texture calls | 0.5 | 0.5 | 0.4 |
+| CDP GC events across whole run | 18.09 | 12.26 | 10.37 |
+
+Source decode p95 was zero warm and 0.7/0.5/0.3 ms cold respectively. Cold frontage p95 fell from 271.7 to 50.3 ms. Each optimized run reused 121 of 136 meshes. Coarse/detail warm worker p95 was 2.1/58 ms in run 1. Cached stages record zero. GL timings measure CPU submission only. Buffer calls reached 77.5 ms in run 1. Frame wait and cold worker contention remain significant. Warm long tasks numbered 6/2/6/5/1 in table order.
+
+The 42-tile source occupied 217883 gzip bytes. Both mesh variants totaled 224681380 raw, 32983743 gzip level 1 and an estimated 21648647 with quantization. Source data is still needed. End main JS heap was 23.3/23.0/23.3 MB for deep, offline and optimized 1. Corresponding CDP backing storage was 75.9/101.9/101.8 MB. The worker separately accounted up to 98.81 MB of retained mesh data. These snapshots exclude total GPU and process memory. Prefer runtime reuse to shipping either mesh pack.
+
+Run node tools/views.mjs after47 and open /tools/compare47.html with the saved before47 images. Run node tools/pixels47.mjs for a decoded RGB check. Spawn and bend matched exactly. Ridge changed 227 pixels with mean channel error 0.00019 on a 255 scale. Remera changed 42605 pixels with mean error 0.0472. Offline Remera error was 0.0467. These are sampled views only.
+
+For physical validation use a production preview on a trusted LAN, record browser, GPU, viewport, pixel ratio, power mode and graphics preset. Start with a fresh browser profile, repeat warm, move quickly across the overview, switch between Kigali Heights, Amahoro and BK Arena, land, then cycle KG 2 and both expansion routes. Check desktop keyboard, phone touch, rotation, pause, free look and audio. Use browser performance traces and diagnostics for stalls, uploads and memory after returns. Interrupt the network during selection, restore it and confirm landing recovers. Record sustained frame intervals and thermal throttling over 30 minutes on each device.
+
+### Phase 4.7 | Regression and endurance at 290a106
+
+The production build passed with the existing Three.js chunk warning. Run node tools/validate46.mjs east with Vite running. All 400 centres settled. Peak calls, triangles, geometries and textures were 96, 504136, 100 and 23. Rolling tile p95 across centres had a 95th percentile of 264.3 ms and a maximum of 1136.6 ms. Five repeated returns held at 88 geometries and 20 textures. The KG 2 ride reached its mapped access limit after 998.40 m. Aerial exploration, rapid selection, landing, gameplay, desktop and mobile browser checks, malformed data and HTTP 503 recovery passed. Production startup geography totaled 300407 bytes.
+
+Run node tools/corridor.mjs --route=north --profile --phase47 and the same command with --route=east in separate terminals. Two concurrent 640 by 400 Edge instances ran for 1801 active seconds each without suspension or tile errors. The following triples are medians of 30-second window p50/p95/p99 in ms. Tile values omit empty windows. Frame medians exclude the final one-second tail. Peaks include the tail.
+
+| Route | Distance | Crossings | Frame intervals | Tile times | Final rolling tile p95 | Frames over 100 ms | Worst frame |
+|---|---:|---:|---|---|---:|---:|---:|
+| KG 5 | 11826 m | 73 | 16.7/16.9/17.3 | 87.9/251.8/268.6 | 262.2 | 23 | 150.2 |
+| KG 11 | 12725 m | 65 | 16.7/16.9/17.35 | 90.7/316.1/326.9 | 308.6 | 12 | 133.3 |
+
+Northern and eastern peak rolling tile p95 reached 467.9 and 976.4 ms. Peak sampled calls were 100/97, triangles 389519/503746, geometries 173/169 and textures 41/41. Active tiles stayed within 25. CDP main heap varied around 11-36 MB and 12-38 MB with repeated declines. The final CDP readings were about 33 and 16 MB. The browser performance.memory estimates printed separately were 88 and 93 MB. These counters have different scopes. Samples show no continuous growth in main heap, but do not prove stability of total process or GPU bytes. Full local logs are data/northprofile47.jsonl and data/eastprofile47.jsonl.
+
+The cold spawn, sweep outliers and destination-switching p99 fail the scaling gate. Keep Downtown paused. Profile first-frame shader and buffer submissions on physical devices and split expensive uploads before another coverage decision.

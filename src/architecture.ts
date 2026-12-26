@@ -1,10 +1,18 @@
+import { venue } from "./venues";
 import * as T from "three";
 type Point = [number, number];
-export type Building = [Point[], number, number, string];
+export type Building = [
+  Point[],
+  number,
+  number,
+  string,
+  Record<string, string>?,
+];
 const material = new T.MeshLambertMaterial({
   vertexColors: true,
   side: T.DoubleSide,
 });
+const palette = new Map<number, T.Color>();
 export class Batch {
   ids: number[] = [];
   roof = 0;
@@ -12,9 +20,13 @@ export class Batch {
   vertices: number[] = [];
   colors: number[] = [];
   tri(color: number, ...points: number[][]) {
-    const c = new T.Color(color);
+    let c = palette.get(color);
+    if (!c) {
+      c = new T.Color(color);
+      if (palette.size < 256) palette.set(color, c);
+    }
     for (const p of points) {
-      this.vertices.push(...p);
+      this.vertices.push(p[0], p[1], p[2]);
       this.ids.push(
         color === this.roof
           ? 2
@@ -49,32 +61,92 @@ function use(kind: string, seed: number) {
     return "mixed";
   return "residential";
 }
+// Corridor selection follows the actual polyline, including its bend.
 export function block(
   buildings: Building[],
   detail: boolean,
   height: (x: number, z: number) => number,
+  avenue: import("./roads").Road[],
 ) {
   const batch = new Batch();
-  for (const [pts, h, seed, kind] of buildings) {
+  const nearAvenue = (x: number, z: number) =>
+    avenue.some(([a, b, c, d]) => {
+      const u = c - a,
+        v = d - b,
+        f = T.MathUtils.clamp(
+          ((x - a) * u + (z - b) * v) / (u * u + v * v),
+          0,
+          1,
+        );
+      return Math.hypot(x - a - u * f, z - b - v * f) < 64;
+    });
+  for (const [pts, h, seed, kind, tags] of buildings) {
+    if (tags?.osm === "715821982" || tags?.osm === "1231375013") {
+      venue(batch, pts, height, detail, tags.osm === "1231375013");
+      continue;
+    }
     const type = use(kind, seed),
       industrial = type === "industrial",
       house = type === "residential";
-    const levels = industrial ? 1 : Math.max(1, Math.round(h / 3.3));
+    const levels =
+      Number(tags?.["building:levels"]) ||
+      (industrial ? 1 : Math.max(1, Math.round(h / 3.3)));
+    const [cx, cz] = pts[0];
+    const local = nearAvenue(cx, cz);
+    const district = tags?.district;
+    const style =
+      district === "civic" && levels >= 3
+        ? "portico"
+        : district === "garden" && levels >= 2
+          ? "terraces"
+          : district === "arena" && levels > 2
+            ? "screens"
+            : tags?.name?.startsWith("Embassy")
+              ? "portico"
+              : kind === "apartments"
+                ? "terraces"
+                : industrial
+                  ? "shed"
+                  : local
+                    ? ["terraces", "screens", "portico", "villa"][seed % 4]
+                    : "standard";
+    const shaped = tags?.["roof:shape"];
     const ys = pts.map(([x, z]) => height(x, z)),
       base = Math.min(...ys) - 0.6,
       ground = Math.max(...ys),
       top = ground + h;
+
     const wall =
-      seed % 3 === 1
-        ? 0xb55c3e
-        : industrial
-          ? 0xb0b5b2
-          : house
-            ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][seed % 5]
-            : 0xe1ded2;
-    const roof = [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
+      district === "civic"
+        ? [0xe3d4b2, 0xd5bf9a, 0xb17e5e][seed % 3]
+        : district === "garden"
+          ? [0xece6ce, 0xd6c9a6, 0xc9bca5][seed % 3]
+          : district === "arena"
+            ? [0x91a8ae, 0xb97851, 0xd7c1a2][seed % 3]
+            : style === "portico"
+              ? 0xe7dfcc
+              : style === "terraces"
+                ? 0xf9ecd8
+                : style === "screens"
+                  ? 0xb56d4a
+                  : seed % 3 === 1
+                    ? 0xb55c3e
+                    : industrial
+                      ? 0xb0b5b2
+                      : house
+                        ? [0xf4d7ac, 0xd99668, 0xd8b69b, 0xffedcf, 0xb76e50][
+                            seed % 5
+                          ]
+                        : 0xe1ded2;
+    const roof =
+      district === "garden"
+        ? [0x654843, 0x4b5a61, 0x97432d][seed % 3]
+        : district === "civic"
+          ? 0x576673
+          : [0xb04b33, 0x66747c, 0x84352b, 0xa44933][seed % 4];
     batch.roof = roof;
-    batch.brick = seed % 3 === 1 ? wall : 0;
+    batch.brick = style === "screens" || wall === 0xb55c3e ? wall : 0;
+    if (tags?.osm === "454634582") dome(batch, top, detail);
     const ring = pts.map((p) => new T.Vector2(...p));
     const sign = T.ShapeUtils.isClockWise(ring) ? -1 : 1;
     const corners = pts.map(([x, z]) => [x, top, z]);
@@ -87,14 +159,20 @@ export function block(
           sign >
         0,
     );
-    if (pts.length === 4 && convex && (house || industrial) && seed % 4 !== 0) {
+    if (
+      pts.length === 4 &&
+      convex &&
+      shaped !== "flat" &&
+      (shaped === "gabled" ||
+        ((house || industrial) && seed % 4 !== 0 && style !== "terraces"))
+    ) {
       if (ring[0].distanceTo(ring[1]) > ring[1].distanceTo(ring[2]))
         corners.push(corners.shift()!);
       const [a, b, c, d] = corners;
       const mid = (a: number[], b: number[]) => a.map((v, i) => (v + b[i]) / 2);
       const left = mid(a, b),
         right = mid(c, d),
-        hip = seed % 2 === 0 ? 0.24 : 0;
+        hip = shaped === "gabled" ? 0 : seed % 2 === 0 ? 0.24 : 0;
       const ridge = (p: number[], q: number[]) =>
         p.map((v, i) => (i === 1 ? top + 1.55 : v + (q[i] - v) * hip));
       const u = ridge(left, right),
@@ -133,12 +211,68 @@ export function block(
           point(b, y, o),
         );
       }
+      if (tags?.osm === "454634582" || tags?.osm === "472371264") {
+        const heights = tags.osm === "472371264";
+        panel(0, len, base, top, heights ? 0x315961 : 0x384b52);
+        for (let floor = 0; floor <= 5; floor++) {
+          const y = ground + (floor * h) / 5;
+          panel(0, len, y - 0.45, y, heights ? 0xead7b9 : 0xdcdad0, 0.14);
+        }
+        if (detail)
+          for (let s = 0; s < len; s += heights ? 3 : 1.8) {
+            panel(
+              s,
+              Math.min(s + (heights ? 0.48 : 0.11), len),
+              ground,
+              top,
+              heights ? 0xb87047 : 0xccc8b8,
+              0.21,
+            );
+          }
+        return;
+      }
       panel(0, len, base, top, wall);
       if (!detail) return;
       panel(0, len, top - 0.28, top, roof, 0.035);
       panel(0, len, base, ground + 0.28, 0x947862, 0.035);
       const front = !entrance && len > 5;
       if (front) entrance = true;
+      if (local && len > 5) {
+        const canopy = (y: number, depth: number, color: number) => {
+          batch.quad(
+            color,
+            point(0, y),
+            point(len, y),
+            point(len, y, depth),
+            point(0, y, depth),
+          );
+          panel(0, len, y - 0.18, y + 0.03, color, depth);
+        };
+        if (style === "terraces" || style === "portico") {
+          canopy(top, 1.18, 0xf7ebda);
+          for (let l = 1; l < levels; l++) {
+            const y = ground + (l * h) / levels;
+            canopy(y, 0.97, 0xf2e5cf);
+            panel(0, len, y + 0.05, y + 0.81, 0x315961, 0.94);
+            panel(0, len, y + 0.82, y + 0.89, 0x353735, 0.94);
+          }
+          for (let j = 0; j <= Math.floor(len / 4); j++) {
+            const a = (j * (len - 0.28)) / Math.floor(len / 4);
+            panel(a, a + 0.28, base, top, 0xe7d7bc, 1.02);
+            for (const u of [a, a + 0.28])
+              batch.quad(
+                0xbba88e,
+                point(u, base, 0.72),
+                point(u, top, 0.72),
+                point(u, top, 1.02),
+                point(u, base, 1.02),
+              );
+          }
+        } else if (style === "screens") {
+          for (let a = 0.15; a < len - 0.16; a += 0.48)
+            panel(a, a + 0.12, ground + 0.35, top - 0.15, 0xc47749, 0.41);
+        } else if (style === "villa") canopy(ground + 2.78, 0.98, 0x935039);
+      }
       const bays = Math.floor(len / 3.1);
       for (let level = 0; level < levels; level++) {
         const floor = ground + (level * h) / levels,
@@ -146,7 +280,12 @@ export function block(
         for (let j = 0; j < bays; j++) {
           const center = ((j + 0.5) * len) / bays,
             door = front && !level && j === Math.floor(bays / 2);
-          const r = industrial || shop ? 1.33 : door ? 0.66 : 0.78;
+          const r =
+            industrial || shop || style === "terraces" || style === "portico"
+              ? 1.31
+              : door
+                ? 0.66
+                : 0.78;
           const y = door ? base : floor + (shop ? 0.38 : 0.92),
             Y = floor + 2.45;
           panel(
@@ -185,7 +324,7 @@ export function block(
           if (!door)
             panel(center - 0.035, center + 0.035, y, Y, 0xc6bca6, 0.11);
         }
-        if (level === 1 && front && !industrial && seed % 2) {
+        if (level === 1 && front && !industrial && seed % 2 && !local) {
           batch.quad(
             0xc0b59c,
             point(0.3, floor),
@@ -197,7 +336,12 @@ export function block(
           panel(0.3, len - 0.3, floor + 0.8, floor + 0.87, 0x393638, 0.95);
         }
       }
-      if (!industrial && len > 5) {
+      if (
+        !industrial &&
+        len > 5 &&
+        style !== "portico" &&
+        style !== "terraces"
+      ) {
         const eave = top - 0.2;
         batch.quad(
           0x695348,
@@ -214,7 +358,7 @@ export function block(
         for (let s = 0.1; s < len; s += 4.8)
           panel(s, Math.min(len, s + 0.19), base, top - 0.28, 0xe6c8a2, 0.14);
       }
-      if (front && house && len > 8) {
+      if (!local && front && house && len > 8) {
         const m = len / 2;
         panel(0, m - 1.5, base, ground + 1.55, 0xbb8c6d, 1.45);
         panel(m + 1.5, len, base, ground + 1.55, 0xbb8c6d, 1.45);
@@ -223,4 +367,39 @@ export function block(
     });
   }
   return batch;
+}
+
+// Circular glazed OSM way 454634582. Band spacing and crown height are estimates.
+function dome(batch: Batch, top: number, detail: boolean) {
+  const sides = detail ? 80 : 32,
+    bands = detail ? 36 : 12;
+  function p(i: number, j: number) {
+    const a = (i * Math.PI * 2) / sides,
+      b = (j * Math.PI * 0.5) / bands,
+      r = 31.8 * Math.cos(b);
+    return [
+      1101.715 + r * Math.cos(a),
+      top - 0.1 + 20 * Math.sin(b),
+      -39.95 + r * Math.sin(a),
+    ];
+  }
+  for (let j = 0; j < bands; j++)
+    for (let i = 0; i < sides; i++) {
+      const m = j + (detail ? 0.78 : 1);
+      batch.quad(
+        [0x315961, 0x456676, 0x648893][Math.floor((j * 3) / bands)],
+        p(i, j),
+        p(i, m),
+        p(i + 1, m),
+        p(i + 1, j),
+      );
+      if (detail)
+        batch.quad(
+          [0xe2d09e, 0xf0e8dc, 0xbecdca][j % 3],
+          p(i, m),
+          p(i, j + 1),
+          p(i + 1, j + 1),
+          p(i + 1, m),
+        );
+    }
 }

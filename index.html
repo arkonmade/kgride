@@ -1,14 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>KGRide · Kimihurura | Arkon Studio</title>
+    <title>KGRide · Kigali | Arkon Studio</title>
   </head>
   <body>
     <header>
-      <strong>KG<span>Ride</span></strong> Kigali &nbsp; / &nbsp; Kimihurura
+      <strong>KG<span>Ride</span></strong> Kigali &nbsp; / &nbsp;
+      <em id="district">Central Kigali</em>
     </header>
     <button id="reset" aria-label="Reset ride">↺ Reset</button>
     <section id="hud">
@@ -17,6 +18,59 @@
       <b id="speed">0</b> km/h
       <div id="stats"></div>
     </section>
+    <div id="flight">
+      <small>ARKON STUDIO &nbsp; / &nbsp; KIGALI</small>
+      <h1>Explore Kigali</h1>
+      <div id="hint">Drag to pan &middot; Select a street</div>
+      <form id="search">
+        <input
+          type="search"
+          aria-label="Find a place"
+          id="query"
+          list="places"
+          placeholder="Find a place"
+        /><datalist id="places"></datalist><button>Go</button>
+      </form>
+      <div id="flightTools">
+        <button id="left" aria-label="Rotate left">&#8634;</button
+        ><button id="out" aria-label="Zoom out">&minus;</button
+        ><button id="in" aria-label="Zoom in">+</button
+        ><button id="right" aria-label="Rotate right">&#8635;</button>
+      </div>
+      <div role="status" id="progress">Preparing streets...</div>
+      <label><input id="reduce" type="checkbox" /> Reduce motion</label>
+      <button id="land" disabled>Start ride</button>
+    </div>
+    <button id="pause">Pause</button>
+    <div id="menu" hidden>
+      <h2>Ride paused</h2>
+      <div>
+        <button id="audio" aria-pressed="false">Enable sound</button
+        ><input type="range" aria-label="Volume" id="volume" value="35" />
+      </div>
+      <div class="settings">
+        <label
+          >Graphics
+          <select id="quality">
+            <option value="high">High</option>
+            <option value="low">Economy</option>
+          </select></label
+        >
+        <button id="full">Fullscreen</button>
+        <button id="share">Share location</button
+        ><input id="link" readonly hidden aria-label="Location link" />
+        <button id="restart">Restart</button>
+      </div>
+      <button id="resume">Resume</button><button id="overview">Overview</button>
+    </div>
+    <canvas
+      id="map"
+      tabindex="0"
+      role="button"
+      aria-label="Select starting road on map or press Enter for overview"
+      width="360"
+      height="360"
+    ></canvas>
     <aside>WASD or arrows · R to reset</aside>
     <nav>
       <button data-key="ArrowLeft" aria-label="Left">←</button

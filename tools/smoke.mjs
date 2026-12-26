@@ -24,7 +24,9 @@ try {
       if (m.type() === "error") errors.push(m.text());
     });
     await p.goto("http://127.0.0.1:5173/");
-    await p.waitForSelector("canvas");
+    await p.waitForSelector("canvas:not(#map)");
+    await p.locator("#land").click();
+    await p.waitForSelector("body[data-mode=riding]");
     await p.waitForTimeout(2500);
     assert.deepEqual(errors, []);
     const metrics = await p.evaluate(async () => {
@@ -38,7 +40,9 @@ try {
         fps: +((frames * 1000) / (performance.now() - start)).toFixed(2),
         bytes: performance
           .getEntriesByType("resource")
-          .filter((e) => e.name.includes("/world/"))
+          .filter(
+            (e) => e.name.includes("/world/") || e.name.includes("/city/"),
+          )
           .reduce((sum, e) => sum + e.encodedBodySize, 0),
       };
     });

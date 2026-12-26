@@ -1,4 +1,12 @@
 /// <reference types="vite/client" />
+import { city } from "./city";
+import { sound } from "./sound";
+import { navigation } from "./navigation";
+import { flight } from "./flight";
+import { advance } from "./bicycle";
+import { input } from "./input";
+import { cockpit } from "./cockpit";
+import { diagnostics } from "./diagnostics";
 import { skyline } from "./skyline";
 import { configureFiltering } from "./materials";
 
@@ -7,7 +15,27 @@ import { world, type MapData } from "./world";
 import "./style.css";
 const el = (id: string) => document.getElementById(id)!;
 async function start() {
-  const data: MapData = await (await fetch("/world/map.json")).json();
+  async function load(): Promise<MapData> {
+    if (typeof DecompressionStream !== "undefined") {
+      try {
+        const r = await fetch("/city/bootstrap.bin");
+        if (r.ok && r.body)
+          return await new Response(
+            r.body.pipeThrough(new DecompressionStream("gzip")),
+          ).json();
+      } catch {
+        console.warn("Retrying geography with the JSON sources");
+      }
+    }
+    const [data, restricted] = await Promise.all(
+      [city.map, "/city/access.json"].map(async (url) =>
+        (await fetch(url)).json(),
+      ),
+    );
+    data.restricted = Object.values(restricted).flat();
+    return data;
+  }
+  const data = await load();
   const scene = new T.Scene();
   const sky = document.createElement("canvas");
   sky.width = 2;
@@ -117,9 +145,10 @@ async function start() {
   sun.shadow.bias = -0.0004;
   scene.add(sun.target);
   scene.add(sun, new T.HemisphereLight(0xd9edff, 0xe7b593, 1.52));
-  const { height, stream, blocked, status } = world(scene, data, () => {
+  const terrain = world(scene, data, () => {
     renderer.shadowMap.needsUpdate = true;
   });
+  const { height, stream, blocked, status } = terrain;
   let [x, z, yaw] = data.spawn,
     speed = 0,
     distance = 0,
@@ -136,8 +165,15 @@ async function start() {
         },
         stats: () => ({
           ...status(),
+          look: camera.rotation.y - yaw,
+          landmark: scene
+            .getObjectByName("Embassy of T?rkiye")
+            ?.position.toArray(),
           ...renderer.info.memory,
           calls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          yaw,
+          speed,
           x,
           z,
           distance,
@@ -145,37 +181,67 @@ async function start() {
       },
     });
   let steering = 0,
-    lean = 0,
-    pitch = 0;
-  const keys = new Set<string>();
+    lean = 0;
+  let startPose = data.spawn;
   function reset() {
-    [x, z, yaw] = data.spawn;
-    steering = lean = pitch = speed = distance = next = 0;
+    [x, z, yaw] = startPose;
+    view.reset();
+    steering = lean = speed = distance = next = 0;
     keys.clear();
   }
-  el("reset").onclick = reset;
-  addEventListener("keydown", (e) => {
-    if (e.code === "KeyR") reset();
-    if (e.code.startsWith("Arrow")) e.preventDefault();
-    keys.add(e.code);
-  });
-  addEventListener("keyup", (e) => keys.delete(e.code));
-  addEventListener("blur", () => keys.clear());
-  document.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((b) => {
-    const key = b.dataset.key!;
-    b.onpointerdown = (e) => {
-      b.setPointerCapture(e.pointerId);
-      keys.add(key);
-    };
-    b.onpointerup =
-      b.onpointercancel =
-      b.onlostpointercapture =
-        () => {
-          keys.delete(key);
-        };
-  });
-  const held = (a: string, b: string) => Number(keys.has(a) || keys.has(b));
-  function location() {
+  const { keys, held } = input(reset);
+  const view = cockpit(camera, bars, height);
+  const tour = flight(
+    camera,
+    renderer.domElement,
+    data,
+    terrain,
+    (p) => {
+      startPose = p;
+      reset();
+    },
+    keys,
+  );
+  el("restart").onclick = () => {
+    reset();
+    el("resume").click();
+  };
+  el("quality").onchange = () => {
+    const high = (el("quality") as HTMLSelectElement).value === "high";
+    renderer.setPixelRatio(Math.min(devicePixelRatio, high ? 1.5 : 0.85));
+    renderer.shadowMap.enabled = high;
+    renderer.shadowMap.needsUpdate = true;
+    resize();
+  };
+  el("full").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      el("full").textContent = "Fullscreen unavailable";
+    }
+  };
+  el("share").onclick = async () => {
+    const link = el("link") as HTMLInputElement;
+    link.value =
+      location.origin +
+      location.pathname +
+      "?at=" +
+      x.toFixed(2) +
+      "," +
+      z.toFixed(2);
+    link.hidden = false;
+    link.select();
+    try {
+      await navigator.clipboard.writeText(link.value);
+    } catch {
+      link.focus();
+    }
+  };
+  const map = navigation(data, terrain, tour);
+  const mix = sound();
+  const monitor = diagnostics(renderer, status);
+  function updateLocation() {
     let best = Infinity,
       street = "Kimihurura";
     for (const [a, b, c, d, , name] of data.roads) {
@@ -194,9 +260,19 @@ async function start() {
       }
     }
     el("street").textContent = street;
+    el("district").textContent =
+      x >= 3000
+        ? "Remera"
+        : z < -1500 && x < 900
+          ? "Kacyiru"
+          : z < -1500 && x >= 900
+            ? "Nyarutarama"
+            : Math.max(Math.abs(x), Math.abs(z)) <= 730
+              ? "Kimihurura"
+              : "Central Kigali";
     let nearest = 150,
       label = "";
-    for (const [a, b, name] of data.places) {
+    for (const [a, b, name] of terrain.places.near(x, z, 150)) {
       const d = Math.hypot(a - x, b - z);
       if (d < nearest) {
         nearest = d;
@@ -208,69 +284,47 @@ async function start() {
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
-    stream(x, z);
-    const steer = held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD");
-    steering = T.MathUtils.damp(steering, steer, steer ? 9 : 14, dt);
-    const turn =
-      steering * Math.min(0.78 + 0.18 * speed, 1.7, 12 / Math.max(1, speed));
-    yaw += turn * dt;
-    lean = T.MathUtils.damp(
-      lean,
-      0.33 * Math.atan((turn * speed) / 9.81),
-      7,
-      dt,
-    );
-    const dx = -Math.sin(yaw),
-      dz = -Math.cos(yaw);
-    const grade =
-      (height(x + dx * 3, z + dz * 3) - height(x - dx * 3, z - dz * 3)) / 6;
-    const drive = held("ArrowUp", "KeyW"),
-      brake = held("ArrowDown", "KeyS");
-    speed = T.MathUtils.clamp(
-      speed +
-        dt *
-          (drive * (2.9 + 1.1 / (1 + speed * 0.25)) -
-            brake * 9 -
-            0.36 -
-            0.024 * speed ** 2 -
-            (drive || speed > 0 ? 9.81 * grade : 0)),
-      0,
-      18,
-    );
-
-    // Probe at most 20 cm apart, including on slow frames.
-    const n = Math.max(1, Math.ceil((speed * dt) / 0.2)),
-      step = (speed * dt) / n;
-    for (let i = 0; step && i < n; i++) {
-      const nx = x + dx * step,
-        nz = z + dz * step;
-      if (blocked(nx, nz)) {
-        speed = 0;
-        break;
+    terrain.commit();
+    tour.update(dt);
+    mix(tour.mode === "riding", speed, distance);
+    bars.visible = tour.mode === "riding" || tour.mode === "pause";
+    if (tour.mode === "riding") {
+      stream(x, z, yaw, speed);
+      const state = advance(
+        { x, z, yaw, speed, distance, steering, lean },
+        dt,
+        held,
+        height,
+        blocked,
+      );
+      ({ x, z, yaw, speed, distance, steering, lean } = state);
+      const { grade } = state;
+      view.update(
+        dt,
+        x,
+        z,
+        yaw,
+        steering,
+        tour.reduced ? 0 : speed,
+        tour.reduced ? 0 : distance,
+        tour.reduced ? 0 : lean,
+        grade,
+      );
+      el("hud").dataset.heading = String(
+        Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
+      );
+      el("speed").textContent = Math.round(speed * 3.6).toString();
+      el("stats").textContent =
+        Math.round(distance) +
+        " m   /   " +
+        Math.round(height(x, z)) +
+        " m ASL   /   " +
+        Math.round(100 * grade) +
+        "%";
+      if (now >= next) {
+        updateLocation();
+        next = now + 300;
       }
-      x = nx;
-      z = nz;
-      distance += step;
-    }
-    bars.rotation.y = steering * 0.085;
-    const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
-    pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
-    camera.position.set(x, height(x, z) + 1.8 + bob, z);
-    camera.rotation.set(pitch - 0.075, yaw, lean);
-    el("hud").dataset.heading = String(
-      Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
-    );
-    el("speed").textContent = Math.round(speed * 3.6).toString();
-    el("stats").textContent =
-      Math.round(distance) +
-      " m   /   " +
-      Math.round(height(x, z)) +
-      " m ASL   /   " +
-      Math.round(100 * grade) +
-      "%";
-    if (now >= next) {
-      location();
-      next = now + 300;
     }
     const sx = Math.round(x / 4) * 4,
       sz = Math.round(z / 4) * 4;
@@ -284,6 +338,8 @@ async function start() {
       renderer.shadowMap.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    map(now, x, z, yaw);
+    monitor(now);
   });
 }
 start().catch((e) => {

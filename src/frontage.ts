@@ -2,7 +2,11 @@ import type { Batch, Building } from "./architecture";
 import type { Road } from "./roads";
 type Point = [number, number];
 type Barrier = [number, number, number, number, string];
-function distance(x: number, z: number, [a, b, c, d]: number[]) {
+function distance(
+  x: number,
+  z: number,
+  [a, b, c, d]: [number, number, number, number, ...unknown[]],
+) {
   const dx = c - a,
     dz = d - b,
     t = Math.min(
@@ -37,7 +41,7 @@ export function frontage(
       cz = (z + Z) / 2;
     if (cx < west || cx >= west + 250 || cz < north || cz >= north + 250)
       return;
-    const fence = kind === "fence",
+    const fence = kind.endsWith("fence"),
       gate = kind === "gate";
     const H = gate ? 1.88 : fence ? 0.58 : 1.5;
     function p(f: number, h: number) {
@@ -114,7 +118,8 @@ export function frontage(
       }
     }
     // Only mapped barriers may block a previously open ride.
-    if (mapped && !gate) walls.push([x, z, X, Z, kind]);
+    if ((mapped || kind.startsWith("pilot")) && !gate)
+      walls.push([x, z, X, Z, kind]);
   }
   for (const [x, z, X, Z, kind] of barriers) {
     const n = Math.ceil(Math.hypot(X - x, Z - z) / 2);
@@ -131,7 +136,22 @@ export function frontage(
       );
     }
   }
+  // Only nearby footprints can affect the 36 m frontage test or its garden.
+  const boxes = buildings.map(([pts]) => {
+    const xs = pts.map((p) => p[0]),
+      zs = pts.map((p) => p[1]);
+    return {
+      pts,
+      left: Math.min(...xs) - 36,
+      right: Math.max(...xs) + 36,
+      top: Math.min(...zs) - 36,
+      bottom: Math.max(...zs) + 36,
+    };
+  });
   for (const road of roads) {
+    const pilot =
+      road[5] === "KG 2 Avenue" && road[1] >= -208.03 && road[3] <= 195.99;
+
     const [x, z, X, Z, w] = road;
     const len = Math.hypot(X - x, Z - z);
     if (w < 6 || len < 12) continue;
@@ -147,31 +167,36 @@ export function frontage(
         const s = 1.5 + ((len - 3) * j) / n,
           e = 1.5 + ((len - 3) * (j + 1)) / n;
         const [a, b] = at((s + e) / 2);
-        if (
-          roads.some(
-            (r) =>
-              r !== road &&
-              distance(a, b, r.slice(0, 4) as number[]) < r[4] / 2 + 3,
-          )
-        )
+        if (roads.some((r) => r !== road && distance(a, b, r) < r[4] / 2 + 3))
           continue;
-        if (barriers.some((r) => distance(a, b, r.slice(0, 4) as number[]) < 6))
-          continue;
+        if (barriers.some((r) => distance(a, b, r) < 6)) continue;
         let near = false,
           blocked = false;
-        for (const [pts] of buildings) {
+        const nearby = boxes.filter(
+          (box) =>
+            a >= box.left && a <= box.right && b >= box.top && b <= box.bottom,
+        );
+        for (const { pts } of nearby) {
           for (let k = 0; k < pts.length; k++) {
             const [px, pz] = pts[k],
               d = Math.hypot(px - a, pz - b);
             if (d < 36) near = true;
             if (
               d < 18 &&
-              distance(a, b, [px, pz, ...pts[(k + 1) % pts.length]]) < 2
+              distance(a, b, [px, pz, ...pts[(k + 1) % pts.length]] as [
+                number,
+                number,
+                number,
+                number,
+              ]) < 2
             )
               blocked = true;
           }
         }
         if (!near || blocked) continue;
+        // Reject a proposed frontage that enters a concave footprint.
+        if (nearby.some(({ pts }) => inside(pts, a, b))) continue;
+
         const gateway = j === Math.floor(n * 0.52);
         if (gateway)
           paths.push([
@@ -185,12 +210,14 @@ export function frontage(
         if (!gateway && j % 4 === 1) {
           const gx = a - side * dz * 2.6,
             gz = b + side * dx * 2.6;
-          const clear = buildings.every(
-            ([pts]) =>
+          const clear = nearby.every(
+            ({ pts }) =>
               !pts.some(([px, pz]) => Math.hypot(gx - px, gz - pz) < 4),
           );
           if (
             clear &&
+            !nearby.some(({ pts }) => inside(pts, gx, gz)) &&
+            roads.every((r) => distance(gx, gz, r) > r[4] / 2 + 2) &&
             gx >= west &&
             gx < west + 250 &&
             gz >= north &&
@@ -204,11 +231,25 @@ export function frontage(
           j === Math.floor(n * 0.52)
             ? "gate"
             : Math.floor(Math.abs(x + z)) % 2
-              ? "fence"
-              : "wall",
+              ? pilot
+                ? "pilot-fence"
+                : "fence"
+              : pilot
+                ? "pilot-wall"
+                : "wall",
         );
       }
     }
   }
   return { walls, garden, paths };
+}
+
+function inside(pts: Point[], x: number, z: number) {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [a, b] = pts[i],
+      [c, d] = pts[j];
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) hit = !hit;
+  }
+  return hit;
 }

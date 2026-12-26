@@ -52,7 +52,9 @@ function model(level: number) {
       r * 0.46,
       r,
       a.distanceTo(b),
-      level === 2 ? 7 : 4,
+      level === 2 ? 6 : 4,
+      1,
+      true,
     );
     const delta = b.clone().sub(a).normalize();
     g.applyQuaternion(
@@ -108,29 +110,41 @@ export function plant(
   });
   const template = model(level);
   const trunks = new T.InstancedMesh(template.wood, bark, points.length);
-  const leaves = new T.InstancedMesh(
-    template.leaves,
-    foliage,
-    points.length + shrubs.length,
-  );
+  const leaves = new T.InstancedMesh(template.leaves, foliage, points.length);
   for (const mesh of [trunks, leaves]) {
     mesh.userData.sharedPlant = true;
     mesh.castShadow = level > 0;
     mesh.receiveShadow = level > 0;
     group.add(mesh);
   }
+  const hedge = new T.InstancedMesh(model(0).leaves, foliage, shrubs.length);
+  if (shrubs.length) {
+    hedge.userData.sharedPlant = true;
+    hedge.receiveShadow = true;
+    hedge.castShadow = true;
+    group.add(hedge);
+  }
   points.concat(shrubs).forEach(([x, z], i) => {
     const rand = random(
       (Math.round(x * 71) ^ Math.imul(Math.round(z * 31), 71731)) >>> 0,
     );
     const shrub = i >= points.length;
-    const w = shrub ? 0.29 + rand() * 0.11 : 0.79 + rand() * 0.48,
-      h = shrub ? 0.22 + rand() * 0.09 : 0.76 + rand() * 0.72;
+    const w = shrub ? 0.23 + rand() * 0.05 : 0.79 + rand() * 0.48,
+      h = shrub ? 0.18 + rand() * 0.035 : 0.76 + rand() * 0.72;
     const m = new T.Matrix4()
       .makeRotationY(rand() * 6.28)
       .scale(new T.Vector3(w, h, w))
       .setPosition(x, height(x, z) - (shrub ? 0.58 : 0), z);
     if (!shrub) trunks.setMatrixAt(i, m);
+    if (shrub) {
+      const j = i - points.length;
+      hedge.setMatrixAt(j, m);
+      hedge.setColorAt(
+        j,
+        new T.Color(Math.floor(x / 10) % 3 === 0 ? 0x974941 : 0x799d38),
+      );
+      return;
+    }
     leaves.setMatrixAt(i, m);
     leaves.setColorAt(
       i,
@@ -141,4 +155,94 @@ export function plant(
       ),
     );
   });
+}
+
+// Curved, pinnate palm fronds. Each instance shares a single colored mesh.
+let palm: T.BufferGeometry | undefined;
+const palmFinish = new T.MeshLambertMaterial({
+  vertexColors: true,
+  side: T.DoubleSide,
+});
+function palmGeometry() {
+  const xyz: number[] = [],
+    rgb: number[] = [];
+  function quad(color: number, ...points: T.Vector3[]) {
+    const c = new T.Color(color);
+    for (const i of [0, 1, 2, 2, 3, 0]) {
+      xyz.push(...points[i].toArray());
+      rgb.push(c.r, c.g, c.b);
+    }
+  }
+  for (let row = 0; row < 20; row++) {
+    const stem = (k: number, j: number) => {
+      const angle = (k * Math.PI) / 4,
+        r = 0.18 - 0.003 * j;
+      return new T.Vector3(
+        r * Math.cos(angle) + 0.22 * Math.sin(j * 0.13),
+        j * 0.29 - 0.19,
+        r * Math.sin(angle),
+      );
+    };
+    for (let i = 0; i < 8; i++)
+      quad(
+        row % 2 ? 0x91704f : 0x805e42,
+        stem(i, row),
+        stem(i + 1, row),
+        stem(i + 1, row + 1),
+        stem(i, row + 1),
+      );
+  }
+  for (let j = 0; j < 17; j++) {
+    const a = j * 2.39996;
+    const f = (s: number, t: number, drop = 0) =>
+      new T.Vector3(
+        0.12 + Math.cos(a) * s - Math.sin(a) * t,
+        5.57 + s * (0.52 + j * 0.09) - s * s * 0.44 - drop,
+        Math.sin(a) * s + Math.cos(a) * t,
+      );
+    const len = 3.3 - j * 0.085;
+    const color = [0x467728, 0x709436, 0x325c22, 0x86a239][j % 4];
+    for (let k = 0; k < 17; k++) {
+      const s = (len * k) / 17,
+        e = s + len / 17;
+      quad(color, f(s, -0.034), f(s, 0.034), f(e, 0.034), f(e, -0.034));
+      for (const side of [-1, 1]) {
+        const w = side * (0.1 + 0.49 * Math.sin((Math.PI * k) / 17));
+        quad(
+          color,
+          f(s, 0),
+          f(e, 0),
+          f(e + 0.23, w, 0.16),
+          f(s + 0.27, w * 0.95, 0.25),
+        );
+      }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
+  g.computeVertexNormals();
+  return g;
+}
+export function palms(
+  group: T.Group,
+  points: Point[],
+  height: (x: number, z: number) => number,
+) {
+  if (!points.length) return;
+  palm ??= palmGeometry();
+  const mesh = new T.InstancedMesh(palm, palmFinish, points.length);
+  mesh.userData.sharedPlant = true;
+  mesh.castShadow = true;
+  points.forEach(([x, z], i) => {
+    const h = 1 + 0.19 * Math.sin(x);
+    mesh.setMatrixAt(
+      i,
+      new T.Matrix4()
+        .makeRotationY(z)
+        .scale(new T.Vector3(1, h, 1))
+        .setPosition(x, height(x, z), z),
+    );
+  });
+  group.add(mesh);
 }

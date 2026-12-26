@@ -1,4 +1,4 @@
-import { plant } from "./vegetation";
+import { plant, palms } from "./vegetation";
 import * as T from "three";
 import type { MapData } from "./world";
 export function environment(
@@ -18,7 +18,36 @@ export function environment(
     x >= west && x < west + 250 && z >= north && z < north + 250;
   const shrubs: [number, number][] = [];
   const signText: string[] = [];
-  const points = data.trees.filter(([x, z]) => owns(x, z));
+  const accents: [number, number][] = [];
+  const points = data.trees
+    .filter(([x, z]) => owns(x, z))
+    .map(([x, z]): [number, number] => {
+      // Retain source coordinates in the manifest. Resolve contradictory tree and carriageway tags only in expanded regions.
+      if (z >= -1500 && x < 2000 && x >= -1250) return [x, z];
+      let closest = Infinity,
+        placed: [number, number] = [x, z];
+      for (const [a, b, c, d, width] of data.roads) {
+        if (width < 4) continue;
+        const u = c - a,
+          v = d - b,
+          L = Math.hypot(u, v);
+        if (!L) continue;
+        const t = T.MathUtils.clamp(
+          ((x - a) * u + (z - b) * v) / (L * L),
+          0,
+          1,
+        );
+        const h = x - a - t * u,
+          k = z - b - t * v,
+          dist = Math.hypot(h, k);
+        if (dist >= closest || dist > width * 0.5) continue;
+        closest = dist;
+        const offset =
+          ((width * 0.5 + 2.35) * (u * k - v * h >= 0 ? 1 : -1)) / L;
+        placed = [a + t * u - v * offset, b + t * v + u * offset];
+      }
+      return placed;
+    });
   for (const [x, z, X, Z, w, name] of data.roads) {
     const len = Math.hypot(X - x, Z - z),
       dx = (X - x) / len,
@@ -43,10 +72,27 @@ export function environment(
             })
           )
             continue;
+          const corridor =
+            name === "KG 2 Avenue" && z >= -208.03 && Z <= 195.99;
           if (level && s + 4 < len - 2) {
             for (let k = 0; k < 4; k++) {
               const [a, , b] = point(s + k * 1.45, side * (w / 2 + 3.75), 0);
-              if (owns(a, b)) shrubs.push([a, b]);
+              if (
+                owns(a, b) &&
+                !data.roads.some(([u, v, U, V, r]) => {
+                  const dx = U - u,
+                    dz = V - v,
+                    f = T.MathUtils.clamp(
+                      ((a - u) * dx + (b - v) * dz) / (dx * dx + dz * dz),
+                      0,
+                      1,
+                    );
+                  return (
+                    Math.hypot(a - u - f * dx, b - v - f * dz) < r / 2 + 1.6
+                  );
+                })
+              )
+                shrubs.push([a, b]);
             }
           }
           if (side === 1 && Math.floor(s / 19) % 2 === 0) {
@@ -65,11 +111,19 @@ export function environment(
                   .setPosition(tx, y + 2.5, tz),
               );
             }
-          } else points.push([tx, tz]);
+          } else if (
+            corridor &&
+            side < 0 &&
+            Math.round(z) % 3 !== 0 &&
+            level > 0
+          )
+            accents.push([tx, tz]);
+          else points.push([tx, tz]);
         }
     }
   }
-  const obstacles = points.slice();
+  palms(scene, accents, height);
+  const obstacles = points.concat(accents);
   points.push(...garden);
   plant(scene, points, height, level, shrubs);
   if (!level) return points;
