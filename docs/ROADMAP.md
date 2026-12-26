@@ -119,3 +119,7 @@ Internal validation only within the existing 25 square kilometres. Physical part
 ## Phase 6.9 | Corrective visual review
 
 The owner rejected the Phase 6.8 street experience. Public beta preparation is suspended. [Benchmark A](VERTICAL_SLICE_ACCEPTANCE.md) is playable and unaccepted. B, C and scaling await owner approval. Phase 7 remains locked.
+
+## Phase 6.9.1 | Geospatial investigation
+
+Phase 6.9.1 investigated data availability in isolation. No permanent migration, further manual reconstruction, B, C, coverage expansion or beta preparation authorized. The seven major phases are unchanged.

@@ -148,3 +148,7 @@ More map collapses the existing overview without changing the camera or tile con
 ## 6.9 | Benchmark A
 
 The existing tile compiler and world schema remain unchanged. staticMesh calls venue-specific geometry, KG 17 road and frontage rules and arenaDistrict fixtures. Ground sampling and the existing wall index support estimated rail, post and planter contact. No claim of complete collision coverage. The activity simulation still owns motion. models selects a dynamically loaded Three.js GLB pool near the precinct. Detailed moving vehicles within 85 m, parked within 75 m and near walkers yield to simpler models at distance or on download failure. Retry delay is five seconds. Resources persist for reuse until teardown. See [authoring](ASSET_PIPELINE.md). Developer poses are gated by Vite DEV and bench. The local viewer uses ignored data files and a file picker. Vite excludes public reference folders from production.
+
+## Phase 6.9.1 | Geospatial investigation
+
+[Comparison and coordinate contract](RENDERING_ARCHITECTURE_COMPARISON.md). experiments/geo691/server.mjs uses an isolated loopback Vite transform to connect the current simulation to an optional photo mesh. No production runtime or world schema changes.

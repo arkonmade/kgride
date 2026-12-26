@@ -391,3 +391,14 @@ Headless local Windows Edge via Playwright, SwiftShader permitted, GPU backend u
 |Approach|16.6/16.8/17.1 to 16.7/16.8/17.1|0.8 to 1.1|90 to 103|182223 to 293753|124/29 to 139/40|
 
 Navigation to first ready 3729.7 to 4194 ms. Street tile p95 849 to 1008 ms, over 500 ms. Readiness excludes guaranteed fleet completion. GLB 1,628,144 B, offline gzip estimate 502,047 B. Loader and pool chunks 43.88 and 2.62 kB minified. Injected 503 then successful local GLB request took 26.2 ms for the successful request alone on emulated phone in the final run (49.1 ms in the earlier trial). No new external textures. Existing 731707 B 1K asphalt and 256 square grain cost about 5.67 MiB combined assuming RGBA8 with full mips. The 192 square speedometer adds about 0.19 MiB with mips. Excludes shadows, bone textures, GPU buffers and driver allocations. Counts do not prove GPU stability. Historical stalls, switching, cold loads, heat and long-session residency remain open. See data/before69.json, after69.json, mobile69.json and ride69.json locally.
+
+## Phase 6.9.1 | Geospatial investigation
+
+Local Windows headless Edge via Playwright, SwiftShader allowed, renderer backend unconfirmed. Fresh contexts on separate Vite servers. Same 1280 × 768 street pose, 72 degree vertical FOV, moving traffic, 2 s settling then 6 s requestAnimationFrame sampling. Single run per path, experimental first, dev transforms and background work may affect readiness. See data/geo691.json.
+
+|View|Ready ms|Resource transfer B|Frame p50/p95/p99 ms|Calls|Triangles|Geometries/textures|Tile p95 ms|
+|---|---:|---:|---|---:|---:|---|---:|
+|6.9|4980|5253419|16.7/17/17.3|80|232215|81/23|1212|
+|6.9.1|7025|7136290|16.7/17/33.2|82|250643|83/24|1203|
+
+Resource Timing excludes navigation. JPEG request 320.5 ms. Additional geometry has 320 triangles in one mesh. Dynamic counts vary. Full 3987 × 1908 RGBA8 with mips about 38.7 MiB estimated, excluding decode. No measured GPU memory, isolation of startup cause or sustained stability. Historical cold load and switching stalls remain. Prototype recording 76.922 s playback, 518.33 m, zero tile errors. [Costs](REAL_WORLD_RECONSTRUCTION_OPTIONS.md).

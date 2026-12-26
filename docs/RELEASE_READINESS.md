@@ -32,3 +32,7 @@ Keep this candidate inside Arkon Studio pending distribution review. No external
 **Ready for restricted private testing only.** Public release is blocked pending physical-device results, asset distribution clearance and the critical performance and host gates above. Internal use only on trusted devices. See [observations](PRIVATE_BETA_RESULTS.md), [source review](ASSETS.md) and [physical matrix](DEVICE_TEST_MATRIX.md).
 
 Major issue requiring owner acceptance includes the lack of real tester feedback. Minor known limitations include HTTP clipboard restrictions, optional diagnostics requiring a successful launch and approximate sampled peaks. Approved remote access remains deferred. A fast local reload cannot close a cold or switching gate. Record owner decisions separately from technical results.
+
+## Phase 6.9.1 | Geospatial investigation
+
+The photo experiment is local only. No packaging or distribution authorization. Pending rights, field validation, memory, performance and recognition gates. Public beta preparation suspended and Phase 7 locked.

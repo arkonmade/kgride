@@ -91,3 +91,7 @@ Local central.osm.pbf, terrain.png and terrain-2069.png match the three hashes i
 |Game captures and video|Generated locally from simulator, stored under data|Private review only. Retain underlying notices and review rights before sharing.|
 
 Visual references only. [Yazgan](https://www.yazgandesign.com/kigali-arena) for screen, glass and canopy, [ENR](https://www.enr.com/articles/50102-award-of-merit-sportsentertainment-kigali-arena) for Imigongo context, [renovation announcement](https://www.mininfra.gov.rw/updates/news-details/he-president-kagame-inaugurates-renovated-amahoro-stadium-pledges-continued-investment-in-sports-infrastructure-1) and [government album](https://www.flickr.com/photos/govrw/albums/72177720321637267/) for the stadium. No third-party reference files incorporated. See [asset pipeline](ASSET_PIPELINE.md) and [comparators](VISUAL_GAP_ASSESSMENT.md).
+
+## Phase 6.9.1 | Geospatial investigation
+
+[BK ARENA (ENTERTAINMENT HOUSE)](https://commons.wikimedia.org/wiki/File:BK_ARENA%28ENTERTAINMENT_HOUSE%29.jpg), Igiraneza Divine, 28 April 2026, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), voluntary credit. Original JPEG 1849030 bytes SHA256 E8BDA7338A6D21F2CC67D4676640487E19DB91BABFC3682A60780F06E4DAD7CA at ignored data/bk691.jpg. UV bands and partial repetition on estimated mesh. No Google imagery used. Separate third-party rights review before release. [Source audit](GEOSPATIAL_DATA_AUDIT.md) records OSM and Overture Buildings samples. No new city data distributed.

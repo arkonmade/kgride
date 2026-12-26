@@ -26,3 +26,7 @@ Reviewed the 15 local images, matched game captures, source, recording workflow 
 The fixed bicycle perspective puts grips, verge and near actors in the highest scrutiny zone. A wide lens shrinks distant buildings. Added grip texture, levers and speed feedback. Steering, braking, acceleration, climbing, descent, lean, terrain sampling, generated sound and traffic logic are unchanged. The scripted ride exercises forward motion and corrective steering. It cannot separate control feel from visual dissatisfaction. Have riders compare coasting, hard braking, a hill start, a slow turn and a pass with audio on and off. Check camera discomfort and collisions independently.
 
 [Bike NYC](https://bikenyc.netlify.app/) and its [offline inventory](https://github.com/markldn/bikenyc-offline) suggest separating packed world data, workers, material palettes and reusable street assets. The inventory alone does not establish its shading algorithms. [Addis](https://addis.agentinterface.dev/) uses recognizable taxi silhouettes, roof hardware, trim, street signs and transit infrastructure to convey place. Use locally grounded equivalents. Neither project supplied implementation or assets.
+
+## Phase 6.9.1 | Geospatial investigation
+
+The [comparison](REAL_WORLD_RECONSTRUCTION_OPTIONS.md) shows the upper facade gains real texture but retains estimated proportions and baked reflections. The owner rejected manual illustration as the primary strategy. Test rights-cleared multi-view geometry before expanding. No owner scores assigned.

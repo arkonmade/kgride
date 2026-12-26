@@ -1,0 +1,17 @@
+# Photographic feasibility | 6.9.1
+
+One legally reusable exterior photograph was verified. It supports a texture test only. No matched licensed multi-view set was established, so no structure-from-motion reconstruction, dense depth, LiDAR fit or Gaussian training is claimed.
+
+## Proposed owner-approved trial
+
+1. Cover 100–200 m of KG 17 on both sides with dated original images. Collect opposite, oblique and corner views with stable focus, exposure and original metadata. Aim for 80% forward and 70% lateral overlap, additional passes at different safe heights and 5–10 views per detail. Use these as starting estimates. Include scale bars and survey independent check points at each end, pavement changes and entrances. Do not infer unseen roofs from one facade.
+2. Budget 300–800 sharp frames, 2–6 field hours, 1–3 person-days for registration, masking and cleanup, 4–24 compute hours for a first block. Starting workstation estimate 64 GB RAM, 12–24 GB VRAM and 200 GB scratch. Benchmark before buying. Glass, repetitive windows and moving crowds can defeat matching. Continuous video is useful only with sharp, varied baselines and sufficient resolution.
+3. Use [COLMAP](https://colmap.github.io/) for image alignment and multi-view depth, [OpenDroneMap](https://docs.opendronemap.org/flying/) for permitted aerial blocks. Check software and dependency licenses. Use obliques plus nadir for roofs and courtyards, ground images for facades. Test withheld camera reprojection and independent metric residuals. Reject drifting or folded blocks.
+4. Mask people, plates, reflective and transient objects before texturing. Retake occluded areas. Retopologize, separate roadway, bake atlases, simplify into multiple LODs, export GLB, then build spatial tiles with conservative error bounds. Retain collision proxies and audit source rights per texture. Compare with a held-out walk and unlabelled recognition test.
+5. Compare [gsplat](https://github.com/nerfstudio-project/gsplat) on the same cleared inputs. Prefer an explicitly licensed implementation. Check training, viewer, assets and output terms separately. Splats can preserve view-dependent reflections but may show floaters in unseen views, lack stable boundaries and consume mobile fill rate. Use only if they improve recognition over meshes.
+
+## Permissions before capture
+
+[Rwanda Civil Aviation Authority activity permit](https://www.caa.gov.rw/service-details/uas-actvity-permit) and [registration](https://www.caa.gov.rw/service-details/uas-registration) are starting points. Confirm operator, pilot, airspace, security, venue, airport proximity, insurance and site-specific approvals in writing before any flight. No flights authorized. Obtain venue and access permission for ground work. Review the [Rwanda Data Protection Office guidance](https://dpo.gov.rw/fileadmin/DPO/ComplianceTools/--GUIDANCE_ON_PERSONAL_DATA_PROTECTION_AND_MEDIA.pdf) with local counsel. Establish lawful capture, notice, minimization, retention, redaction and processing arrangements. Secure an explicit license for commercial derivatives, browser delivery and caching. Do not submit restricted photographs to a reconstruction service.
+
+Manual work remains necessary for reflective glass, occlusions and optimization. Compare 100–200 m of measured capture against the previous 80–200 hour manual hero-site estimate, accounting for field access, failed matches, operator time and final QA. No proven savings yet.

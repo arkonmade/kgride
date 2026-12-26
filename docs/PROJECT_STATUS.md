@@ -72,3 +72,7 @@ RC2 stays frozen at c41f903. A separate local review package offers optional dia
 [Phase 6.9](reports/PHASE_6_9_REPORT.md) | Benchmark A implemented for local inspection. [Owner review](VERTICAL_SLICE_ACCEPTANCE.md) pending. The near character rigs and shop surroundings remain stylized. Cold latency and physical validation remain open. The previous readiness statement applies to 6.8 only. B, C and citywide reconstruction are on hold.
 
 [6.9.1 investigation](reports/PHASE_6_9_1_REPORT.md) open. Benchmark A unaccepted. B, C and release remain on hold.
+
+## Phase 6.9.1 | Geospatial investigation
+
+[Phase 6.9.1](reports/PHASE_6_9_1_REPORT.md) completed as a feasibility experiment. [Local three-way review](http://127.0.0.1:5191/experiments/geo691/review.html). Only the upper arena frontage uses a photo. The operational application stays at 6.9. Owner review pending.
