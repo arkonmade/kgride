@@ -1,6 +1,6 @@
 # KGRide | Arkon Studio
 
-## Phase 6 private review | public beta blocked
+## Phase 6.9 | Visual quality rejected, beta preparation suspended
 
 Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 5 conditionally accepted. Phase 6 authorized. Phase 7 locked.
 
@@ -68,3 +68,5 @@ Ready for restricted internal testing only. Public distribution blocked. See [ga
 [Setup](BETA.md) | [Tester journey](PRIVATE_BETA_GUIDE.md) | [Feedback](PRIVATE_BETA_FEEDBACK.md) | [Results](PRIVATE_BETA_RESULTS.md) | [Development report](reports/PHASE_6_8_REPORT.md)
 
 RC2 stays frozen at c41f903. A separate local review package offers optional diagnostic downloads. Owner-operated physical tests and distribution clearance are pending. Ready for restricted private testing only. Public release remains blocked and Phase 7 stays locked.
+
+[Phase 6.9](reports/PHASE_6_9_REPORT.md) | Visual fidelity recovery and real-world reconstruction in progress.
