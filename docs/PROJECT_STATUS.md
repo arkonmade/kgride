@@ -80,3 +80,7 @@ RC2 stays frozen at c41f903. A separate local review package offers optional dia
 ## Phase 6.9.2 | Photographic pipeline
 
 The [external stereo trial](reports/PHASE_6_9_2_REPORT.md) produced explorable partial geometry in Chicago. Kigali imagery is still required. [Phone pilot](PHOTOGRAPHIC_CAPTURE_GUIDE.md) and [unsent access request](KIGALI_DATA_ACQUISITION.md) await owner review. The live game and Benchmark A acceptance remain unchanged.
+
+## Phase 6.9.3 | Kigali pilot
+
+[6.9.3 pilot](reports/PHASE_6_9_3_REPORT.md) has working CPU multi-view camera recovery and partial GLB surfaces from external Minnesota images. [Inspect](http://127.0.0.1:5173/experiments/capture693/?facade). No Kigali capture has arrived. Benchmark A remains unaccepted. Owner review of [capture](PHOTOGRAPHIC_CAPTURE_GUIDE.md) and [drafts](KIGALI_DATA_CONTACTS.md) pending.

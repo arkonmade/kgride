@@ -415,3 +415,7 @@ External Chicago demonstration. OpenCV 4.12 and NumPy 2.2.6. Processing 3.776 s 
 |6.9.2 Chicago phone emulation|590|16.6 / 16.8 / 16.9|12034040|
 
 Windows headless Edge at 1152×720 and 390×844, local Vite, SwiftShader permitted, backend unconfirmed. Detail loaded before 5 s stationary requestAnimationFrame sample. One run each. No physical phone, thermal or long-session test. Previous rows include the full game with different timing criteria. No speedup or visual score implied. Final silent recording played for 16.003 s, 5,024,877 B. See data/capture692/metrics.json and [cost assumptions](RECONSTRUCTION_TECHNIQUE_COMPARISON.md).
+
+## Phase 6.9.3 | Kigali pilot
+
+[Measured optimization](ASSET_OPTIMIZATION_RESULTS.md). Chicago 8,451,868 to 1,712,736 B and 353,635 to 169,743 triangles with one draw. [Multi-view processing](MULTIVIEW_RECONSTRUCTION.md) on CPU registered 12/12 and 9/9 Minnesota views. Short runs do not resolve existing geographic cold loading, stalls, sustained memory or physical mobile acceptance.

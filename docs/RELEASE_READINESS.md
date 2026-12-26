@@ -40,3 +40,7 @@ The photo experiment is local only. No packaging or distribution authorization. 
 ## Phase 6.9.2 | Photographic pipeline
 
 The external stereo demonstration is an isolated engineering test. No Kigali recognition result, deployment authorization or update to frozen archives. Require approval of capture rights, physical tests and actual scene recognition before reconsidering the visual hold.
+
+## Phase 6.9.3 | Kigali pilot
+
+External sample and reconstructed assets are excluded from production. The registry is a test adapter. Actual Kigali reference validation, data rights and physical device checks remain pending. No new release, deployment or commercial launch.

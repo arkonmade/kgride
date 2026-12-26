@@ -99,3 +99,9 @@ Visual references only. [Yazgan](https://www.yazgandesign.com/kigali-arena) for 
 ## Phase 6.9.2 | Photographic pipeline
 
 [Art Institute of Chicago Lion Statue (parallel stereo pair)](https://commons.wikimedia.org/wiki/File:Art_Institute_of_Chicago_Lion_Statue_(parallel_stereo_pair).jpg) by Kim Scarborough, [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). Original SHA256 CFD60AD6707DE86A979433F04FC615CEF1F95EE4F136E8491352B070584C575B. Local data/capture692 contains split-view derived depth, interpolated geometry, JPEG-textured GLBs and captures under the same license. Credit creator, source, adaptation and license and retain share-alike on adaptations. No endorsement. Generated assets and source excluded from Git and production. [OpenCV](https://opencv.org/license/) CPU wheel for local processing only. No DANS data imported.
+
+## Phase 6.9.3 | Kigali pilot
+
+[Drone Building Scans](https://huggingface.co/datasets/Matt1up/drone-building-scans) by [Matt1up](https://github.com/Matt1Up/drone-building-scans-dataset), CC BY 4.0 [license](https://creativecommons.org/licenses/by/4.0/), revision fde325fbd1d3636ffcf5d48aedc24cdbfc9a630f. Shingle-roof images 0101–0112 and 0371–0379, 16 August 2026 EXIF, Minnesota. Subset, reduced resolution, undistortion, own camera solution, depth, textured GLBs and screenshots. Preserve creator, links and changes. Local quality reports record file hashes. Source images and generated models ignored, absent from production. One published sidecar informed subset selection. No provider poses used in the solve.
+
+Chicago optimized adaptation retains Kim Scarborough attribution and CC BY-SA 3.0 US terms above. [Meshoptimizer](https://github.com/zeux/meshoptimizer) 0.22 under MIT from the local dependency tree. Keep notices if shipping. PyCOLMAP 3.13 CPU wheel, OpenCV, NumPy and Pillow are local tools only. No private Kigali photos, survey payloads or DANS data included.

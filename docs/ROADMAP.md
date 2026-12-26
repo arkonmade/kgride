@@ -127,3 +127,7 @@ Phase 6.9.1 investigated data availability in isolation. No permanent migration,
 ## Phase 6.9.2 | Photographic pipeline
 
 Corrective feasibility trial within Phase 6. No change to the seven stages. Photo capture, survey contact, purchase and rollout await owner decisions. Benchmarks B/C, public beta preparation and Phase 7 remain locked.
+
+## Phase 6.9.3 | Kigali pilot
+
+6.9.3 remains within Phase 6. External multi-view proof only. Wait for actual Kigali photos or approved data access. No Benchmark B or C, new areas, public beta preparation or Phase 7.

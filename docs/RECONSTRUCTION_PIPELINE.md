@@ -33,3 +33,7 @@ With Vite on loopback 5173, run node experiments/capture692/check.mjs in a secon
 The demonstration script is intentionally specific to the known stereo pair. **Do not replace pair.jpg with phone photos.** A general pipeline needs lens calibration, multi-view pose optimization, dense fusion, held-out validation, privacy and dynamic masks, texture blending, simplification and seam review. Use surveyed control only after source alignment. Require independent check points. Establish acceptable errors relative to visible kerbs and gates before merging.
 
 Convert cleared geometry to local GLBs with material atlases and test KTX2. Register each owner tile, bounding volume, LOD error, source hash, dated license and transformation. Retain proxy geometry until the next level is ready. Test 3D Tiles only when spatial distribution justifies it. Keep road graph, audio, traffic, touch controls, bicycle ground and colliders independent. Replace a visual shell only after registration and occlusion tests. Mask cars, people, wind-blown leaves and moving shadows before meshing. Recapture gaps. Avoid adding simulated trees on top of baked trees. No integration into main.ts yet.
+
+## Phase 6.9.3 | Kigali pilot
+
+[Multi-view guide](MULTIVIEW_RECONSTRUCTION.md) supersedes the two-view-only limitation for controlled trials. The Chicago script remains specific to its pair. Camera recovery and the CPU plane sweep run locally on independent frames. No hidden surfaces are filled by stereo illustration.

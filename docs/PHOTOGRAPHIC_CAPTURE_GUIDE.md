@@ -42,3 +42,15 @@ Allow 78–105 photos toward the arena along A–D, 60–80 back toward shops if
 - If authorized, measure two visible distances on accessible fixed features such as paving joints, with units and endpoint close-ups. Do not measure across lanes. For registration obtain at least four distributed surveyed XYZ points, preferably spanning different heights, plus two independent checks. Record horizontal and vertical datum and accuracy. Mark the corresponding pixel observations. Without them keep output in relative coordinates.
 - Store privately outside the repository and Vite root. Use a folder named KG17_YYYYMMDD with originals/outbound, originals/return, heldout, controls.csv, notes.txt and rights.txt. Keep originals unchanged. Never put private capture under public or data served by Vite. Share only authorized files through an agreed private channel.
 - Confirm landowner, venue and applicable local photography conditions first. If challenged, stop. Obtain consent or exclude identifying content. Restrict access, mask sensitive content before sharing and define deletion dates. See [data protection guidance](https://dpo.gov.rw/fileadmin/DPO/ComplianceTools/--GUIDANCE_ON_PERSONAL_DATA_PROTECTION_AND_MEDIA.pdf) and [aviation permits](https://www.caa.gov.rw/service-details/uas-actvity-permit).
+
+## Phase 6.9.3 | Kigali pilot
+
+## Current owner assignment · 36 photos
+
+Use station B above near KG 17 at approximately −1.952203, 30.114803. Select one publicly visible shop frontage from a safe public pavement opposite it, outside the venue gates. Verify access on site. If blocked, skip it. No need to cross the road, approach a gate or use a drone.
+
+1. Photograph a 20–30 m stretch. Take 18 overlapping straight-on images at roughly 1–1.5 m steps. Move only while looking where you walk. Stop to photograph. Keep about 80% overlap, reducing spacing if necessary.
+2. Take eight obliques from each direction at 20–30° while moving laterally, keeping the same doorway, corners, base and roofline in successive shots. Add two linking images at the ends. Avoid zoom, mixed lenses, faces, plates and private interiors. Use one consistent landscape orientation and exposure.
+3. Retain original JPEGs and GPS when permitted. Record station, direction, camera height, date, permissions and two safe known distances with identifiable endpoints. No measurements in the road. A full metric registration needs separate surveyed controls later.
+4. Copy only the 36 authorized files locally to C:\Users\iwmvi\KGRide-Private\KG17\originals, named KG17_001.jpg through KG17_036.jpg in walking order. Put notes and rights one folder above. **Do not upload to the web, Git, public or the repository.** No remote transfer needed.
+5. From KGRide run **py experiments/capture693/pilot.py check**. Inspect quality.json in KG17. Retake blurry frames and bridge weak pairs. Add side views if rotation dominates, frames fail to register or a surface is always hidden. Leave driveways or inaccessible surfaces unresolved when safe coverage is impossible. The next owner action is the local file handoff only.

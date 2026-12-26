@@ -156,3 +156,7 @@ The existing tile compiler and world schema remain unchanged. staticMesh calls v
 ## Phase 6.9.2 | Photographic pipeline
 
 The isolated [stereo experiment](RECONSTRUCTION_PIPELINE.md) uses CPU disparity to generate two textured GLBs and a local manifest without world placement. Three.js replaces the coarse asset with the detailed one. There is no production import. Future integration requires verified alignment and independent ground and collision surfaces.
+
+## Phase 6.9.3 | Kigali pilot
+
+[Registry contract](RECONSTRUCTION_ASSET_REGISTRY.md) and [CPU workflow](MULTIVIEW_RECONSTRUCTION.md) remain isolated in experiments/capture693. Production code, source tiles, HUD, transport and gameplay are unchanged. Fixture success does not approve a substitution.

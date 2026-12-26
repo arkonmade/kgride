@@ -37,3 +37,7 @@ Arkon Studio
 ## Decision
 
 Start with the NLA and city. Obtain written sample and derivative rights before ingest. Request supplier quotes only after owner approval. Verify rights holders, retention, raw-data restrictions, commercial embedding and redistribution separately.
+
+## Phase 6.9.3 | Kigali pilot
+
+The [prioritized contact register](KIGALI_DATA_CONTACTS.md) expands the DANS evidence, distinguishes archive dates from resolution claims and includes three unsent drafts. No commercial rights, dataset subscription, enquiry or flight authorized.
