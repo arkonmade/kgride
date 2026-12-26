@@ -54,3 +54,9 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 [Phase 6.6](reports/PHASE_6_6_REPORT.md) | Local beta candidate. Local candidate for review only. Follow [release checklist](../BETA.md).
 
 [Phase 6](reports/PHASE_6_REPORT.md) | Integrated performance and public beta review. Local review candidate completed. Public beta blocked.
+
+[Phase 6.7](reports/PHASE_6_7_REPORT.md) | Final product acceptance and release readiness.
+
+## Phase 6.7
+
+Ready for restricted internal testing only. Public distribution blocked. See [gates](RELEASE_READINESS.md), [device matrix](DEVICE_TEST_MATRIX.md) and [6.7 report](reports/PHASE_6_7_REPORT.md). Ready for restricted private testing only. See [blocker register and distribution audit](../RELEASE_READINESS.md).

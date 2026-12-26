@@ -107,3 +107,7 @@ Motor behaviour, pooled pedestrians, roadside atmosphere and activity integratio
 ## Phase 6 owner review
 
 Subphases 6.1 through 6.6 have local checkpoints. Review the [integrated report](reports/PHASE_6_REPORT.md) and [candidate checklist](BETA.md). Public release remains on hold. No approval for Phase 7 or further expansion.
+
+## Phase 6.7
+
+Initial scope frozen at 400 tiles. Phase 6.7 private review only. Downtown and all new regions deferred. Phase 7 locked.

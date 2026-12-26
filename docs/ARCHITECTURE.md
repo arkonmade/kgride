@@ -140,3 +140,7 @@ Normal density caps moving vehicles at 12, walkers at 17 and parking at six. Lig
 Static city contracts remain unchanged. Vehicle and walker batches use per-instance coverage. Contact holds vehicles and slows the rider. Compatible graph edges extend a walk through matching endpoints. Routes, stops and priorities remain estimates around mapped infrastructure. Indexing yields every 256 edges once a batch exceeds five ms. Adaptive graphics uses 120-frame windows and asymmetric resolution recovery without changing activity. Reduced motion and audio stay independent.
 
 Production includes the packed activity graph and attribution files. The beta mode selects the committed HTML, and tools/release.py builds a deterministic, content-versioned archive. See [private review](BETA.md).
+
+## Phase 6.7
+
+More map collapses the existing overview without changing the camera or tile contract. RC2 preserves the original scheduler. Vite ignores local evidence and license downloads after a Windows watcher lock. Beta copy includes notice texts. The release script checks tracked data, archive paths, credential patterns and asphalt identity. The unpacker checks all payload hashes before static review.

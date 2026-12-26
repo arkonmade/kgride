@@ -419,4 +419,25 @@ nav button[data-key] {
   }
 }
 
-#ideas[hidden]{display:none}
+#ideas[hidden] {
+  display: none;
+}
+
+#flight #compact {
+  background: transparent;
+  color: #ddf6ac;
+  text-decoration: underline;
+}
+#flight.compact {
+  width: auto;
+  max-width: 92vw;
+  padding: 8px 12px;
+}
+#flight.compact > :not(#land, #compact, #progress, .action_btns),
+#flight.compact .action_btns label,
+body[data-mode="descent"] #flight #compact {
+  display: none;
+}
+#flight.compact #land {
+  width: auto;
+}

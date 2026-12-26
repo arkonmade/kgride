@@ -2,6 +2,7 @@ import { cpSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { defineConfig } from "vite";
 export default defineConfig(({ mode }) => ({
+  server: { watch: { ignored: ["**/data/**", "**/docs/licenses/**"] } },
   plugins: [
     {
       name: "world-only",
@@ -16,6 +17,16 @@ export default defineConfig(({ mode }) => ({
         },
       },
       writeBundle(options) {
+        for (const file of [
+          "Apache-2.0",
+          "CDLA-Permissive-2.0",
+          "ODbL-1.0",
+          "NOTICE",
+        ])
+          cpSync(
+            "docs/licenses/" + file + ".txt",
+            options.dir + "/" + file + ".txt",
+          );
         cpSync("public/activity.bin", options.dir + "/activity.bin");
         cpSync(
           "node_modules/three/LICENSE",

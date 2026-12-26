@@ -354,3 +354,21 @@ No tile errors. North/east median tile p95 179/234 ms, peak rolling tile p95 448
 Six north stalls overlapped east stalls. No captured long tasks or browser timer gaps above 145 ms overlapped those recorded frame stalls. A separate shared 21.55 s gap matched the Node heartbeat interruption. Both runs continued until 1801 active seconds excluding this gap. The harness awaits 700 ms to corroborate suspension, so the immediately following 749 ms sample in both traces is confounded and retained. Several coincident spikes predate that check. A solo 873 ms spike shows a second ride is unnecessary. Results are consistent with shared rendering or scheduling interruptions. Root cause remains unresolved. Use OS scheduling and GPU presentation traces on physical hardware.
 
 At 980 by 600 with Normal activity the short stationary p99 changed from 19.3 to 18.1 ms, calls 97 to 99 and tile p95 including startup 623 to 735.7 ms. Variance is high. The separate east switching profile in 6.4 measured cold p95 560 ms, warm p95 147.4 ms and frame p99 83.3 ms. These failures and the prior 907 ms stall remain release blockers.
+
+## Phase 6.7 acceptance
+
+Isolated East trace in headless Edge using node tools/profile46.mjs with labels east670, east671 and east672 in that order. Same development harness and route. All 136 warm requests reused cached sources per run.
+
+|Run|Cold tile p95 ms|Warm tile p95 ms|Switch frame p50/p95/p99 ms|Maximum ms|
+|---|---|---|---|---|
+|325b223|945|253.3|16.7/66.5/166.5|216.5|
+|Discarded paired distant installs and shadow filtering|1207|291.8|16.7/83.2/166.5|283.1|
+|Final code|829|245.9|16.7/66.5/133.3|199.9|
+
+No engine improvement claimed. Reverted the experiment. Final frame wait p95 236 ms, assembly 7 ms, worker 7.9 ms, GC 10 ms. Cold and switching gates fail including relative to the historical 83.3 ms switching result. Preceding quarter-second waits reflect delivery over frames. Collect driver presentation and CPU traces before changing budgets.
+
+Separate static archive run at 980 by 640. First sampled ready check at 3639 ms RC1 and 3854 ms RC2. Maximum cold frame 866 and 883 ms respectively. These single runs include automation waits, with extra compact interactions between RC2 selections. No statistical speedup claim.
+
+Node tools/stalls67.mjs used identical RC2 runtime bytes before final notice packaging. First one, then two fresh Edge instances, 640 by 400. Each pedalled 3.5 s then observed 120 s at street level with activity. Retained every interval. Solo p99/max 16.9/17.4 ms, paired 17/33.5 and 17/17.6 ms. No observed main-thread long tasks, timer gaps over 145 ms or stalls over 100 ms. Four Windows process samples using browser-reported PIDs. Summed working sets 1058/922/923/933 MB solo and 2136/1934/1843/1879 MB paired. Shared GPU counters 265/261/261/253 MB and 532/524/507/507 MB. Dedicated counters zero. Shared pages may be counted twice. Short samples cannot establish long-term stability or discrete GPU residency.
+
+Prior 873 ms isolated stall and synchronized 891 ms stalls remain open. The 21.55 s interruption also affected Node, consistent with a wider pause. No power event trace confirms OS suspension. The previous active-time calculation omitted it and retained a 749 ms recovery frame affected by a 700 ms harness wait. No new long moving endurance run. Neither application nor scheduler nor driver is exonerated.

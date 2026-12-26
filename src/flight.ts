@@ -11,6 +11,16 @@ export function flight(
   land: (p: Pose) => void,
   keys: Set<string>,
 ) {
+  const compact = document.createElement("button");
+  compact.id = "compact";
+  compact.setAttribute("aria-expanded", "true");
+  compact.textContent = "More map";
+  compact.onclick = () => {
+    const small = get("flight").classList.toggle("compact");
+    compact.textContent = small ? "Show controls" : "More map";
+    compact.setAttribute("aria-expanded", String(!small));
+  };
+  get("flight").append(compact);
   const reduced = get("reduce") as HTMLInputElement;
   reduced.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
   get("hint").textContent =
