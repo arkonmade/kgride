@@ -4,14 +4,7 @@ import { Graph, loadGraph, along, dist, type Edge, type Point } from "./graph";
 import { Models, lengths, widths } from "./models";
 
 export type Terrain = ReturnType<typeof world>;
-type Car = Point & {
-  e: Edge;
-  s: number;
-  kind: number;
-  id: number;
-  speed: number;
-  age: number;
-};
+import { desired, route, touches, type Car } from "./traffic";
 export function activity(scene: Scene, terrain: Terrain) {
   const models = new Models(scene);
   const cars: Car[] = [],
@@ -94,11 +87,11 @@ export function activity(scene: Scene, terrain: Terrain) {
       spawn = 0.16;
       const edges = graph.spatial
         .near(rider.x, rider.z, 135)
-        .filter((e) => e.way === 392346899 && e.len > 8);
+        .filter((e) => e.len > 8 && e.width >= 5);
       for (let i = 0; i < 12 && edges.length; i++) {
         const e = edges[random() % edges.length],
           s = e.len * (0.2 + (random() % 600) / 1000);
-        const kind = (random() >>> 12) % 4,
+        const kind = (random() >>> 12) % (e.width >= 7 ? 4 : 3),
           p = along(e, s);
         if (
           dist(p, rider) < 19 ||
@@ -113,7 +106,8 @@ export function activity(scene: Scene, terrain: Terrain) {
             e,
             s,
             id: random(),
-            speed: 5,
+            speed: 2,
+            stopped: 0,
             age: 0,
           }),
         );
@@ -132,26 +126,26 @@ export function activity(scene: Scene, terrain: Terrain) {
       if (c.age >= (d > 90 ? 0.12 : 0.025) && performance.now() - start < 3) {
         const step = Math.min(0.16, c.age);
         c.age = 0;
-        let e = c.e,
-          s = c.s + c.speed * step;
-        if (s >= e.len) {
-          const n = graph.next(e, random());
-          if (!n || n.way !== 392346899) {
-            pool.push(...cars.splice(i, 1));
-            continue;
-          }
-          s -= e.len;
-          e = n;
-          stats.turns++;
+        const target = desired(c, cars, rider, graph, elapsed);
+        c.speed += Math.max(-5 * step, Math.min(2 * step, target - c.speed));
+        const p = route(c, graph, step);
+        if (!p || c.stopped > 7) {
+          pool.push(...cars.splice(i, 1));
+          continue;
         }
-        const p = along(e, s);
         if (
-          dist(p, rider) > lengths[c.kind] / 2 + 2 &&
+          c.speed > 0.03 &&
+          dist(p, rider) > lengths[c.kind] / 2 + 1.2 &&
           vacant(p, c.kind, c) &&
           !terrain.blocked(p.x, p.z)
         ) {
-          Object.assign(c, p, { e, s });
+          if (c.e !== p.e) stats.turns++;
+          Object.assign(c, p);
           stats.moves++;
+          c.stopped = 0;
+        } else {
+          c.speed = 0;
+          c.stopped += step;
         }
       }
       models.place(c, c.e, terrain.height);
@@ -165,5 +159,12 @@ export function activity(scene: Scene, terrain: Terrain) {
   addEventListener("pagehide", (event) => {
     if (!event.persisted) models.dispose();
   });
-  return { stats, update, clear };
+  function contact(x: number, z: number) {
+    const hit = cars.find((c) => touches(c, { x, z }));
+    if (!hit) return false;
+    // Slow the rider, then clear the yielding vehicle so a narrow lane cannot trap a rider.
+    pool.push(...cars.splice(cars.indexOf(hit), 1));
+    return true;
+  }
+  return { stats, update, clear, contact };
 }

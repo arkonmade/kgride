@@ -335,6 +335,7 @@ async function start() {
         blocked,
       );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
+      if (cityLife.contact(x, z)) speed *= 0.55;
       const { grade } = state;
       view.update(
         dt,

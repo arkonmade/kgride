@@ -10,6 +10,8 @@ export type Edge = Point & {
   flags: number;
   way: number;
   end: string;
+  signal: boolean;
+  mini: boolean;
 };
 type Input = { edges: number[][]; nodes: [number, number, string, number][] };
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -24,7 +26,12 @@ export class Graph {
       const add = (x: number, z: number, u: number, v: number) => {
         const len = Math.hypot(u - x, v - z);
         if (!len) return;
+        const sites = this.markers
+          .near(u, v, 2)
+          .filter((p) => Math.hypot(p.x - u, p.z - v) < 2);
         const edge = {
+          signal: sites.some((p) => p.kind === "traffic_signals"),
+          mini: sites.some((p) => p.kind === "mini_roundabout"),
           x,
           z,
           u,
@@ -57,7 +64,10 @@ export class Graph {
     const choices = (this.exits.get(e.end) ?? []).filter(
       (n) => n.dx * e.dx + n.dz * e.dz > -0.8,
     );
-    return choices[seed % choices.length] as Edge | undefined;
+    if (!choices.length) return;
+    const same = choices.find((n) => n.way === e.way);
+    const pick = (seed ^ Math.imul(Math.round(e.u + e.v), 2654435761)) >>> 0;
+    return same && pick % 4 !== 0 ? same : choices[pick % choices.length];
   }
 }
 export function along(

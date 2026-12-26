@@ -27,3 +27,5 @@ Run npm.cmd run dev and open the localhost URL. See [benchmark and device instru
 [4.7 recovery and optimization](reports/PHASE_4_7_REPORT.md) | [4.8 runtime and product review](reports/PHASE_4_8_REPORT.md)
 
 [Phase 5.1](reports/PHASE_5_1_REPORT.md) | Traffic foundation on KG 2 Avenue. Vehicles run on KG 2 way 392346899.
+
+[Phase 5.2](reports/PHASE_5_2_REPORT.md) | Traffic behaviour. Local traffic follows the graph across districts.
