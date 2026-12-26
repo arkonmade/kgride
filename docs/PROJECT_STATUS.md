@@ -76,3 +76,7 @@ RC2 stays frozen at c41f903. A separate local review package offers optional dia
 ## Phase 6.9.1 | Geospatial investigation
 
 [Phase 6.9.1](reports/PHASE_6_9_1_REPORT.md) completed as a feasibility experiment. [Local three-way review](http://127.0.0.1:5191/experiments/geo691/review.html). Only the upper arena frontage uses a photo. The operational application stays at 6.9. Owner review pending.
+
+## Phase 6.9.2 | Photographic pipeline
+
+The [external stereo trial](reports/PHASE_6_9_2_REPORT.md) produced explorable partial geometry in Chicago. Kigali imagery is still required. [Phone pilot](PHOTOGRAPHIC_CAPTURE_GUIDE.md) and [unsent access request](KIGALI_DATA_ACQUISITION.md) await owner review. The live game and Benchmark A acceptance remain unchanged.

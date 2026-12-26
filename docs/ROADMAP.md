@@ -123,3 +123,7 @@ The owner rejected the Phase 6.8 street experience. Public beta preparation is s
 ## Phase 6.9.1 | Geospatial investigation
 
 Phase 6.9.1 investigated data availability in isolation. No permanent migration, further manual reconstruction, B, C, coverage expansion or beta preparation authorized. The seven major phases are unchanged.
+
+## Phase 6.9.2 | Photographic pipeline
+
+Corrective feasibility trial within Phase 6. No change to the seven stages. Photo capture, survey contact, purchase and rollout await owner decisions. Benchmarks B/C, public beta preparation and Phase 7 remain locked.

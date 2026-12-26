@@ -95,3 +95,7 @@ Visual references only. [Yazgan](https://www.yazgandesign.com/kigali-arena) for 
 ## Phase 6.9.1 | Geospatial investigation
 
 [BK ARENA (ENTERTAINMENT HOUSE)](https://commons.wikimedia.org/wiki/File:BK_ARENA%28ENTERTAINMENT_HOUSE%29.jpg), Igiraneza Divine, 28 April 2026, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), voluntary credit. Original JPEG 1849030 bytes SHA256 E8BDA7338A6D21F2CC67D4676640487E19DB91BABFC3682A60780F06E4DAD7CA at ignored data/bk691.jpg. UV bands and partial repetition on estimated mesh. No Google imagery used. Separate third-party rights review before release. [Source audit](GEOSPATIAL_DATA_AUDIT.md) records OSM and Overture Buildings samples. No new city data distributed.
+
+## Phase 6.9.2 | Photographic pipeline
+
+[Art Institute of Chicago Lion Statue (parallel stereo pair)](https://commons.wikimedia.org/wiki/File:Art_Institute_of_Chicago_Lion_Statue_(parallel_stereo_pair).jpg) by Kim Scarborough, [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). Original SHA256 CFD60AD6707DE86A979433F04FC615CEF1F95EE4F136E8491352B070584C575B. Local data/capture692 contains split-view derived depth, interpolated geometry, JPEG-textured GLBs and captures under the same license. Credit creator, source, adaptation and license and retain share-alike on adaptations. No endorsement. Generated assets and source excluded from Git and production. [OpenCV](https://opencv.org/license/) CPU wheel for local processing only. No DANS data imported.

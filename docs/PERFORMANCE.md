@@ -402,3 +402,16 @@ Local Windows headless Edge via Playwright, SwiftShader allowed, renderer backen
 |6.9.1|7025|7136290|16.7/17/33.2|82|250643|83/24|1203|
 
 Resource Timing excludes navigation. JPEG request 320.5 ms. Additional geometry has 320 triangles in one mesh. Dynamic counts vary. Full 3987 × 1908 RGBA8 with mips about 38.7 MiB estimated, excluding decode. No measured GPU memory, isolation of startup cause or sustained stability. Historical cold load and switching stalls remain. Prototype recording 76.922 s playback, 518.33 m, zero tile errors. [Costs](REAL_WORLD_RECONSTRUCTION_OPTIONS.md).
+
+## Phase 6.9.2 | Photographic pipeline
+
+External Chicago demonstration. OpenCV 4.12 and NumPy 2.2.6. Processing 3.776 s after imports, 0.345 px median vertical correspondence residual. Preview 61,947 triangles / 1,568,976 B. Detail 353,635 triangles / 8,451,868 B. One draw, one geometry and one texture after refinement. Detail mipmapped RGBA8 texture estimate 9.57 MiB plus 7.54 MiB vertex, UV and index data, excluding driver, render targets, decoders and transient preview. GPU memory not directly measured.
+
+|Scene|Ready ms|Frame p50 / p95 / p99 ms|Resource transfer B|
+|---|---:|---|---:|
+|6.9 Kigali street (previous)|4980|16.7 / 17 / 17.3|5253419|
+|6.9.1 Kigali photo (previous)|7025|16.7 / 17 / 33.2|7136290|
+|6.9.2 Chicago desktop|747|16.7 / 16.8 / 16.9|12034340|
+|6.9.2 Chicago phone emulation|590|16.6 / 16.8 / 16.9|12034040|
+
+Windows headless Edge at 1152×720 and 390×844, local Vite, SwiftShader permitted, backend unconfirmed. Detail loaded before 5 s stationary requestAnimationFrame sample. One run each. No physical phone, thermal or long-session test. Previous rows include the full game with different timing criteria. No speedup or visual score implied. Final silent recording played for 16.003 s, 5,024,877 B. See data/capture692/metrics.json and [cost assumptions](RECONSTRUCTION_TECHNIQUE_COMPARISON.md).

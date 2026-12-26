@@ -152,3 +152,7 @@ The existing tile compiler and world schema remain unchanged. staticMesh calls v
 ## Phase 6.9.1 | Geospatial investigation
 
 [Comparison and coordinate contract](RENDERING_ARCHITECTURE_COMPARISON.md). experiments/geo691/server.mjs uses an isolated loopback Vite transform to connect the current simulation to an optional photo mesh. No production runtime or world schema changes.
+
+## Phase 6.9.2 | Photographic pipeline
+
+The isolated [stereo experiment](RECONSTRUCTION_PIPELINE.md) uses CPU disparity to generate two textured GLBs and a local manifest without world placement. Three.js replaces the coarse asset with the detailed one. There is no production import. Future integration requires verified alignment and independent ground and collision surfaces.

@@ -36,3 +36,7 @@ Major issue requiring owner acceptance includes the lack of real tester feedback
 ## Phase 6.9.1 | Geospatial investigation
 
 The photo experiment is local only. No packaging or distribution authorization. Pending rights, field validation, memory, performance and recognition gates. Public beta preparation suspended and Phase 7 locked.
+
+## Phase 6.9.2 | Photographic pipeline
+
+The external stereo demonstration is an isolated engineering test. No Kigali recognition result, deployment authorization or update to frozen archives. Require approval of capture rights, physical tests and actual scene recognition before reconsidering the visual hold.
