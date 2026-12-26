@@ -103,3 +103,7 @@ Phase 4 is conditionally accepted. Phase 5.1 KG 2 traffic foundation verified. D
 ### Phase 5.2 through 5.5
 
 Motor behaviour, pooled pedestrians, roadside atmosphere and activity integration implemented for owner review. The paired endurance checks finished without tile failures. See [evidence and limitations](reports/PHASE_5_REPORT.md). Physical acceptance remains open. Phase 6 requires separate authorization. Retain the deferred expansion and Phase 4.8 performance debt.
+
+## Phase 6 owner review
+
+Subphases 6.1 through 6.6 have local checkpoints. Review the [integrated report](reports/PHASE_6_REPORT.md) and [candidate checklist](BETA.md). Public release remains on hold. No approval for Phase 7 or further expansion.

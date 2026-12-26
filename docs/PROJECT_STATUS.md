@@ -1,6 +1,6 @@
 # KGRide | Arkon Studio
 
-## Phase 6 underway
+## Phase 6 private review | public beta blocked
 
 Phase 4 conditionally accepted at 25 square kilometres. Downtown is deferred. Cold startup and switching frame failures remain unresolved. Phase 5 conditionally accepted. Phase 6 authorized. Phase 7 locked.
 
@@ -52,3 +52,5 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 [Phase 6.5](reports/PHASE_6_5_REPORT.md) | Rider experience and accessibility. Riders can find Kigali Heights and BK Arena and adjust motion and graphics while paused.
 
 [Phase 6.6](reports/PHASE_6_6_REPORT.md) | Local beta candidate. Local candidate for review only. Follow [release checklist](../BETA.md).
+
+[Phase 6](reports/PHASE_6_REPORT.md) | Integrated performance and public beta review. Local review candidate completed. Public beta blocked.

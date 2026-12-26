@@ -338,3 +338,19 @@ Two concurrent, isolated 640 by 400 Edge contexts on the same host used the exis
 No tile errors. Sampled peaks north/east were 8/8 moving vehicles, 8/13 walkers, 2/6 parked vehicles, 92/99 calls, 386827/528508 triangles, 175/170 geometries and 40/40 textures. CDP main JS heap peaked at 45.47/45.85 MB. Ten-minute heap lows in MB were 18.97, 24.07, 18.32 north and 18.45, 21.71, 18.60 east. This shows recurring decreases in the measured heap. It does not establish total system stability. Browser long tasks numbered three and two.
 
 Maximum intervals were 907.3 and 907.2 ms. Both rides had spikes over 180 ms in the same windows ending at 210, 720, 1290 and 1770 s. A shared cause is possible but unproven. These outliers remain in the measurements. No matched half-hour Off run was made. Compare short paired runs separately. The corresponding Phase 4.7 endurance window medians had lower p95 at 16.9 ms but different machine conditions. No pedestrian crossing completed on those two Phase 5 routes. The separate crossing5 browser run observed one near (1990, -176).
+
+## Phase 6 integrated measurements
+
+Edge loopback development harness at 640 by 400, automated steering and default city activity. Run node tools/corridor.mjs --route=north --profile --phase6 --solo first. Then run north and east in separate terminals with the same flags omitting --solo. Preserve previous JSONL and .memory files under separate names before repeating. Run py tools/report5.py 6 and py tools/contention.py. Median percentiles below summarize complete 30-second windows, not pooled frames.
+
+|Run|Active seconds|km / transitions|Frame p50 / p95 / p99 ms|Frames over 100 ms|Max ms|Summed working set MB|
+|---|---|---|---|---|---|---|
+|Solo north|421|2.81 / 17|17.25 / 18.05 / 18.65|1|873|943-991|
+|North|1801|11.77 / 73|16.7 / 16.8 / 17.25|10|891|847-1098|
+|East|1801|12.70 / 65|16.7 / 16.8 / 17.7|10|891|808-1200|
+
+No tile errors. North/east median tile p95 179/234 ms, peak rolling tile p95 448/742 ms. Worst full-window frame p99 24/35.3 ms. East missed both budgets. Activity median CPU p95 1.0/1.1 ms. Peaked at 104/101 calls, 394915/510940 triangles, 178/173 geometries and 42/41 textures. CDP JS heap ten-minute lows 20/19/19 and 19/25/18 MB. Windows working sets sampled every two minutes from browser process IDs can double count shared pages. No sustained rise evident. Dedicated GPU bytes, driver allocations and per-texture residency remain unknown. The endurance harness recorded 749/707 pedestrian connections and zero crossings. Crossing logic has synthetic coverage.
+
+Six north stalls overlapped east stalls. No captured long tasks or browser timer gaps above 145 ms overlapped those recorded frame stalls. A separate shared 21.55 s gap matched the Node heartbeat interruption. Both runs continued until 1801 active seconds excluding this gap. The harness awaits 700 ms to corroborate suspension, so the immediately following 749 ms sample in both traces is confounded and retained. Several coincident spikes predate that check. A solo 873 ms spike shows a second ride is unnecessary. Results are consistent with shared rendering or scheduling interruptions. Root cause remains unresolved. Use OS scheduling and GPU presentation traces on physical hardware.
+
+At 980 by 600 with Normal activity the short stationary p99 changed from 19.3 to 18.1 ms, calls 97 to 99 and tile p95 including startup 623 to 735.7 ms. Variance is high. The separate east switching profile in 6.4 measured cold p95 560 ms, warm p95 147.4 ms and frame p99 83.3 ms. These failures and the prior 907 ms stall remain release blockers.
