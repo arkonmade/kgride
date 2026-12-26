@@ -11,6 +11,7 @@ const material = new T.MeshLambertMaterial({
   vertexColors: true,
   side: T.DoubleSide,
 });
+const palette = new Map<number, T.Color>();
 export class Batch {
   ids: number[] = [];
   roof = 0;
@@ -18,9 +19,13 @@ export class Batch {
   vertices: number[] = [];
   colors: number[] = [];
   tri(color: number, ...points: number[][]) {
-    const c = new T.Color(color);
+    let c = palette.get(color);
+    if (!c) {
+      c = new T.Color(color);
+      if (palette.size < 256) palette.set(color, c);
+    }
     for (const p of points) {
-      this.vertices.push(...p);
+      this.vertices.push(p[0], p[1], p[2]);
       this.ids.push(
         color === this.roof
           ? 2

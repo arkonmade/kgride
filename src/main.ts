@@ -258,6 +258,7 @@ async function start() {
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
+    terrain.commit();
     tour.update(dt);
     mix(tour.mode === "riding", speed, distance);
     bars.visible = tour.mode === "riding" || tour.mode === "pause";

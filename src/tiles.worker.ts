@@ -48,7 +48,8 @@ self.onmessage = async ({ data }) => {
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
     const { buildings, roads, relief, barriers = [], gates = [] } = payload;
     const [x, z] = key.split("_").map((n: string) => Number(n) * 250);
-    const local = grid.slice();
+    const started = performance.now();
+    const local = grid;
     refine(local, x, z, relief);
     const height = sampler(local);
     const batch = block(
@@ -71,6 +72,7 @@ self.onmessage = async ({ data }) => {
       "color",
       "finishId",
     ].map((k) => g.attributes[k].array);
+    const paintStart = performance.now();
     const bitmap = paint(
       roads,
       x,
@@ -85,6 +87,8 @@ self.onmessage = async ({ data }) => {
       {
         key,
         hit,
+        workerMs: paintStart - started,
+        paintMs: performance.now() - paintStart,
         walls,
         garden,
         level,
