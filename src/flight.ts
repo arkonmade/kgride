@@ -13,6 +13,27 @@ export function flight(
 ) {
   const reduced = get("reduce") as HTMLInputElement;
   reduced.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  get("hint").textContent =
+    "Drag the map or pick a street. Start near the pin.";
+  const help = document.createElement("p");
+  help.className = "rideHelp";
+  help.textContent = matchMedia("(pointer: coarse)").matches
+    ? "Hold pedal to ride. Add left or right to steer."
+    : "W to pedal, A/D to steer, S to brake. Esc pauses.";
+  get("flightTools").after(help);
+  get("menu").setAttribute("role", "region");
+  get("menu").setAttribute("aria-label", "Ride settings");
+  const motion = document.createElement("input");
+  motion.type = "checkbox";
+  const label = document.createElement("label");
+  label.append(motion, " Reduce motion");
+  get("resume").before(label, help.cloneNode(true));
+  motion.onchange = () => (reduced.checked = motion.checked);
+  for (const b of Array.from(
+    document.querySelectorAll<HTMLButtonElement>("nav button[data-key]"),
+  )) {
+    b.textContent = b.getAttribute("aria-label");
+  }
   let pending = false;
   let mode = "overview",
     target: Pose = data.spawn,
@@ -29,11 +50,19 @@ export function flight(
   camera.parent!.add(pin);
   const set = (m: string) => {
     get("link").hidden = true;
+    if (m === "pause") motion.checked = reduced.checked;
+    const previous = mode;
     mode = m;
     keys.clear();
     document.body.dataset.mode = m;
     get("menu").hidden = m !== "pause";
+    get("pause").hidden = m !== "riding";
     get("flight").hidden = m === "riding" || m === "pause";
+    if (m === "pause") get("resume").focus({ preventScroll: true });
+    if (previous === "pause" || previous === "descent") {
+      if (m === "riding") get("pause").focus({ preventScroll: true });
+      if (m === "overview") get("query").focus({ preventScroll: true });
+    }
   };
   set(
     location.search.includes("bench") ||

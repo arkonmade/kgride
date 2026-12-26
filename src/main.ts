@@ -272,11 +272,15 @@ async function start() {
       "," +
       z.toFixed(2);
     link.hidden = false;
+    el("share").textContent = "Copy location";
     link.select();
     try {
       await navigator.clipboard.writeText(link.value);
+      el("share").textContent = "Link copied";
     } catch {
+      el("share").textContent = "Select and copy link";
       link.focus();
+      link.select();
     }
   };
   const map = navigation(data, terrain, tour);
@@ -416,5 +420,12 @@ async function start() {
 }
 start().catch((e) => {
   el("street").textContent = "World failed to load";
+  el("flight").hidden = false;
+  el("progress").textContent =
+    "Unable to start. Check your connection and WebGL 2 support.";
+  const retry = document.createElement("button");
+  retry.textContent = "Retry loading";
+  retry.onclick = () => location.reload();
+  el("land").replaceWith(retry);
   console.error(e);
 });

@@ -348,10 +348,73 @@ select,
 }
 
 #menu label:has(#activity) {
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:1rem;
- margin:.65rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.65rem 0;
 }
-#activity {min-height:42px}
+#activity {
+  min-height: 42px;
+}
+
+#ideas {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#ideas button {
+  font-size: 12px;
+  background: #214439;
+  color: #dbf7ac;
+  border: 1px solid #55715a;
+  padding: 7px 10px;
+}
+.rideHelp {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dceae3;
+  margin: 0.55rem 0;
+}
+#menu {
+  box-sizing: border-box;
+  max-height: 90dvh;
+  overflow: auto;
+  max-width: 94vw;
+}
+#menu select,
+#volume {
+  min-height: 42px;
+}
+#menu > label {
+  display: block;
+}
+nav button[data-key] {
+  font-size: 14px;
+  touch-action: none;
+  min-height: 48px;
+  min-width: 52px;
+  padding: 3px;
+}
+#cityNotice:not(:empty) {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102821;
+  color: white;
+  padding: 10px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+#pause[hidden] {
+  display: none;
+}
+@media (max-height: 530px) {
+  #ideas {
+    display: none;
+  }
+  .rideHelp {
+    margin: 2px 0;
+  }
+}

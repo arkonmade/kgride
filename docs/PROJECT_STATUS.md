@@ -48,3 +48,5 @@ Runtime checkpoint 361195d is the owner review build. Verify clearance, audible 
 [Phase 6.3](reports/PHASE_6_3_REPORT.md) | Connected walking and traffic refinement. Bounded traffic and walking with connected paths on eligible edges.
 
 [Phase 6.4](reports/PHASE_6_4_REPORT.md) | Performance and device compatibility. High remains default. Economy and Adaptive preserve street geometry. Light or Off controls activity independently.
+
+[Phase 6.5](reports/PHASE_6_5_REPORT.md) | Rider experience and accessibility. Riders can find Kigali Heights and BK Arena and adjust motion and graphics while paused.

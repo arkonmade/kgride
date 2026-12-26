@@ -27,6 +27,10 @@ export function activity(scene: Scene, terrain: Terrain) {
   }
   const select = document.createElement("select");
   select.id = "activity";
+  const notice = document.createElement("div");
+  notice.id = "cityNotice";
+  notice.setAttribute("role", "status");
+  document.body.append(notice);
   select.ariaLabel = "City activity";
   for (const value of ["Off", "Light", "Normal"])
     select.add(new Option(value, value));
@@ -86,6 +90,11 @@ export function activity(scene: Scene, terrain: Terrain) {
   }
   function update(dt: number, rider: Point, mode: string) {
     stats.cpu = 0;
+    const message =
+      mode === "riding" && select.value !== "Off" && !graph && retry
+        ? "City activity unavailable. Retrying..."
+        : "";
+    if (notice.textContent !== message) notice.textContent = message;
     if (mode === "pause" && select.value !== "Off") return;
     if (mode !== "riding" || select.value === "Off") {
       if (cars.length || parked.length || crowd.people.length || stats.stops)
@@ -96,7 +105,10 @@ export function activity(scene: Scene, terrain: Terrain) {
       if (!loading && performance.now() > retry) {
         loading = true;
         loadGraph()
-          .then((g) => (graph = g))
+          .then((g) => {
+            graph = g;
+            select.dataset.ready = "true";
+          })
           .catch(() => (retry = performance.now() + 5000))
           .finally(() => (loading = false));
       }

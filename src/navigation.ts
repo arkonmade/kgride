@@ -15,6 +15,28 @@ export function navigation(
     ).values(),
   ];
   for (const [, , name] of places) get("places").append(new Option(name, name));
+  query.setAttribute("aria-label", "Find a Kigali place");
+  const ideas = document.createElement("div");
+  ideas.id = "ideas";
+  for (const name of [
+    "Kigali Heights",
+    "BK Arena",
+    "Amahoro Stadium",
+    "Turkish Embassy",
+  ]) {
+    const match = places.find((p) => p[2].toLowerCase() === name.toLowerCase());
+    if (!match) continue;
+    const button = document.createElement("button");
+    button.textContent = match[2];
+    button.onclick = () => {
+      query.setCustomValidity("");
+      query.value = match[2];
+      (get("search") as HTMLFormElement).requestSubmit();
+    };
+    ideas.append(button);
+    if (ideas.children.length === 2) break;
+  }
+  get("search").after(ideas);
   const exact = new Map(places.map((p) => [p[2].toLowerCase(), p]));
   query.oninput = () => query.setCustomValidity("");
   get("search").onsubmit = (e) => {

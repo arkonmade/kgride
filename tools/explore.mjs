@@ -45,6 +45,15 @@ try {
   await shot("ride");
   await p.click("#pause");
   if (stage >= 35) {
+    if (stage >= 65 && stage < 100) {
+      assert(await p.locator("#ideas button").count());
+      await p.selectOption("#quality", "adaptive");
+      await p.keyboard.press("Escape");
+      await p.waitForSelector("body[data-mode=riding]");
+      await p.waitForTimeout(2600);
+      await p.keyboard.press("Escape");
+      await p.waitForSelector("#menu:visible");
+    }
     await p.selectOption("#quality", "low");
     await p.click("#share");
     const link = await p.inputValue("#link");

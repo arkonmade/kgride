@@ -3,7 +3,12 @@ export function input(reset: () => void) {
   const keys = new Set<string>();
   el("reset").onclick = reset;
   addEventListener("keydown", (e) => {
-    if (e.target instanceof HTMLInputElement) return;
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLSelectElement ||
+      document.body.dataset.mode !== "riding"
+    )
+      return;
     if (e.code === "KeyR") reset();
     if (e.code.startsWith("Arrow")) e.preventDefault();
     keys.add(e.code);
