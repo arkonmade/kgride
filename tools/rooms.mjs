@@ -1,4 +1,4 @@
-﻿import { preview } from "vite";
+import { preview } from "vite";
 import { WebSocketServer } from "ws";
 import { randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
@@ -78,7 +78,7 @@ function available(room) {
     [...room.values()].every((p) => Math.hypot(p[3] - x, p[4] - z) > 3),
   );
 }
-const vehicle = (v) => v === "cycle" || v === "moto";
+import { bike as vehicle, rules } from "../src/protocol.ts";
 const token = () => randomBytes(9).toString("hex").toUpperCase();
 let bytes = 0,
   messages = 0,
@@ -134,7 +134,7 @@ wss.on("connection", (ws) => {
       const online = invite === "online";
       const existing = online
         ? [...rooms].find(
-            ([, r]) => r.public && r.size < 8 && available(r),
+            ([, r]) => r.public && r.size < rules.limit && available(r),
           )?.[0]
         : invite;
       key = existing || token();
@@ -147,7 +147,7 @@ wss.on("connection", (ws) => {
       }
       room = rooms.get(key);
       if (!room) return ws.close(1008, "Room not found or expired");
-      if (room.size >= 8) return ws.close(1008, "Room full");
+      if (room.size >= rules.limit) return ws.close(1008, "Room full");
       spawn = available(room);
       if (!spawn) return ws.close(1008, "Meeting lanes busy. Try again");
       id = ++serial;

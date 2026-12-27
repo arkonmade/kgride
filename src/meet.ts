@@ -2,7 +2,7 @@ import * as T from "three";
 import { exterior } from "./exterior";
 import { vehicles } from "./vehicles";
 type Id = keyof typeof vehicles;
-type Snapshot = [number, string, Id, number, number, number, number, number];
+import type { Snapshot } from "./protocol";
 export function meet(
   scene: T.Scene,
   camera: T.PerspectiveCamera,
