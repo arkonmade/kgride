@@ -9,41 +9,69 @@ export function meet(
   height: (x: number, z: number) => number,
   join: (pose: [number, number, number], id: Id) => void,
 ) {
+  const query = new URLSearchParams(location.search);
   const panel = document.createElement("dialog");
   panel.id = "meet";
-  const invite = location.hash.slice(1);
-  panel.innerHTML =
-    '<form><h2>KG 2 · Free roam</h2><label>Guest name <input required maxlength="14" pattern="[A-Za-z0-9][A-Za-z0-9 _\\-]{0,13}" value="Rider"></label><select aria-label="Ride"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option></select><button>' +
-    (invite ? "Join room" : "Start room") +
-    "</button><p>Use a nickname. Keep the invite private.</p></form>";
+  const kind = location.hash ? "join" : query.get("meet") || "private";
+  const joining = kind === "join",
+    online = kind === "online";
+  panel.innerHTML = `<form><small>KGRIDE / KG 2 AVENUE</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
+ <label>Nickname<input id="alias" required maxlength="14" value="Rider"></label>
+ <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option></select></label>
+ ${joining ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>' : online ? "<p>Join the local public session. Traffic is off.</p>" : '<label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>'}
+ <p role="alert" id="notice"></p><button id="connect">${joining ? "Join Room" : online ? "Play Online" : "Create room"}</button><a href="/">Back to game</a></form>`;
   const bar = document.createElement("div");
   bar.id = "online";
-  const state = document.createElement("b"),
-    link = document.createElement("button"),
-    field = document.createElement("input");
-  link.textContent = "Invite";
-  field.readOnly = true;
-  field.hidden = true;
-  field.ariaLabel = "Private invitation";
-  bar.append(state, link, field);
-  document.body.append(panel, bar);
-  link.onclick = async () => {
-    field.hidden = !field.hidden;
-    if (!field.hidden) {
-      field.select();
-      try {
-        await navigator.clipboard.writeText(field.value);
-        link.textContent = "Copied";
-      } catch {
-        link.textContent = "Copy link";
-      }
+  bar.hidden = true;
+  bar.innerHTML =
+    '<b role="status"></b><button id="peopleBtn">Players</button><button id="inviteBtn">Invite</button><div id="guide" hidden><span></span><button aria-label="Cancel tracking">×</button></div>';
+  const list = document.createElement("dialog");
+  list.id = "roster";
+  list.innerHTML =
+    '<button id="closeRoster">Close</button><h2>Players</h2><section id="rows"></section><button id="returnPoint">Return to Meeting Point</button><a href="/">Leave room</a>';
+  const share = document.createElement("dialog");
+  share.id = "shareRoom";
+  share.innerHTML =
+    '<h2>Invite a friend</h2><p id="network"></p><input readonly aria-label="Invitation link"><p>Room code <strong></strong></p><button id="copyRoom">Copy invitation</button><button id="closeShare">Done</button>';
+  document.body.append(panel, bar, list, share);
+  const el = (id: string) => document.getElementById(id)!;
+  const field = share.querySelector("input")!,
+    code = panel.querySelector<HTMLInputElement>("#code"),
+    notice = el("notice"),
+    guide = el("guide");
+  if (code) code.value = location.hash.slice(1);
+  const form = panel.querySelector("form")!,
+    button = form.querySelector("button")!,
+    state = bar.querySelector("b")!;
+  const choice = panel.querySelector("select")!;
+  let target = -1,
+    returning = false,
+    connected = false,
+    lastUI = 0;
+  const clear = () => {
+    target = -1;
+    guide.hidden = true;
+  };
+  guide.querySelector("button")!.onclick = clear;
+  el("peopleBtn").onclick = () => list.showModal();
+  el("closeRoster").onclick = () => list.close();
+  el("inviteBtn").onclick = () => share.showModal();
+  el("closeShare").onclick = () => share.close();
+  el("copyRoom").onclick = async () => {
+    field.select();
+    try {
+      await navigator.clipboard.writeText(field.value);
+      el("copyRoom").textContent = "Copied";
+    } catch {
+      el("copyRoom").textContent = "Select and copy above";
     }
   };
+  for (const dialog of [panel, list, share]) dialog.className = "social";
   panel.oncancel = (e) => e.preventDefault();
   panel.showModal();
   const peers = new Map<number, ReturnType<typeof create>>();
   function create(s: Snapshot) {
-    const model = exterior(vehicles[s[2]]),
+    const model = exterior(vehicles[s[2]], true),
       label = document.createElement("div");
     label.className = "guest";
     label.textContent = s[1] + " #" + s[0];
@@ -64,55 +92,241 @@ export function meet(
   let socket: WebSocket | undefined,
     self = -1,
     last = 0;
-  const form = panel.querySelector("form")!;
+  const rows = el("rows");
+  const user = panel.querySelector<HTMLInputElement>("#alias")!;
+  let activeKey = "",
+    kindLabel = "",
+    ownVehicle: Id = "cycle";
+  function home() {
+    if (!connected || returning) return;
+    returning = true;
+    window.setTimeout(() => (returning = false), 1500);
+    socket!.send('["return"]');
+    list.close();
+  }
+  el("returnPoint").onclick = home;
+  function updateRows(snapshot: Snapshot[]) {
+    for (const node of Array.from(rows.children))
+      if (
+        !snapshot.some((s) => String(s[0]) === (node as HTMLElement).dataset.id)
+      )
+        node.remove();
+    for (const [id, name, v] of snapshot) {
+      let row = rows.querySelector<HTMLElement>('[data-id="' + id + '"]');
+      if (!row) {
+        row = document.createElement("div");
+        row.dataset.id = String(id);
+        row.innerHTML = "<b></b><small></small>";
+        if (id !== self) {
+          const locate = document.createElement("button");
+          locate.textContent = "Locate";
+          locate.setAttribute("aria-label", "Locate " + name + " #" + id);
+          locate.onclick = () => {
+            target = id;
+            list.close();
+            lastUI = 0;
+          };
+          row.append(locate);
+        }
+        rows.append(row);
+      }
+      row.querySelector("b")!.textContent =
+        name +
+        " #" +
+        id +
+        (id === self ? " (you)" : "") +
+        " / " +
+        vehicles[v].name;
+      if (id === self) row.querySelector("small")!.textContent = "Online · 0 m";
+    }
+  }
   form.onsubmit = (e) => {
     e.preventDefault();
-    panel.close();
-    state.textContent = "Connecting";
-    const ws = (socket = new WebSocket("ws://" + location.host + "/meet"));
+    if (button.disabled) return;
+    let invite = code?.value.trim() || "";
+    if (!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(user.value.trim())) {
+      notice.textContent =
+        "Use 1–14 letters, digits, spaces, hyphens or underscores. Start with a letter or digit.";
+      return;
+    }
+    if (joining) {
+      if (invite.includes("://")) {
+        try {
+          const url = new URL(invite);
+          invite = url.hash.slice(1);
+          if (
+            url.port !== "4182" ||
+            url.protocol !== "http:" ||
+            !url.searchParams.has("meet")
+          )
+            invite = "";
+        } catch {
+          invite = "";
+        }
+      }
+      invite = invite.toUpperCase();
+      if (!/^[A-F0-9]{18}$/.test(invite)) {
+        notice.textContent =
+          "Invalid invitation. Paste the full link or 18-character code.";
+        return;
+      }
+    }
+    const request = activeKey || (online ? "online" : invite);
+    notice.textContent = activeKey ? "Reconnecting…" : "Connecting…";
+    button.disabled = true;
+    const ws = (socket = new WebSocket(
+      "ws://" + location.hostname + ":4182/meet",
+    ));
+    let failure = "",
+      welcomed = false;
+    const fail = (message: string) => {
+      failure = message;
+      ws.close();
+    };
+    const timer = setTimeout(
+      () => fail("Server unreachable. Check Wi-Fi and the room server."),
+      10000,
+    );
     ws.onopen = () =>
       ws.send(
         JSON.stringify([
-          invite,
-          form.querySelector("input")!.value,
-          form.querySelector("select")!.value,
+          request,
+          user.value.trim(),
+          choice.value,
+          !!panel.querySelector<HTMLInputElement>("#traffic")?.checked,
         ]),
       );
     ws.onmessage = (e) => {
       const data = JSON.parse(e.data);
       if (!Array.isArray(data)) {
+        if (data.busy) {
+          returning = false;
+          state.textContent = "Meeting lanes busy · try again";
+          return;
+        }
+        if (data.returned) {
+          join(data.returned, ownVehicle);
+          returning = false;
+          return;
+        }
+        if (
+          (request && request !== "online" && request !== data.key) ||
+          (online && !data.online)
+        ) {
+          fail("Different session. Check the room code.");
+          return;
+        }
+        clearTimeout(timer);
         self = data.id;
-        field.value = location.origin + "/?meet&ride&activity=off#" + data.key;
-        join(data.spawn, form.querySelector("select")!.value as Id);
+        activeKey = data.key;
+        kindLabel = data.online ? "Public" : "Private";
+        const host = data.lan;
+        field.value = host
+          ? "http://" + host + ":4182/?meet=join#" + activeKey
+          : "";
+        field.hidden = !host;
+        el("copyRoom").hidden = !host;
+        el("network").textContent = host
+          ? "Same Wi-Fi only. Compare the first six code characters."
+          : "Same computer only. Join with this code. Restart with --lan for phones.";
+        share.querySelector("strong")!.textContent = activeKey;
+        const ai = el("activity") as HTMLSelectElement;
+        ai.value = data.ai ? "Normal" : "Off";
+        ai.disabled = true;
+        ai.dispatchEvent(new Event("change"));
+        ownVehicle = choice.value as Id;
+        join(data.spawn, ownVehicle);
+        welcomed = true;
+        connected = true;
+        panel.close();
+        bar.hidden = false;
+        state.textContent = "Connected · waiting for roster";
         return;
       }
-      const rows = data as Snapshot[];
-      state.textContent = rows.length + " online · #" + self;
+      const snapshot = data as Snapshot[];
+      const me = snapshot.find((row) => row[0] === self);
+      if (!me || !welcomed) {
+        fail("Different session. Rejoin from the invitation.");
+        return;
+      }
+      const text =
+        kindLabel +
+        " " +
+        activeKey.slice(0, 6) +
+        " · " +
+        me[1] +
+        " · " +
+        snapshot.length +
+        " online";
+      const message =
+        text + (snapshot.length === 1 ? " / Alone? Compare codes" : "");
+      if (state.textContent !== message) state.textContent = message;
       for (const id of peers.keys())
-        if (!rows.some((row) => row[0] === id)) remove(id);
-      for (const row of rows) {
+        if (!snapshot.some((row) => row[0] === id)) {
+          remove(id);
+          if (target === id) clear();
+        }
+      for (const row of snapshot) {
         const id = row[0];
         if (id === self) continue;
-        if (peers.get(id)?.s[2] !== row[2] && peers.has(id)) remove(id);
+        if (peers.has(id) && peers.get(id)!.s[2] !== row[2]) remove(id);
         if (!peers.has(id)) peers.set(id, create(row));
         peers.get(id)!.s = row;
       }
+      if (
+        list.open ||
+        rows.children.length !== snapshot.length ||
+        snapshot.some(
+          (row) => !rows.querySelector('[data-id="' + row[0] + '"]'),
+        )
+      )
+        updateRows(snapshot);
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
+      clearTimeout(timer);
+      connected = returning = false;
+      button.disabled = false;
+      clear();
       for (const id of peers.keys()) remove(id);
-      state.textContent = "Offline · reload to retry";
-      link.hidden = field.hidden = true;
+      rows.replaceChildren();
+      bar.hidden = true;
+      list.close();
+      share.close();
+      notice.textContent =
+        (welcomed ? "Disconnected · " : "Connection failed · ") +
+        (failure ||
+          e.reason ||
+          (welcomed
+            ? "Connection interrupted."
+            : "Room server unreachable. Check Wi-Fi and port 4182."));
+      button.textContent = activeKey ? "Reconnect" : "Retry";
+      if (!panel.open) panel.showModal();
     };
   };
+  addEventListener("hashchange", () => {
+    if (location.hash.slice(1) !== activeKey) location.reload();
+  });
   addEventListener("pagehide", () => socket?.close());
   return {
+    home,
+    get active() {
+      return connected && !returning;
+    },
     draw(c: CanvasRenderingContext2D, X: number, Z: number) {
-      for (const { x, z } of peers.values()) {
+      const hx = -129.55 - X,
+        hz = 22.365 - Z,
+        k = Math.min(1, 142 / Math.hypot(hx, hz));
+      c.fillStyle = "#57dfdc";
+      c.fillRect(171 + hx * k, 171 + hz * k, 18, 18);
+      c.strokeStyle = "#092224";
+      c.lineWidth = 3;
+      c.strokeRect(171 + hx * k, 171 + hz * k, 18, 18);
+      for (const [uid, { x, z }] of peers) {
         c.beginPath();
         const radius = Math.hypot(x - X, z - Z);
         const scale = Math.min(144, Math.max(radius, 34)) / (radius || 1);
         c.arc(180 + (x - X) * scale, 180 + (z - Z) * scale, 9, 0, Math.PI * 2);
-        c.fillStyle = "#fa46da";
+        c.fillStyle = uid === target ? "#ffe572" : "#fa46da";
         c.fill();
         c.strokeStyle = "white";
         c.lineWidth = 2;
@@ -128,7 +342,41 @@ export function meet(
       steering: number,
       lean: number,
     ) {
+      if (!connected || returning) return;
+      ownVehicle = id;
       const now = performance.now();
+      if (now - lastUI > 110) {
+        lastUI = now;
+        for (const [uid, p] of peers) {
+          const dx = p.x - x,
+            dz = p.z - z,
+            meters = Math.round(Math.hypot(dx, dz));
+          const detail = rows.querySelector('[data-id="' + uid + '"] small');
+          if (detail) detail.textContent = "Online · " + meters + " m";
+          p.label.classList.toggle("selected", uid === target);
+          if (uid === target) {
+            guide.hidden = false;
+            const angle = Math.atan2(dx, -dz) + yaw;
+            const sector = Math.round((angle * 4) / Math.PI);
+            const dir = [
+              "↑ Ahead",
+              "↗ Ahead right",
+              "→ Right",
+              "↘ Back right",
+              "↓ Behind",
+              "↙ Back left",
+              "← Left",
+              "↖ Ahead left",
+            ][((sector % 8) + 8) % 8];
+            guide.querySelector("span")!.textContent =
+              p.s[1] +
+              " · " +
+              meters +
+              " m · " +
+              (meters < 4 ? "Together" : dir);
+          }
+        }
+      }
       if (
         socket?.readyState === 1 &&
         self >= 0 &&
@@ -144,7 +392,10 @@ export function meet(
         );
       }
       camera.updateMatrixWorld();
-      for (const p of peers.values()) {
+      const placed: number[][] = [];
+      for (const p of [...peers.values()].sort(
+        (a, b) => Number(b.s[0] === target) - Number(a.s[0] === target),
+      )) {
         const [, , , u, v, a, turn, roll] = p.s;
         const t =
           Math.hypot(u - p.x, v - p.z) > 10 ? 1 : 1 - Math.exp(-dt * 15);
@@ -174,6 +425,17 @@ export function meet(
           Math.abs(point.x) > 1 ||
           Math.abs(point.y) > 1 ||
           Math.abs(point.z) > 1;
+        if (!p.label.hidden) {
+          if (
+            placed.some(
+              ([x, y]) =>
+                Math.abs(x - point.x) * innerWidth < 220 &&
+                Math.abs(y - point.y) * innerHeight < 50,
+            )
+          )
+            p.label.hidden = true;
+          else placed.push([point.x, point.y]);
+        }
         p.label.style.left = (1 + point.x) * 50 + "%";
         p.label.style.top = (1 - point.y) * 50 + "%";
         p.label.dataset.x = p.x.toFixed(2);

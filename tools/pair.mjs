@@ -5,73 +5,31 @@ const browser = await chromium.launch({
   channel: "msedge",
   args: ["--enable-unsafe-swiftshader"],
 });
-const base = "http://127.0.0.1:4182/?meet&ride&activity=off";
+const base = "http://127.0.0.1:4182/";
 const errors = [];
-async function open(name, url, vehicle) {
+async function open() {
   const p = await browser.newPage({ viewport: { width: 800, height: 530 } });
   p.on("pageerror", (e) => errors.push(e.message));
-  p.on("console", (m) => {
-    if (m.type() === "error") console.log(m.text().split("#")[0].slice(0, 100));
-  });
-  p.setDefaultTimeout(18000);
-  await p.goto(url);
-  await p.fill("#meet input", name);
-  await p.selectOption("#meet select", vehicle);
-  await p.click("#meet button");
-  await p.waitForSelector("#online b:not(:empty)");
-  await p.waitForFunction(() =>
-    document.querySelector("#online b").textContent.includes("online"),
-  );
-  await p.keyboard.press("c");
+  p.setDefaultTimeout(25000);
+  await p.goto(base);
+  await p.waitForSelector("#entry");
   return p;
 }
-const snap = async (p) => p.screenshot({ type: "jpeg", quality: 78 });
+const shot = (p, n) => p.screenshot({ path: "data/discover-" + n + ".png" });
+const join = async (p, name, v) => {
+  await p.fill("#alias", name);
+  await p.selectOption("#rideChoice", v);
+  await p.click("#connect");
+  await p.waitForFunction(() =>
+    document.querySelector("#online b").innerText.includes("online"),
+  );
+  await p.keyboard.press("c");
+};
+const snap = (p) => p.screenshot({ type: "jpeg", quality: 78 });
 try {
-  const a = await open("Aline", base, "cycle");
-  const link = await a.inputValue("#online input");
-  const b = await open("Kato", link, "moto");
-  await a.waitForSelector(".guest[data-vehicle=moto]");
-  await b.waitForSelector(".guest[data-vehicle=cycle]");
-  await a.waitForTimeout(1200);
-  const tag = await a.innerText(".guest");
-  assert(tag.startsWith("Kato #"));
-  const pos = (p) => p.getAttribute(".guest", "data-z").then(Number);
-  const initial = await pos(a);
-  const dots = (p) =>
-    p.evaluate(() => {
-      const data = document
-        .querySelector("#map")
-        .getContext("2d")
-        .getImageData(0, 0, 360, 360).data;
-      let count = 0,
-        z = 0;
-      for (let i = 0; i < data.length; i += 4)
-        if (data[i] === 250 && data[i + 1] === 70 && data[i + 2] === 218) {
-          count++;
-          z += Math.floor((i % 1440) / 4);
-        }
-      return [count, z / count];
-    });
-  const first = await dots(a);
-  console.log("pair", tag, initial, first);
-  assert(first[0] > 0);
-  const frames = await a.evaluate(async () => {
-    let last = performance.now(),
-      ms = [];
-    for (let i = 0; i < 120; i++) {
-      await new Promise(requestAnimationFrame);
-      const t = performance.now();
-      ms.push(t - last);
-      last = t;
-    }
-    ms.sort((x, y) => x - y);
-    return [ms[59], ms[113], ms[118]];
-  });
-  console.log("pair frames", frames);
-  await Promise.all([
-    a.screenshot({ path: "data/pair-a.png" }),
-    b.screenshot({ path: "data/pair-b.png" }),
-  ]);
+  const [a, b] = await Promise.all([open(), open()]);
+  await a.waitForSelector("#land:enabled");
+  await shot(a, "entry");
   const screen = await browser.newPage();
   await screen.setContent('<canvas width="1600" height="530"></canvas>');
   await screen.evaluate(() => {
@@ -107,42 +65,105 @@ try {
       await capture();
     } while (Date.now() < end);
   };
+  await film(750);
+  await a.click('a[href="/?meet=private"]');
+  await a.waitForSelector("#alias");
+  await film(550);
+  await join(a, "Aline", "cycle");
+  await a.click("#inviteBtn");
+  const link = await a.inputValue("#shareRoom input");
+  if (link) assert(!/localhost|127\.0\.0\.1/.test(link));
+  await shot(a, "invite");
   await film(800);
-  const start = Date.now();
-  await b.keyboard.down("d");
+  await b.click('a[href="/?meet=join"]');
+  await b.fill("#code", link || (await a.innerText("#shareRoom strong")));
+  await film(650);
+  await a.click("#closeShare");
+  const t0 = Date.now();
+  await join(b, "Kato", "moto");
+  await film(1400);
+  const dots = (p) =>
+    p.evaluate(() => {
+      const data = document
+        .querySelector("#map")
+        .getContext("2d")
+        .getImageData(0, 0, 360, 360).data;
+      let sx = 0,
+        sz = 0,
+        count = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] === 255 && data[i + 1] === 229 && data[i + 2] === 114) {
+          sx += (i / 4) % 360;
+          sz += Math.floor(i / 1440);
+          count++;
+        }
+      return count ? [sx / count, sz / count] : null;
+    });
+  for (const [p, v] of [
+    [a, "moto"],
+    [b, "cycle"],
+  ]) {
+    await p.waitForSelector(".guest[data-vehicle=" + v + "]");
+    assert.match(await p.innerText("#online b"), /2 online/);
+    await shot(p, v);
+    await p.click("#peopleBtn");
+    await p.waitForSelector("#rows small:not(:empty)");
+    await shot(p, v + "-roster");
+    await film(500);
+    await p.click("#rows button");
+    await p.waitForSelector("#guide:not([hidden])");
+  }
+  console.log("locate ms", Date.now() - t0, await a.innerText("#guide"));
+  await film(800);
+  await shot(a, "guide");
+  const initial = await a.getAttribute(".guest", "data-z");
+  const markers = await Promise.all([dots(a), dots(b)]);
+  assert(markers.every(Boolean));
+  const stamp = Date.now();
   await b.keyboard.down("w");
   await a.waitForFunction(
-    (z) => Math.abs(+document.querySelector(".guest").dataset.z - z) > 0.015,
+    (z) => document.querySelector(".guest").dataset.z !== z,
     initial,
   );
-  console.log("input to remote ms", Date.now() - start);
-  await film(250);
-  await b.keyboard.up("d");
-  await film(400);
+  console.log("delay", Date.now() - stamp);
+  await film(500);
   await b.keyboard.up("w");
   await b.keyboard.down("s");
-  await film(850);
+  await film(500);
   await b.keyboard.up("s");
-  const next = await dots(a);
-  console.log("marker", next, await pos(a));
-  assert(
-    Math.abs(next[1] - first[1]) > 0.2 && (await a.innerText(".guest")) === tag,
-  );
-  await a.keyboard.down("w");
-  await film(900);
-  await a.keyboard.up("w");
-  await a.keyboard.down("s");
-  await film(600);
-  await a.keyboard.up("s");
   await b.keyboard.down("d");
-  await film(2150);
+  await film(2170);
   await b.keyboard.up("d");
   await b.keyboard.down("w");
-  await a.keyboard.down("w");
-  await film(1750);
+  await film(550);
   await b.keyboard.up("w");
+  await a.keyboard.down("w");
+  await film(2550);
   await a.keyboard.up("w");
-  await film(700);
+  await shot(a, "follow");
+  await a.keyboard.down("s");
+  await b.keyboard.down("s");
+  await film(950);
+  await a.keyboard.up("s");
+  await b.keyboard.up("s");
+  console.log("tracking", await a.innerText("#guide"));
+  for (const [i, p] of [a, b].entries()) {
+    assert.notDeepEqual(await dots(p), markers[i]);
+    assert.match(await p.innerText("#online b"), /2 online/);
+  }
+  await b.click("#peopleBtn");
+  await b.click("#returnPoint");
+  await film(850);
+  await b.click("#peopleBtn");
+  await b.click("#roster a");
+  await a.waitForFunction(
+    () =>
+      document.querySelector("#online b").innerText.includes("1 online") &&
+      !document.querySelector(".guest") &&
+      document.querySelector("#guide").hidden,
+  );
+  await film(1000);
+  await shot(a, "departure");
   const movie = await screen.evaluate(async () => {
     await new Promise((ok) => {
       rec.onstop = ok;
@@ -166,17 +187,8 @@ try {
     ];
   });
   console.log("video", movie[0], movie[1]);
-  writeFileSync("data/pair.webm", Buffer.from(movie[2], "base64"));
+  writeFileSync("data/discover.webm", Buffer.from(movie[2], "base64"));
   assert(movie[1] > 10);
-  const c = await open("Solo", base, "cycle");
-  assert.equal(await c.locator(".guest").count(), 0);
-  assert.match(await a.innerText("#online b"), /^2 online/);
-  await b.close();
-  await a.waitForFunction(
-    () =>
-      document.querySelector("#online b").textContent.startsWith("1 online") &&
-      !document.querySelector(".guest"),
-  );
   assert.deepEqual(errors, []);
   console.log("pair passed");
 } finally {

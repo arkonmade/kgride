@@ -15,7 +15,7 @@ const material = new T.MeshStandardMaterial({
   metalness: 0.17,
 });
 // Batch painted parts by moving joint, with local coordinates in metres.
-function batch(parent: T.Group) {
+function batch(parent: T.Group, remote: boolean) {
   const shapes: T.BufferGeometry[] = [];
   function add(shape: T.BufferGeometry, c: number) {
     const g = shape.index ? shape.toNonIndexed() : shape;
@@ -29,7 +29,7 @@ function batch(parent: T.Group) {
   }
   function oval(p: P, size: P, c: number, tilt = 0) {
     add(
-      new T.SphereGeometry(1, 18, 12)
+      new T.SphereGeometry(1, remote ? 10 : 18, remote ? 7 : 12)
         .scale(...size)
         .rotateX(tilt)
         .translate(...p),
@@ -40,7 +40,7 @@ function batch(parent: T.Group) {
     const dir = v(b).sub(v(a)),
       mid = v(a).lerp(v(b), 0.5);
     add(
-      new T.CylinderGeometry(end, r, dir.length(), 12)
+      new T.CylinderGeometry(end, r, dir.length(), remote ? 7 : 12)
         .applyQuaternion(
           new T.Quaternion().setFromUnitVectors(
             new T.Vector3(0, 1, 0),
@@ -53,7 +53,9 @@ function batch(parent: T.Group) {
   }
   function ring(p: P, r: number, w: number, c: number) {
     add(
-      new T.TorusGeometry(r, w, 10, 48).rotateY(Math.PI / 2).translate(...p),
+      new T.TorusGeometry(r, w, remote ? 6 : 10, remote ? 28 : 48)
+        .rotateY(Math.PI / 2)
+        .translate(...p),
       c,
     );
   }
@@ -64,7 +66,7 @@ function batch(parent: T.Group) {
   }
   return { oval, rod, ring, finish, add };
 }
-export function exterior(d: Vehicle) {
+export function exterior(d: Vehicle, remote = false) {
   const motor = d.id === "moto",
     paint = motor ? 0xf04726 : 0x19cab1,
     jacket = motor ? 0x28466b : 0xffb224;
@@ -74,16 +76,16 @@ export function exterior(d: Vehicle) {
     wheels: T.Group[] = [];
   root.add(body);
   body.add(fork);
-  const { oval, rod, ring, finish } = batch(body);
+  const { oval, rod, ring, finish } = batch(body, remote);
   const r = d.radius,
     l = d.axle / 2,
     w = motor ? 0.072 : 0.024,
     seat: P = [...d.seat];
   fork.position.z = -l;
-  const front = batch(fork);
+  const front = batch(fork, remote);
   for (const s of [-1, 1]) {
     const wheel = new T.Group(),
-      b = batch(wheel);
+      b = batch(wheel, remote);
     wheels.push(wheel);
     (s < 0 ? fork : body).add(wheel);
     wheel.position.set(0, r, s < 0 ? 0 : l);
@@ -208,7 +210,7 @@ export function exterior(d: Vehicle) {
       hip: P = [x, y + 0.093, 0.12];
     function limb(radius: number, c: number) {
       const g = new T.Group(),
-        b = batch(g);
+        b = batch(g, remote);
       body.add(g);
       b.rod([0, 0, 0], [0, 1, 0], radius, c, radius * 0.77);
       b.finish();
@@ -225,7 +227,7 @@ export function exterior(d: Vehicle) {
     const thigh = limb(0.087, black),
       shin = limb(0.063, motor ? 0x293547 : 0x774635);
     const foot = new T.Group(),
-      shoe = batch(foot);
+      shoe = batch(foot, remote);
     body.add(foot);
     shoe.oval([0, 0, -0.047], [0.061, 0.058, 0.133], black);
     shoe.oval([0, -0.043, -0.047], [0.062, 0.018, 0.134], cream);

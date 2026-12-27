@@ -168,6 +168,10 @@ async function start() {
   if (import.meta.env.DEV && window.location.search.includes("bench"))
     Object.assign(window, {
       rideTest: {
+        surface: (x: number, z: number) => ({
+          y: height(x, z),
+          blocked: blocked(x, z),
+        }),
         visit(a: number, b: number, heading?: number) {
           if (heading !== undefined) {
             yaw = heading;
@@ -239,7 +243,11 @@ async function start() {
     steering = lean = speed = distance = next = 0;
     keys.clear();
   }
-  const { keys, held } = input(reset);
+  function restart() {
+    if (room) room.home();
+    else reset();
+  }
+  const { keys, held } = input(restart);
   const player = garage(
     renderer,
     scene,
@@ -260,7 +268,7 @@ async function start() {
     keys,
   );
   el("restart").onclick = () => {
-    reset();
+    restart();
     el("resume").click();
   };
   const quality = el("quality") as HTMLSelectElement;
@@ -338,6 +346,18 @@ async function start() {
   if (room) {
     el("overview").hidden = true;
     el("share").hidden = true;
+  } else {
+    const solo = document.createElement("div");
+    solo.id = "soloTag";
+    solo.textContent = "Solo";
+    document.body.append(solo);
+    const links = document.createElement("div");
+    links.id = "entry";
+    links.innerHTML =
+      '<a href="/?meet=online">Play Online</a><a href="/?meet=private">Create Private Room</a><a href="/?meet=join">Join Room</a>';
+    el("flight").querySelector("h1")!.after(links);
+    el("land").textContent = "Play Solo";
+    links.prepend(el("land"));
   }
   const map = navigation(data, terrain, tour, drill, room);
   const mix = sound();
@@ -425,6 +445,10 @@ async function start() {
     if (tour.mode === "riding") {
       drill?.update(x, z, speed);
       stream(x, z, yaw, speed);
+      if (room && !room.active) {
+        speed = 0;
+        keys.clear();
+      }
       const state = advance(
         { x, z, yaw, speed, distance, steering, lean },
         player.vehicle,
