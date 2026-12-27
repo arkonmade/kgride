@@ -2,6 +2,7 @@
 import { city } from "./city";
 import { activity } from "./activity";
 import { sound } from "./sound";
+import { practice } from "./practice";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
 import { advance } from "./handling";
@@ -200,7 +201,20 @@ async function start() {
     });
   let steering = 0,
     lean = 0;
+  const drill = new URLSearchParams(location.search).has("practice")
+    ? practice()
+    : undefined;
   let startPose = data.spawn;
+  if (drill) {
+    startPose = [-129.55, 22.365, 0.12];
+    [x, z, yaw] = startPose;
+    const cone = new T.Mesh(
+      new T.ConeGeometry(0.32, 0.95, 16),
+      new T.MeshStandardMaterial({ color: 0xff5410 }),
+    );
+    cone.position.set(-173, height(-173, -71) + 0.47, -71);
+    scene.add(cone);
+  }
   if (import.meta.env.DEV && location.search.includes("bench")) {
     const key = new URLSearchParams(location.search).get("arena");
     const poses: Record<string, typeof startPose> = {
@@ -218,6 +232,7 @@ async function start() {
     }
   }
   function reset() {
+    drill?.reset();
     cityLife.clear();
     [x, z, yaw] = startPose;
     view.reset();
@@ -313,7 +328,7 @@ async function start() {
       link.select();
     }
   };
-  const map = navigation(data, terrain, tour);
+  const map = navigation(data, terrain, tour, drill);
   const mix = sound();
   const monitor = diagnostics(renderer, status, cityLife.stats);
   function updateLocation() {
@@ -397,6 +412,7 @@ async function start() {
     if (tour.mode !== "riding") player.idle(tour.mode, speed);
     if (tour.mode !== "pause") bars.visible = tour.mode === "riding";
     if (tour.mode === "riding") {
+      drill?.update(x, z, speed);
       stream(x, z, yaw, speed);
       const state = advance(
         { x, z, yaw, speed, distance, steering, lean },

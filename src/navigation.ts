@@ -5,6 +5,7 @@ export function navigation(
   data: MapData,
   terrain: ReturnType<typeof world>,
   tour: ReturnType<typeof flight>,
+  drill?: ReturnType<typeof import("./practice").practice>,
 ) {
   const map = get("map") as HTMLCanvasElement,
     c = map.getContext("2d")!;
@@ -105,6 +106,7 @@ export function navigation(
       c.arc(a, b, compact ? 9 : 6, 0, 7);
       c.fill();
     }
+    drill?.draw(c);
     c.restore();
     c.fillStyle = "white";
     c.strokeStyle = "#102b30";

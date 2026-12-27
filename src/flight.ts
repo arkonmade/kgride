@@ -77,7 +77,8 @@ export function flight(
     }
   };
   set(
-    location.search.includes("bench") ||
+    new URLSearchParams(location.search).has("practice") ||
+      location.search.includes("bench") ||
       new URLSearchParams(location.search).has("ride")
       ? "riding"
       : "overview",

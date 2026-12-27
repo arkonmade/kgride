@@ -9,7 +9,7 @@ export function input(reset: () => void) {
       document.body.dataset.mode !== "riding"
     )
       return;
-    if (e.code === "KeyR") reset();
+    if (e.code === "KeyR" && !e.repeat) reset();
     if (e.code.startsWith("Arrow")) e.preventDefault();
     keys.add(e.code);
   });
@@ -19,6 +19,7 @@ export function input(reset: () => void) {
     const key = b.dataset.key!;
     b.onpointerdown = (e) => {
       b.setPointerCapture(e.pointerId);
+      e.preventDefault();
       keys.add(key);
     };
     b.onpointerup =
