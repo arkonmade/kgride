@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => ({
       },
       configureServer(server) {
         for (const route of [
+          "/experiments",
+          "/data/capture692",
+          "/data/capture693",
+          "/data/geo691",
+          "/public/sample-reference-images",
           "/kg-review-images",
           "/public/kg-review-images",
           "/sample-reference-images",

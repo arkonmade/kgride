@@ -1,20 +1,6 @@
-# KGRide · Arkon Studio
+# KGRide | Arkon Studio
 
-## Approved seven-phase roadmap (locked)
-
-1. Phase 1 — Geographical Prototype
-2. Phase 2 — Visual Fidelity and Engine Maturation
-3. Phase 3 — Landmarks and Immersive Gameplay
-4. Phase 4 — Expanded Kigali Coverage
-5. Phase 5 — Traffic, Pedestrians and City Activity
-6. Phase 6 — Performance and Public Beta
-7. Phase 7 — Commercial Launch
-
-Phases 1 through 3 are accepted. Phase 4 is conditionally accepted at 25 square kilometres. Cold startup and switching stalls remain open. Downtown and expansion are deferred. Phase 5 is conditionally accepted at a6c93b7 with unresolved visual, simulation and performance debt. Phase 6 is authorized. Phase 7 requires separate approval.
-
-The owner must approve any renaming, reordering, removal or introduction of major phases and advancement to the next major phase. Subphases and technical tasks are allowed within approved phases. Preserve geographical accuracy, performance and existing functionality. Create local Git checkpoints after verified milestones. No GitHub push or deployment without approval. Bike NYC remains the technical and visual benchmark. KGRide remains an independently developed product of Arkon Studio.
-
-ROADMAP.md contains the authoritative approved sequence and status.
+Follow the eight phases in ROADMAP.md. Phase 1 and the limited two-vehicle Phase 2 slice await owner review. Require owner approval for advancement or major changes. Gameplay and social driving lead. Photography and architectural benchmarks no longer gate development. Preserve the 400 tiles, historical reports, releases and private imagery exclusions. No paid services or third-party contact without permission.
 
 Develop locally. Obtain explicit approval before pushing to GitHub or publishing.
 Keep the simulator independent. Bike NYC and its offline mirror are references for rider experience only. Do not copy their code, models or other assets.
