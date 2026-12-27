@@ -1,84 +1,109 @@
-import { chromium } from "playwright-core";
-import { writeFileSync } from "node:fs";
-import assert from "node:assert/strict";
-const prefix = process.argv[2] || "after69";
-const b = await chromium.launch({
-  channel: "msedge",
-  args: ["--enable-unsafe-swiftshader"],
-});
-try {
-  const p = await b.newPage({ viewport: { width: 1280, height: 768 } });
-  const errors = [];
-  p.on("pageerror", (e) => errors.push(e.message));
-  p.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text().slice(0, 500));
-  });
-  const url = "http://127.0.0.1:5173/?bench&arena=street";
-  await p.goto(url);
-  const ready = () => p.waitForFunction(() => window.rideTest?.stats().ready);
-  await ready();
-  const cold = await p.evaluate(() => performance.now());
-  const rows = [];
-  for (const [key, x, z, yaw] of [
-    ["street", 3426.98, -309.28, -2.59],
-    ["avenue", 3456.99, -334.62, 2.33],
-    ["gate", 3440, -256, -2.15],
-    ["stadium", 3290, -154, -2.55],
-    ["shops", 3386, -271, 0.67],
-    ["approach", 3330, -208, -1.52],
-  ]) {
-    await p.evaluate((a) => window.rideTest.visit(...a), [x, z, yaw]);
-    await ready();
-    await p.waitForTimeout(2300);
-    const row = await p.evaluate(
-      async (ms) => {
-        const times = [],
-          cpu = [];
-        let last;
-        const start = performance.now();
-        await new Promise((resolve) =>
-          requestAnimationFrame(function frame(t) {
-            if (last) times.push(t - last);
-            last = t;
-            cpu.push(window.rideTest.stats().activity.cpu);
-            if (t - start < ms) requestAnimationFrame(frame);
-            else resolve();
-          }),
-        );
-        const q = (a) => {
-          a.sort((u, v) => u - v);
-          return [0.5, 0.95, 0.99, 1].map(
-            (f) => +a[Math.ceil(f * a.length) - 1].toFixed(2),
-          );
-        };
-        return { ...window.rideTest.stats(), frames: q(times), cpu: q(cpu) };
-      },
-      key === "street" ? 8000 : 1600,
+import { readFileSync } from "node:fs";
+import { advance } from "../src/handling.ts";
+import { vehicles } from "../src/vehicles.ts";
+import { rules as R } from "../src/protocol.ts";
+const cells = new Map(),
+  relief = new Map();
+function register(poly, wall = false) {
+  const xs = poly.map((p) => p[0]),
+    zs = poly.map((p) => p[1]);
+  for (
+    let i = Math.floor((Math.min(...xs) - 1) / 20);
+    i <= Math.floor((Math.max(...xs) + 1) / 20);
+    i++
+  )
+    for (
+      let j = Math.floor((Math.min(...zs) - 1) / 20);
+      j <= Math.floor((Math.max(...zs) + 1) / 20);
+      j++
+    ) {
+      const k = i * 1000 + j;
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push({ poly, wall });
+    }
+}
+for (let i = -3; i <= 2; i++)
+  for (let j = -3; j <= 2; j++) {
+    const tile = JSON.parse(
+      readFileSync("public/world/" + i + "_" + j + ".json"),
     );
-    rows.push({ key, ...row });
-    console.log(key, row.frames, row.calls, row.triangles, row.activity.people);
-    await p.screenshot({ path: "data/" + prefix + "-" + key + "-hud.png" });
-
-    const style = await p.addStyleTag({
-      content: "body > :not(canvas:first-child){visibility:hidden!important}",
-    });
-    await p.screenshot({ path: "data/" + prefix + "-" + key + ".png" });
-    await style.evaluate((s) => s.remove());
+    relief.set(i * 100 + j, tile.relief);
+    for (const [poly] of tile.buildings) register(poly);
+    for (const [a, b, c, d] of tile.barriers || [])
+      register(
+        [
+          [a, b],
+          [c, d],
+        ],
+        true,
+      );
   }
-  await p.click("#pause");
-  await p.click("#overview");
-  await p.fill("#query", "BK Arena");
-  await p.press("#query", "Enter");
-  await p.waitForSelector("#land:enabled");
-  await p.click("#compact");
-  await p.waitForTimeout(1200);
-  await p.screenshot({ path: "data/" + prefix + "-aerial.png" });
-  writeFileSync(
-    "data/" + prefix + ".json",
-    JSON.stringify({ cold, rows, errors }),
+export function height(x, z) {
+  const i = Math.floor(x / 250),
+    j = Math.floor(z / 250),
+    g = relief.get(i * 100 + j);
+  const u = x / 25 - i * 10,
+    v = z / 25 - j * 10,
+    k = Math.floor(u) + 11 * Math.floor(v),
+    a = u % 1,
+    b = v % 1;
+  return (
+    (g[k] * (1 - Math.max(a, b)) +
+      g[k + (a > b ? 1 : 11)] * Math.abs(a - b) +
+      g[k + 12] * Math.min(a, b)) /
+    100
   );
-  console.log(cold, errors.slice(0, 2));
-  assert.equal(errors.length, 0);
-} finally {
-  await b.close();
+}
+export function blocked(x, z) {
+  if (Math.max(Math.abs(x), Math.abs(z)) >= R.half) return true;
+  for (const { poly, wall } of cells.get(
+    Math.floor(x / 20) * 1000 + Math.floor(z / 20),
+  ) || []) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [a, b] = poly[j],
+        [c, d] = poly[i],
+        u = c - a,
+        v = d - b;
+      const t = Math.min(
+        1,
+        Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)),
+      );
+      if ((x - a - u * t) ** 2 + (z - b - v * t) ** 2 < 0.09) return true;
+      if (!wall && b > z !== d > z && x < a + (u * (z - b)) / v)
+        inside = !inside;
+    }
+    if (inside) return true;
+  }
+  return false;
+}
+export function contact(a, b) {
+  const dx = b.x - a.x,
+    dz = b.z - a.z,
+    d = Math.hypot(dx, dz);
+  if (d > R.range) return Infinity;
+  const y = height(a.x, a.z) + 1.55,
+    dy = height(b.x, b.z) + 1.55 - y;
+  const steps = Math.ceil(d / 0.25);
+  for (let i = 1; i < steps; i++) {
+    const f = i / steps,
+      x = a.x + dx * f,
+      z = a.z + dz * f;
+    if (blocked(x, z) || height(x, z) > y + dy * f) return Infinity;
+  }
+  return Math.hypot(d, dy);
+}
+export function move(p, dt, now) {
+  const [, , gas, brake, turn] =
+    now - p.last < 400 ? p.input : ["drive", 0, 0, 1, 0];
+  const held = (k) =>
+    Number(
+      {
+        ArrowUp: gas,
+        ArrowDown: brake,
+        ArrowLeft: turn === 1,
+        ArrowRight: turn === -1,
+      }[k],
+    );
+  p.pose = advance(p.pose, vehicles[p.bike], dt, held, height, blocked);
 }
