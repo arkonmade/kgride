@@ -1,3 +1,7 @@
+[Phase 2.2 local recheck](reports/PIVOT_PHASE_2_2_RECHECK.md) passed with slower frame times. Physical two-device acceptance remains pending.
+
+---
+
 # Phase 2.2 | Physical review needed
 
 The owner requested revision after testing Phase 2.1 on separate devices. Multiplayer enjoyment was 1/10. [Diagnosis and all original ratings](MULTIPLAYER_CONNECTIVITY_DIAGNOSIS.md). The game now has a shared entry, private invitations, public LAN rooms, player list, live locate and meeting return. [Two-device steps](MULTIPLAYER_DISCOVERY.md). Browser checks cannot certify phone connectivity. [Current report](reports/PIVOT_PHASE_2_2_REPORT.md). Phase 1 remains separate. Phase 2 is unaccepted. Phase 3 is locked.
