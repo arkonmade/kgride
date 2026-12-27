@@ -129,6 +129,7 @@ export function garage(
       return third;
     },
     idle(mode: string, speed: number) {
+      swap.hidden = !!document.body.dataset.hunt;
       swap.disabled = speed > 0.01;
       if (swap.disabled) swap.textContent = "Stop to switch rides";
       else swap.textContent = "Switch ride - " + vehicles[id].name;

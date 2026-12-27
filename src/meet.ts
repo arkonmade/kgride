@@ -1,3 +1,4 @@
+import { matchUI } from "./matchUI";
 import * as T from "three";
 import { exterior } from "./exterior";
 import { vehicles } from "./vehicles";
@@ -18,7 +19,7 @@ export function meet(
   panel.innerHTML = `<form><small>KGRIDE / KG 2 AVENUE</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
  <label>Nickname<input id="alias" required maxlength="14" value="Rider"></label>
  <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option></select></label>
- ${joining ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>' : online ? "<p>Join the local public session. Traffic is off.</p>" : '<label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>'}
+ ${joining ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>' : online ? "<p>Join the local public session. Traffic is off.</p>" : '<label>Mode<select id="modeChoice"><option value="free">Free Roam</option><option value="find">Find Me</option></select></label><label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>'}
  <p role="alert" id="notice"></p><button id="connect">${joining ? "Join Room" : online ? "Play Online" : "Create room"}</button><a href="/">Back to game</a></form>`;
   const bar = document.createElement("div");
   bar.id = "online";
@@ -97,7 +98,22 @@ export function meet(
   let activeKey = "",
     kindLabel = "",
     ownVehicle: Id = "cycle";
+  let resume = "";
+  const mode = panel.querySelector<HTMLSelectElement>("#modeChoice");
+  if (mode)
+    mode.onchange = () => {
+      el("traffic").parentElement!.hidden = mode.value === "find";
+    };
+  const game = matchUI(
+    (s) => {
+      if (socket?.readyState === 1 && socket.bufferedAmount < 2048)
+        socket.send(s);
+    },
+    () => share.showModal(),
+  );
+  setInterval(() => game.pulse(), 100);
   function home() {
+    if (resume) return;
     if (!connected || returning) return;
     returning = true;
     window.setTimeout(() => (returning = false), 1500);
@@ -194,10 +210,27 @@ export function meet(
           user.value.trim(),
           choice.value,
           !!panel.querySelector<HTMLInputElement>("#traffic")?.checked,
+          ...(resume
+            ? [resume]
+            : !activeKey && mode?.value === "find"
+              ? ["find"]
+              : []),
         ]),
       );
     ws.onmessage = (e) => {
-      const data = JSON.parse(e.data);
+      let data = JSON.parse(e.data);
+      if (data.free) {
+        game.close();
+        resume = "";
+        ownVehicle = data.bike;
+        join(data.free, ownVehicle);
+        return;
+      }
+      if (data.match) {
+        if (!resume || !welcomed) return;
+        game.render(data.match, self, activeKey);
+        data = data.match.visible;
+      }
       if (!Array.isArray(data)) {
         if (data.busy) {
           returning = false;
@@ -218,6 +251,7 @@ export function meet(
         }
         clearTimeout(timer);
         self = data.id;
+        resume = data.resume || "";
         activeKey = data.key;
         kindLabel = data.online ? "Public" : "Private";
         const host = data.lan;
@@ -260,7 +294,7 @@ export function meet(
         " online";
       const message =
         text + (snapshot.length === 1 ? " / Alone? Compare codes" : "");
-      if (state.textContent !== message) state.textContent = message;
+      if (!resume && state.textContent !== message) state.textContent = message;
       for (const id of peers.keys())
         if (!snapshot.some((row) => row[0] === id)) {
           remove(id);
@@ -274,16 +308,18 @@ export function meet(
         peers.get(id)!.s = row;
       }
       if (
-        list.open ||
-        rows.children.length !== snapshot.length ||
-        snapshot.some(
-          (row) => !rows.querySelector('[data-id="' + row[0] + '"]'),
-        )
+        !resume &&
+        (list.open ||
+          rows.children.length !== snapshot.length ||
+          snapshot.some(
+            (row) => !rows.querySelector('[data-id="' + row[0] + '"]'),
+          ))
       )
         updateRows(snapshot);
     };
     ws.onclose = (e) => {
       clearTimeout(timer);
+      game.close();
       connected = returning = false;
       button.disabled = false;
       clear();
@@ -309,18 +345,49 @@ export function meet(
   addEventListener("pagehide", () => socket?.close());
   return {
     home,
+    competitive(
+      dt: number,
+      ride: { x: number; z: number; yaw: number; distance: number },
+      held: (a: string, b: string) => number,
+    ) {
+      const v = game.view;
+      if (!v) return;
+      game.controls(held);
+      const [, , bike, x, z, yaw, steering, lean] = v.visible.find(
+        (a) => a[0] === self,
+      )!;
+      if (ownVehicle !== bike) {
+        ownVehicle = bike;
+        join([x, z, yaw], bike);
+      }
+      const d = Math.hypot(x - ride.x, z - ride.z),
+        k = d > 3 || v.phase === "Countdown" ? 1 : 1 - Math.exp(-dt * 24);
+      return {
+        x: ride.x + (x - ride.x) * k,
+        z: ride.z + (z - ride.z) * k,
+        yaw: ride.yaw + (yaw - ride.yaw) * k,
+        steering,
+        lean,
+        speed: v.speed,
+        grade: v.grade,
+        distance: ride.distance + d * k,
+      };
+    },
     get active() {
       return connected && !returning;
     },
     draw(c: CanvasRenderingContext2D, X: number, Z: number) {
-      const hx = -129.55 - X,
-        hz = 22.365 - Z,
-        k = Math.min(1, 142 / Math.hypot(hx, hz));
-      c.fillStyle = "#57dfdc";
-      c.fillRect(171 + hx * k, 171 + hz * k, 18, 18);
-      c.strokeStyle = "#092224";
-      c.lineWidth = 3;
-      c.strokeRect(171 + hx * k, 171 + hz * k, 18, 18);
+      if (resume) game.draw(c, X, Z);
+      else {
+        const hx = -129.55 - X,
+          hz = 22.365 - Z,
+          k = Math.min(1, 142 / Math.hypot(hx, hz));
+        c.fillStyle = "#57dfdc";
+        c.fillRect(171 + hx * k, 171 + hz * k, 18, 18);
+        c.strokeStyle = "#092224";
+        c.lineWidth = 3;
+        c.strokeRect(171 + hx * k, 171 + hz * k, 18, 18);
+      }
       for (const [uid, { x, z }] of peers) {
         c.beginPath();
         const radius = Math.hypot(x - X, z - Z);
@@ -378,6 +445,7 @@ export function meet(
         }
       }
       if (
+        !resume &&
         socket?.readyState === 1 &&
         self >= 0 &&
         now - last >= 96 &&

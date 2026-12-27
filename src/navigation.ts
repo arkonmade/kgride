@@ -59,6 +59,7 @@ export function navigation(
     x = 0,
     z = 0;
   map.onclick = (e) => {
+    if (room) return;
     const b = map.getBoundingClientRect();
     tour.locate(
       x + 360 * ((e.clientX - b.left) / b.width - 0.5),
@@ -66,7 +67,7 @@ export function navigation(
     );
   };
   map.onkeydown = (e) => {
-    if (e.key === "Enter") tour.locate(x, z);
+    if (!room && e.key === "Enter") tour.locate(x, z);
   };
   return (now: number, X: number, Z: number, yaw: number) => {
     if (now < next) return;

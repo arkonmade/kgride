@@ -752,3 +752,79 @@ nav button.held {
   color: #112426;
   box-shadow: 0 0 0 3px #fff8;
 }
+
+body[data-hunt] :is(#online, #reset, #restart) {
+  display: none !important;
+}
+#round {
+  width: min(430px, 87vw);
+  max-height: 86dvh;
+  overflow: auto;
+}
+#round #participants div {
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff32;
+  font-size: 14px;
+}
+#round h2 {
+  margin: 8px 0;
+}
+#round p {
+  font-size: 14px;
+}
+#actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+#actions button {
+  width: auto;
+  margin: 0;
+}
+#actions [hidden],
+#hunt[hidden],
+#hunt progress[hidden] {
+  display: none;
+}
+#actions button:disabled {
+  opacity: 0.45;
+}
+#hunt {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  top: 78px;
+  left: 14px;
+  max-width: min(370px, 55vw);
+  border-radius: 12px;
+  padding: 10px 13px;
+  font: 14px/1.4 system-ui;
+  background: #09252cef;
+  color: white;
+  border-left: 4px solid #ffcf59;
+}
+#hunt strong {
+  font-size: 1.08em;
+  letter-spacing: 0;
+  color: #ffcf59;
+}
+#hunt[data-role="hide"] {
+  border-color: #77ebcd;
+}
+#hunt[data-role="hide"] strong {
+  color: #77ebcd;
+}
+#hunt progress {
+  width: 100%;
+  accent-color: #ffc549;
+}
+@media (max-width: 650px) {
+  #hunt {
+    font-size: 12px;
+    top: 85px;
+    padding: 7px;
+    left: 8px;
+  }
+}

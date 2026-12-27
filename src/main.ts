@@ -449,21 +449,23 @@ async function start() {
         speed = 0;
         keys.clear();
       }
-      const state = advance(
-        { x, z, yaw, speed, distance, steering, lean },
-        player.vehicle,
-        dt,
-        held,
-        height,
-        room
-          ? (a, b) =>
-              Math.hypot(a + 129.55, b - 22.365) > 184 ||
-              blocked(a, b) ||
-              (player.vehicle.id === "moto" && cityLife.occupied(a, b))
-          : player.vehicle.id === "moto"
-            ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
-            : blocked,
-      );
+      const state =
+        room?.competitive(dt, { x, z, yaw, distance }, held) ??
+        advance(
+          { x, z, yaw, speed, distance, steering, lean },
+          player.vehicle,
+          dt,
+          held,
+          height,
+          room
+            ? (a, b) =>
+                Math.hypot(a + 129.55, b - 22.365) > 184 ||
+                blocked(a, b) ||
+                (player.vehicle.id === "moto" && cityLife.occupied(a, b))
+            : player.vehicle.id === "moto"
+              ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
+              : blocked,
+        );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
       if (cityLife.contact(x, z)) speed *= 0.55;
       const { grade } = state;
