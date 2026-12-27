@@ -328,7 +328,18 @@ async function start() {
       link.select();
     }
   };
-  const map = navigation(data, terrain, tour, drill);
+  const room = new URLSearchParams(location.search).has("meet")
+    ? (await import("./meet")).meet(scene, camera, height, (pose, key) => {
+        startPose = pose;
+        player.select(key);
+        reset();
+      })
+    : undefined;
+  if (room) {
+    el("overview").hidden = true;
+    el("share").hidden = true;
+  }
+  const map = navigation(data, terrain, tour, drill, room);
   const mix = sound();
   const monitor = diagnostics(renderer, status, cityLife.stats);
   function updateLocation() {
@@ -420,9 +431,14 @@ async function start() {
         dt,
         held,
         height,
-        player.vehicle.id === "moto"
-          ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
-          : blocked,
+        room
+          ? (a, b) =>
+              Math.hypot(a + 129.55, b - 22.365) > 184 ||
+              blocked(a, b) ||
+              (player.vehicle.id === "moto" && cityLife.occupied(a, b))
+          : player.vehicle.id === "moto"
+            ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
+            : blocked,
       );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
       if (cityLife.contact(x, z)) speed *= 0.55;
@@ -477,6 +493,7 @@ async function start() {
       sun.position.copy(sun.target.position).add(sunOffset);
       renderer.shadowMap.needsUpdate = true;
     }
+    room?.frame(dt, x, z, yaw, player.vehicle.id, steering, lean);
     renderer.render(scene, camera);
     if (releasePreview && status().ready) {
       releasePreview();

@@ -4,6 +4,7 @@ export function input(reset: () => void) {
   el("reset").onclick = reset;
   addEventListener("keydown", (e) => {
     if (
+      document.querySelector("dialog[open]") ||
       e.target instanceof HTMLInputElement ||
       e.target instanceof HTMLSelectElement ||
       document.body.dataset.mode !== "riding"

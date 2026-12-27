@@ -92,7 +92,11 @@ export function garage(
   }
   refresh();
   function switchView() {
-    if (document.body.dataset.mode !== "riding") return;
+    if (
+      document.querySelector("dialog[open]") ||
+      document.body.dataset.mode !== "riding"
+    )
+      return;
     prepare();
     third = !third;
     arm = 0;
@@ -114,6 +118,10 @@ export function garage(
     camera.updateProjectionMatrix();
   };
   return {
+    select(key: keyof typeof vehicles) {
+      id = key;
+      refresh();
+    },
     get vehicle() {
       return vehicles[id];
     },

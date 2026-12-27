@@ -503,3 +503,11 @@ body:not([data-mode="riding"]) #perspective {
   }
 }
 body[data-mode=riding] #practice{display:block} #practice{display:none;position:absolute;top:27%;left:50%;transform:translateX(-50%);padding:8px 14px;background:#102326db;color:#51edff;border-radius:18px;text-align:center;pointer-events:none}
+#meet,#online,.guest{color:white;background:#112e32ef;border:1px solid #739593;border-radius:16px;padding:14px}
+#meet::backdrop{background:#00142199}
+#meet :is(input,select,button),#online button{position:static;display:block;margin:10px 0;padding:10px;background:#c4fa69;color:#132a2e;border-radius:10px}
+#online{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:4px 12px}
+#online button{display:inline;margin:0 0 0 8px;padding:7px}
+#online input:not([hidden]){display:block;width:190px}
+.guest{position:absolute;transform:translate(-50%,-100%);background:#8b166b;padding:4px 9px;pointer-events:none}
+@media(max-width:650px){#online{top:auto;bottom:100px;width:max-content}}

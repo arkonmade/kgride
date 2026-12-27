@@ -6,6 +6,7 @@ export function navigation(
   terrain: ReturnType<typeof world>,
   tour: ReturnType<typeof flight>,
   drill?: ReturnType<typeof import("./practice").practice>,
+  room?: ReturnType<typeof import("./meet").meet>,
 ) {
   const map = get("map") as HTMLCanvasElement,
     c = map.getContext("2d")!;
@@ -107,6 +108,7 @@ export function navigation(
       c.fill();
     }
     drill?.draw(c);
+
     c.restore();
     c.fillStyle = "white";
     c.strokeStyle = "#102b30";
@@ -138,5 +140,6 @@ export function navigation(
     c.fillStyle = "#c4fa69";
     c.fill();
     c.restore();
+    room?.draw(c, x, z);
   };
 }

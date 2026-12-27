@@ -77,7 +77,8 @@ export function flight(
     }
   };
   set(
-    new URLSearchParams(location.search).has("practice") ||
+    new URLSearchParams(location.search).has("meet") ||
+      new URLSearchParams(location.search).has("practice") ||
       location.search.includes("bench") ||
       new URLSearchParams(location.search).has("ride")
       ? "riding"
@@ -166,6 +167,7 @@ export function flight(
   get("pause").onclick = () => set("pause");
   get("resume").onclick = () => set("riding");
   addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if (e.key === "Escape" && ["pause", "riding"].includes(mode))
       set(mode === "pause" ? "riding" : "pause");
   });
@@ -185,7 +187,11 @@ export function flight(
     .get("at")
     ?.split(",")
     .map(Number);
-  if (coords?.length === 2 && inside(coords[0], coords[1])) {
+  if (
+    !new URLSearchParams(location.search).has("meet") &&
+    coords?.length === 2 &&
+    inside(coords[0], coords[1])
+  ) {
     target = [coords[0], coords[1], 0];
     pending = true;
     street = "";
@@ -203,6 +209,7 @@ export function flight(
       return angle;
     },
     locate(x: number, z: number) {
+      if (new URLSearchParams(location.search).has("meet")) return;
       set("overview");
       elapsed = 0;
       street = "";
