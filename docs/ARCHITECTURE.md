@@ -1,3 +1,9 @@
+## Multiplayer foundation and limited Find Me
+
+[src/protocol.ts](../src/protocol.ts) defines commands and snapshot types. [Network authority](MULTIPLAYER_ARCHITECTURE.md), [gameplay](FIND_ME_GAME_DESIGN.md) and [test guide](MULTIPLAYER_PLAYTEST_GUIDE.md) supersede older feasibility notes. Use Node 26 for direct typed imports. No changes to public world or HTML.
+
+---
+
 ## Phase 2.2 | Local social driving
 
 The existing HTML shell stays byte-identical. main.ts mounts entry actions and solo status, and conditionally imports meet.ts. The server reads existing mapped KG 2 segments and projects lane positions onto them. Client collision and terrain checks for the first eight allocations are reproduced by tools/meeting.mjs. The room client reuses existing position, cockpit, world, navigation and vehicle modules. Only game coordinates are shared. The current [room architecture](MULTIPLAYER_ARCHITECTURE.md) is a local feasibility exception.

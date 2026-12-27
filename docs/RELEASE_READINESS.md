@@ -1,3 +1,9 @@
+## Local review only
+
+Owner-reported two-device Free Roam passed. Competition, sustained performance and gameplay enjoyment need human review. See [current results](FIND_ME_TEST_RESULTS.md). No public release or later roadmap work approved. Older assessments follow.
+
+---
+
 ## Phase 2.2 | Hold
 
 No shipping authorization. [Windows and phone retest](MULTIPLAYER_DISCOVERY.md) required. Same-host browsers and emulated phones cannot resolve physical Wi-Fi access, thermal limits, real guest understanding or enjoyment. Confirm room identity, mutual visibility, two-action location and actual following. Record any startup and high-density delays. Keep the local room service on a trusted private network only.

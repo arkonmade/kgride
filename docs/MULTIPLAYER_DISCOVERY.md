@@ -1,3 +1,9 @@
+## Current status
+
+The owner verified all nine Free Roam checks on separate devices. [Checklist and status](PROJECT_STATUS.md). For the competitive mode use the [Find Me guide](MULTIPLAYER_PLAYTEST_GUIDE.md). Locate and unrestricted returns apply only to Free Roam. Original instructions follow for reference.
+
+---
+
 # Meet on KG 2 | Phase 2.2
 
 ## Two friends on Windows and a phone

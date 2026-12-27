@@ -1,3 +1,9 @@
+## Find Me
+
+No new third-party files or licences. Existing terrain relief, mapped footprints and barrier segments drive the server arena. Vehicles and map artwork reuse existing rendering. UI shapes and labels are original. Test media stays local outside the production build.
+
+---
+
 ## Phase 2.1 additions
 
 Original code-generated gloves, jointed forearms, crank links, wheel accents, jersey details, practice cone and UI markers. Existing Arkon Studio geometry reused for guests. No new models, private imagery or third-party artwork. Local evidence stays in ignored data/.

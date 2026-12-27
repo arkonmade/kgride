@@ -1,3 +1,9 @@
+## Current playable modes
+
+Solo, public and private Free Roam plus [private Find Me](FIND_ME_GAME_DESIGN.md). Traffic and Locate are Free Roam features. Historical design notes follow.
+
+---
+
 ## Phase 2.2 | Meeting a friend
 
 Select online or private play from the city overview. The nameplate and magenta map dot identify a human guest. The Players panel offers Locate in one additional action. Tracking turns both indicators yellow and shows a bearing relative to vehicle heading. Cyan marks the shared meeting point. Return uses a server-selected free slot, never a player-specified destination. No friend teleport or competition added. The human test target remains meeting within about 30 seconds.

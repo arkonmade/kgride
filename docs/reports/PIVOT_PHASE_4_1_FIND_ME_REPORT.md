@@ -1,1 +1,73 @@
-# Find Me pending Phase 3 foundation. No match tested yet.
+# KGRide | Limited Phase 4.1 Find Me
+
+## 1. Executive summary
+
+Private competitive demonstration implemented. Human match acceptance pending.
+
+## 2. Objectives and approved scope
+
+One complete game loop for 2–8 guests on KG 2. No other signature mode.
+
+## 3. Starting project state
+
+Clean main f9f22a8. Phase 1 accepted and Phase 2 conditional. The owner reported passing all nine physical Free Roam steps. See [status](../PROJECT_STATUS.md).
+
+## 4. Implementation completed
+
+Private mode picker, matching categories, readiness, rotating roles, head start, approximate clues, encounter progress, results, rematches and Free Roam exit.
+
+## 5. Current user capabilities
+
+Host a match, drive either category, hide, pursue, score and replay.
+
+## 6. Missing or incomplete functionality
+
+No persistent guests, global matchmaking, full anti-cheat, commercial systems, Chase, racing, new vehicles or geography. Physical competition remains untested.
+
+## 7. Product vision alignment
+
+A short invitation path and a shared results screen support repeat sessions. No new enjoyment ratings.
+
+## 8. Architecture and technical decisions
+
+[Rules and balance](../FIND_ME_GAME_DESIGN.md) and [lifecycle](../MATCH_LIFECYCLE.md). One server state machine prevents local timer and result races.
+
+## 9. Before and after measurements
+
+JS 833871 to 841841 bytes. [Performance](../PERFORMANCE.md) includes repeated startup, frame, network and server measurements. Frame pacing remains a release risk.
+
+## 10. Testing methodology and hardware
+
+Local Windows workstation, Core i7-1255U, Edge via Playwright. Browser automation on one computer and scripted sockets. Phase 2.2 physical evidence came from the owner.
+
+## 11. Passed, failed and unperformed tests
+
+[Detailed results and reruns](../FIND_ME_TEST_RESULTS.md). Initial lobby overlap and terrain edge failure corrected. No independent physical or internet qualification.
+
+## 12. Visual evidence and reproduction
+
+[Review evidence](../FIND_ME_TEST_RESULTS.md) and [instructions](../MULTIPLAYER_PLAYTEST_GUIDE.md). Captures remain ignored local files.
+
+## 13. Known bugs and technical debt
+
+Variable frame cadence, plaintext transport, approximate collision geometry, buffered poses and possible host stalls. Prior [vehicle and camera ratings](../MULTIPLAYER_CONNECTIVITY_DIAGNOSIS.md) remain historical.
+
+## 14. Files created, modified, archived and removed
+
+[Inventory](../FIND_ME_TEST_RESULTS.md) and [cleanup](../CODEBASE_CLEANUP.md). No archival or deletion. Use git diff --name-status f9f22a8 HEAD.
+
+## 15. Git status, checkpoints and working tree
+
+Local main. e62735e approvals, f86371d protocol, dd7c3bb arena, cd0a849 server and d7753d0 UI. Subsequent verification commits are listed by git log --oneline f9f22a8..HEAD. No push or deployment.
+
+## 16. Roadmap progress
+
+Phase 3 and limited Phase 4.1 authorized. No later scope unlocked.
+
+## 17. Recommended next steps
+
+Play both roles on separate devices. Record contact, balance and desire to replay.
+
+## 18. Decisions requiring owner approval
+
+Accept or request changes to the foundation and the Find Me demonstration separately. Retain Phase 2 conditions. No automatic progression.

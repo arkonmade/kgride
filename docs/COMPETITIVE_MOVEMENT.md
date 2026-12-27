@@ -1,0 +1,7 @@
+# Competitive movement
+
+Node runs the existing src/handling.ts integrator and src/vehicles.ts definitions. Use Node 26 as tested for native type stripping. Competitive commands carry an increasing integer sequence and discrete throttle, brake and turn. No competitive pose is accepted. At 10 Hz the server advances at most 100 ms per tick with 120 Hz internal substeps. Stale controls brake after 400 ms. Long server stalls lose travel time. The camera follows a smoothed authoritative pose, without predictive rollback. This introduces input latency.
+
+tools/arena.mjs indexes existing building rings and mapped barriers in 20 m cells with neighbouring tiles. It interpolates the 25 m relief triangles and stops at the arena boundary. Contact tests terrain at eye level and solid footprints every 25 cm along the segment. Visibility is symmetric for opponents, independent of viewing direction. Physical vehicle collisions do not award captures. Procedural furniture, trees, overhangs, landmark meshes, access overlays and fine facade details can disagree with the server. Walls are conservatively tall. A corner may briefly appear clipped by client smoothing. No production anti-cheat or exact optical visibility claim.
+
+The earlier Free Roam movement allowance remains separate. Competitive resets, meeting shortcuts and mid-match vehicle changes are refused. Brake and steer at a standstill to recover.

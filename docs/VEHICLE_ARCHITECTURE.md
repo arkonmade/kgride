@@ -1,3 +1,9 @@
+## Competitive rules
+
+Both ride categories reuse the [server handling integrator](COMPETITIVE_MOVEMENT.md). Select matching categories in the lobby. Competitive switching is locked until return to lobby. Normal Solo and Free Roam handling is unchanged.
+
+---
+
 ## Phase 2.1 | Current behavior
 
 [Handling evidence](VEHICLE_HANDLING_RESULTS.md) supersedes prior brake and grip values. Speed-dependent yaw, rapid return to neutral and bounded substeps replace the old steering cap. Braking overrides drive and tapers from 12 or 16 m/s? at 7 m/s to 70% near rest. Motorcycle drive starts at 6.6 m/s? before losses and caps at 26 m/s. Remote pose updates interpolate position and heading, animate wheels from traveled distance and derive pitch locally.

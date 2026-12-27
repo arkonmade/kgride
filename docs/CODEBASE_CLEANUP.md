@@ -1,3 +1,9 @@
+## Foundation audit
+
+Retain ws, existing invitations, Three.js exterior factory, vehicle definitions, Free Roam pose allowance, maps and previous tests. Refactor meet.ts, rooms.mjs and the main movement branch to route competitive sessions through typed commands and filtered snapshots. Replace the local-only vehicle predicate and duplicate snapshot alias with shared protocol types. Skip unchanged lobby/results packets and unused competitive Locate DOM work. No previous competitive system existed to archive. No assets, reports, dependencies or historical release files removed. Test capture code stays in tools. Private captures are ignored. Old audit follows.
+
+---
+
 ## Phase 2.2
 
 Replaced the isolated old room entry, global-ID-based spawn formula, client-only reset exception and blind origin copy. One meet.ts client owns membership display, peer interpolation, roster, labels and marker rendering. navigation.ts still owns the base map. The same exterior factory reduces tessellation for peers. Reused the existing ws dependency. Replaced the old private-pair walkthrough in tools/pair.mjs with a continuous entry and discovery walkthrough. Retained isolation, load, error and movement assertions across the pair and discovery scripts. No new package, assets, competing controller or server.

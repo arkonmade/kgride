@@ -1,3 +1,45 @@
+## Phase 3 and limited 4.1 | Local review
+
+Windows, i7-1255U. Headless Edge via Playwright, 980×600 desktop, 390×844 touch. Find Me reported Edge 159.0.4402.78, Intel Iris Xe via ANGLE D3D11. Solo used the same channel with SwiftShader allowed, renderer unlogged. No fixed system load or power settings. One host. No extrapolation to phones.
+
+### Solo, tools/pivot.mjs
+
+Two repeats each before and after using the same 25-tile startup workload, default solo activity, 80 rAF samples. Times in ms. p99 is the maximum in these short samples. Browser heap in decimal MB. Local files use pivot-{start3,again3,end3,last3}{false,true}.json.
+
+|Run|Ready|Frame p50/95/99|Calls|Triangles|Heap|Tile p95|
+|---|---:|---|---:|---:|---:|---:|
+|Before desktop 1|6358|41.7/97.2/136.6|99|477394|71.4|1472|
+|Before desktop 2|8795|52.2/132.5/185.1|98|477706|62.8|1906|
+|After desktop 1|6954|29.1/53.2/89.2|99|479740|73.4|1623|
+|After desktop 2|6801|27.4/53.5/107.2|99|479980|66.8|1576|
+|Before touch 1|5232|15.5/86.4/194.9|61|342093|70.8|874|
+|Before touch 2|5351|29.7/98.3/183.4|59|340788|62.2|913|
+|After touch 1|4514|19.5/40/78.1|61|342031|68.7|832|
+|After touch 2|4271|18.2/35.1/49.3|61|342067|65.3|840|
+
+The new solo samples were faster than the two immediate baselines in frame p95, but startup remains slower than the older 3.05/2.32 s reference. Worker and draw workloads remain substantial. Last binaries completed at 1.56–1.65 s desktop and 0.99–1.07 s touch, well before ready. No causal claim. The active multiplayer module is dynamically loaded. Production JS 833871 → 841841 bytes, multiplayer chunk 16.62 kB raw / 7.25 kB gzip. Asphalt 731.71 kB and fleet GLB 1628.14 kB unchanged. The large Three.js chunk warning persists.
+
+### Concurrent browsers
+
+tools/findLoad.mjs 2 and 8, two rendered browsers with zero or six additional scripted sockets, no AI. Two successive 120-interval desktop samples during search per session. Bytes/s are inbound application JSON, excluding framing. Time from touch injection to observing movement on the other page includes automation overhead. Phase gap is absolute difference in client reception of Hiding, not clock accuracy over the internet.
+
+|Guests|Frame p50/95/99 ms|Heap MB|Bytes/s|Hz|Phase gap ms|Touch ms|
+|---|---|---|---|---|---|---|
+|2|30.2/53.9/61.3 and 30.5/59.3/65.4|69.4/62.5|5757/5835|9.38/9.49|6|261|
+|8|44.5/73.3/79.7 and 45.2/75.1/94.1|69.3/72.0|15448/15616|9.39/9.50|10|321|
+
+Free Roam discovery measured 33.6/75.9/89.9 and 37.4/68/81.8 for two and eight. Earlier measurements ranged from 19.3 to 37.2 p95 and 20.4 to 37 respectively, with ~125 ms observed delay. The six-tile KG 2 run during recording reached 983.44 m at p95 83 ms. **The 33.3 ms goal was missed.** The earlier hardware backend was not confirmed. Do not attribute this variability solely to competition.
+
+### Cost investigation
+
+Node preview and server combined, example five-second CPU/RSS windows with two guests 109/94 ms at 91.2 MB, eight 267/280 ms at 98.0/97.7 MB. In tools/benchMatch.mjs, 500 simulated search ticks per run, four p95 simulation measurements ranged 0.039–0.301 ms for two and 0.398–0.512 ms for eight. Corresponding recipient projection and JSON times 0.023–0.099 and 0.264–0.385 ms. Local Node microbenchmark of seven exterior pose updates over 2000 iterations p95 0.351 ms stationary and 0.231 moving, excluding drawing. No evidence to justify replacing ws or the movement engine.
+
+The server suppresses unchanged lobby/result frames, keeps 10 Hz active snapshots and caps send buffers. Clients reuse reduced-detail remote models, skip competitive Locate row work and keep existing 140 ms map throttling. Network and animation microbenchmarks do not isolate GPU draw time. Browser scheduling, competing workloads and GC remain possible factors. Heap samples do not establish memory stability. No standalone GPU timer or GC trace.
+
+A further eight-guest run with CDP Performance enabled measured 34.8/63.8/79.7 and 36.5/58/63 ms, heap 69.1/70.6 MB, 15544/15571 bytes/s at 9.39/9.40 Hz. Phase reception differed by 1 ms and touch took 270 ms. Across 8.965 seconds, desktop main tasks occupied 2.717 seconds including 1.695 script, 0.153 layout and 0.098 style recalculation. These aggregates cannot rule out individual long frames. The rendering and scheduling costs merit a controlled device trace before further tuning.
+
+---
+
 ## Phase 2.2 | Discovery and startup
 
 Windows headless Edge with SwiftShader allowed, backend unconfirmed. tools/pivot.mjs measured 80 frame intervals after 25 tiles. Times in ms, p99 is the maximum here. Desktop 980×600, touch emulation 390×844. Local data/pivot- files use repeat21, phase22 and repeat22 with false for desktop and true for touch.

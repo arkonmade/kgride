@@ -1,3 +1,11 @@
+## Current transport and authority
+
+Node 26 runs the existing Vite preview and ws service. No second transport. Free Roam still broadcasts one filtered-by-room array per tick and accepts screened poses. Find Me uses server physics, per-recipient visibility and a tab-held reconnect credential. The socket map routes connections, Match owns competition. Only the room service selects a transition to Free Roam. The UI consumes server deadlines and scores without running a competing phase machine.
+
+See [lifecycle](MATCH_LIFECYCLE.md), [movement](COMPETITIVE_MOVEMENT.md) and [security](MULTIPLAYER_SECURITY.md). Historical notes below apply to Free Roam unless superseded.
+
+---
+
 ## Phase 2.2 exception
 
 Local Vite preview and one ws server share in-memory membership across loopback and an optional selected private IPv4 listener. The web client uses the current hostname with the room service port. The HTTP origin must match the host and approved game ports. The server owns transient IDs, grouping, spawn allocation, returns, traffic enablement, membership and per-room broadcasts. Eight slots per room and at most 32 rooms. Keep invitations private. The 512-byte limit, token bucket, coordinate and vehicle checks, motion allowance and heartbeat remain in force.

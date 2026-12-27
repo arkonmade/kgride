@@ -1,3 +1,9 @@
+## Competitive review
+
+First-person and chase views remain available. Room mode suppresses overview entry and minimap relocation. The server filters contact independently of camera orientation. Pausing locally brakes while match time continues. Camera clearance and both historical 5/10 camera ratings remain open.
+
+---
+
 ## Phase 2.2
 
 Eye view uses 84% of slope pitch capped at 0.19 radians, a smaller neutral downward offset, raised grips and a roll cap of 0.055 radians. Chase heading damping rate increased from 16 to 19. Look-ahead shifts into a lean and the arm widens slightly while turning. Three probes span 28 cm for near-wall clearance. Below 1.6 m usable space the view temporarily falls back to cockpit. The existing view toggle remains presentation-only. Abrupt occlusion changes can still be visible.

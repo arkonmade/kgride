@@ -1,3 +1,9 @@
+## Phase 3 and limited Find Me | Local demonstration
+
+Implementation in local review. [Phase 3](reports/PIVOT_PHASE_3_REPORT.md) · [Find Me](reports/PIVOT_PHASE_4_1_FIND_ME_REPORT.md) · [physical instructions](MULTIPLAYER_PLAYTEST_GUIDE.md). Performance, physical competitive verification and owner acceptance remain open.
+
+---
+
 Phase 1 accepted. Phase 2 conditionally accepted with handling, camera, appearance and frame pacing debt. Phase 3 and only the Find Me portion of Phase 4.1 authorized, pending owner acceptance. Later scope locked.
 
 The owner reported all nine Free Roam checks passing on separate devices. Both opened the game, selected Play Online, used distinct aliases, matched room codes, saw at least two guests, saw each other’s vehicles and names, located via minimap, drove away and followed, then returned to the meeting point. This resolves discovery on that configuration. Internet play, sustained performance and physical competition remain unverified. No replacement ratings.
