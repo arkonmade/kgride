@@ -1,3 +1,11 @@
+# KGRide | Pivot review
+
+Local single-player free roam works with two selectable rides, visible riders, chase and cockpit views, map navigation, sound, traffic and pedestrians. [Play locally](http://127.0.0.1:5173/) and [review the evidence](reports/PIVOT_PHASE_1_REPORT.md). Owner review pending for cleanup and limited Phase 2. No multiplayer, larger vehicles for players, economy or campaigns. Photography no longer blocks the project. Verify real phones, handling, camera clearance and load spikes before expanding scope.
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # KGRide | Arkon Studio
 
 ## Phase 6.9 | Visual quality rejected, beta preparation suspended

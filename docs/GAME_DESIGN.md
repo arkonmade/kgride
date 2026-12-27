@@ -1,0 +1,7 @@
+# Playing and designing KGRide
+
+Choose a ride, pick a starting street, descend, take a corner, try the other camera and brake to change vehicles. Test whether riders can recognize the difference blind to their speedometer. Bicycle turns should feel quick in alleys. Motorcycle riders need to anticipate braking on downhill approaches.
+
+For the first proposed social playtest, mark a compact loop around KG 2 within streamed roads. Walk the graph for closed paths and reachable spawn pairs before opening a room. Measure time to first encounter and how often players lose sight at crests. Keep wide intersections readable with clear lane edges. Use warmer brick and painted shopfronts, shaded courtyards with two exits, layered green hills and public plazas as meeting points. Put hiding routes beside the fast loop so a slower vehicle can take shortcuts. These are design goals. No new terrain or play area has shipped.
+
+See [proposed games](GAME_MODES.md), [rewards](PLAYER_PROGRESSION.md) and [sponsorship](ADVERTISING_MODEL.md).

@@ -1,3 +1,11 @@
+# Current gate | Local review only
+
+Owner acceptance of cleanup and limited two-vehicle gameplay pending. No photographic benchmark required. Existing release packages predate this pivot. No new distribution authorized. Test physical touch devices, camera clearance and cold starts. Public testing requires future multiplayer validation, privacy, abuse handling and owner approval.
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # Phase 6.9 | Visual hold
 
 The owner rejected street quality. Public beta preparation is suspended. No distribution or Phase 7 approval. [Benchmark A review](VERTICAL_SLICE_ACCEPTANCE.md) is pending. The record below applies to the historical candidate only. RC2 and the private diagnostic archive remain frozen. A GLB build uses a separate benchmark-a package name if packaged locally.

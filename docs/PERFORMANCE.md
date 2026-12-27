@@ -1,3 +1,25 @@
+# Pivot measurements | Free roam
+
+Windows, local Vite, headless Edge with --enable-unsafe-swiftshader. One fresh context per viewport. Run node tools/pivot.mjs final on port 5173. Before run used identical logic against 008e506. Time to rideTest ready includes navigation and polling, with local OS/Vite caches uncontrolled. Hold W for 80 requestAnimationFrame samples on the starting bicycle in eye view. Nearest-rank p99 is the maximum here. End-of-run snapshots include variable traffic. Touch viewport uses the desktop engine.
+
+|Metric|980x600 before / final|390x844 before / final|
+|---|---|---|
+|Ready ms|3742 / 3280|1887 / 1946|
+|Frame p50 p95 p99 ms|16.6 18.2 22.2 / 16.5 19.6 26.1|16.7 18.0 19.6 / 16.7 17.9 19.4|
+|Calls|99 / 99|62 / 62|
+|Triangles|477350 / 478768|340829 / 341217|
+|JS heap MB, approximate|69.9 / 60.7|61.5 / 64.8|
+|Geometries and textures|97 and 27 / 97 and 27|73 and 18 / 73 and 18|
+|Tile p95 ms|830 / 727|336 / 356|
+
+Eager previews added 20 GPU geometries at startup and portrait readiness reached 2157 ms. Deferring construction restored initial counts. Desktop tail increased 3.9 ms with unchanged draw count. One sample cannot isolate scheduling, GC and traffic variation. Activity regression while other work ran saw tile p95 up to 2909 ms. Streaming latency remains material. No sustained performance or physical-device claim.
+
+Touch motorcycle chase over 100 more frames recorded 16.6 / 19.9 / 22.2 ms, 59 calls and 365522 triangles. No equivalent pre-pivot mode. Raw production JavaScript including worker grew 812580 to 821796 bytes. Dist grew 9457231 to 9467745 bytes including updated credits. Asphalt and fleet remain 731.71 and 1628.14 kB. Six direct npm packages remain. Three development lab pages retired, zero in either production build.
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # Phase 2 measurements
 
 ## Reproduction

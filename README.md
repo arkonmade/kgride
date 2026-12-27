@@ -1,3 +1,13 @@
+# KGRide | Ride. Race. Hide. Chase.
+
+Local two-vehicle free roam by Arkon Studio. Run npm ci and npm run dev -- --host 127.0.0.1. Open [Kigali](http://127.0.0.1:5173/), select Change ride, then Start ride. W accelerates, A/D turn, S brakes, C toggles view. Drag to look around. On touch use Pedal or Gas, Brake, Left, Right and the view button. Stop fully before Pause and Switch ride. R restarts. No accounts or networked players.
+
+Run npm run build. With Edge installed and Vite on 5173 run node tools/pivotBuild.mjs, node tools/playPivot.mjs, node tools/pivotTouch.mjs, node tools/pivot.mjs final, node tools/explore.mjs 69 and node tools/validate5.mjs pivotFinal. The geography checks use Python and the local GIS prerequisites below. Evidence stays in ignored data/. See [status](docs/PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md).
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # KGRide v0.1 - Phase 4 | Arkon Studio
 
 

@@ -1,3 +1,15 @@
+# Active driving slice
+
+main.ts owns scene lifetime, simulation clock, input and render order. city/world and tiles.worker stream the same metric terrain, roads and building data. Materials, skyline, fleet and landmark assets stay scene-owned. activity separates lane rules, cars, pedestrians and occupancy queries. Flight owns exploration and pause. Navigation, audio and diagnostics remain independent.
+
+[Vehicle definitions and simulation](VEHICLE_ARCHITECTURE.md) feed player poses to exterior.ts. garage.ts coordinates selection, model lifetime and [chase view](CAMERA_SYSTEM.md). cockpit.ts handles eye view. The HTML shell is owner-maintained. New UI mounts at runtime. tools/assets contains offline replacement checks. Tests remain under tools.
+
+Future [networking and rooms](MULTIPLAYER_ARCHITECTURE.md) will own remote state. Match rules filter presentation and produce outcomes for progression. Advertising consumes approved placement metadata independently of physics. These boundaries are proposals. There are no empty runtime modules for them.
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # Kimihurura vertical slice
 
 ## Offline compiler

@@ -1,0 +1,14 @@
+# Pivot inventory | 008e506
+
+|Group|Components|Decision and evidence|
+|---|---|---|
+|A retain|city, elevation, roads, markings, environment, architecture, vegetation, landmarks, skyline, frontage, venues, arenaDistrict, materials|Used by the renderer or static mesh pipeline. The current 25 km?, all 400 tiles and KG 2 remain useful.|
+|A retain|world, tiles.worker, compact, staticMesh, GIS Python and region definitions, bootstrap, activity graph, public/world|Existing loader fallback, worker transfer, bounded caching, LOD and recovery protect the playable area. No GIS regeneration.|
+|A retain|navigation, input, diagnostics, fleet GLB, asphalt, pedestrian and lane simulation, buildFleet, studio69, corridor and browser tests|Runtime imports or actionable regression coverage. The fleet moto has baked joints and stays an AI asset. Studio checks vehicle variants. Review69 still covers streets and production asset loading.|
+|B refactor|main, cockpit, flight, activity, sound, style, demo|Connect local vehicle selection, traffic queries, camera and sound. Share the recorder across both demonstrations. Keep index.html intact.|
+|B refactor|capture693 registry and fixtures|Moved to tools/assets. Generic coordinate, footprint and load checks for later stylized swaps. No import in production.|
+|C replace|bicycle-only handling, old roadmap and photographic release gates|Shared handling with distinct profiles. Previous roadmap archived. Historical reports retain their original status.|
+|D archive|geo691, capture692, capture693|Recover source at tag pivot-base-008e506. No references from src, tools or the build. The mesh optimizer assumes Chicago buffer offsets and is unsafe as a generic tool. No live consumer for COLMAP, external survey client, dense solver or capture intake.|
+|E remove from active tree|Three experiment pages and their lab-only scripts, viewers, tests, servers and tsconfigs|25 tracked files retired after two registry moves. No retained functionality used these entry points. Vite denies old routes and local capture outputs. No private originals deleted.|
+
+The three labs were already excluded from production. No bundle savings attributed to them. Three.js is the only direct runtime dependency. Type declarations, TypeScript, Vite, Playwright Core and Prettier serve build or verification. Five pinned GIS requirements remain. No experimental dependency was declared in either manifest. Keep ignored data, local screenshots, reference folders and previous release archives out of Git. Release.py checks allowed paths and byte identity. No archive regenerated. Historical photo instructions and dead lab links are context only.

@@ -1,3 +1,11 @@
+# Pivot asset record
+
+The player bicycle, motorcycle, rider apparel, helmets, cockpit changes and their preview images are original Arkon Studio project geometry built locally in src/exterior.ts and src/cockpit.ts using Three.js under the existing MIT notice. Project use only. Sound remains synthesized locally. No purchased or external player models. Existing OSM, Overture, terrain, asphalt and fleet notices below still apply. Historical research assets are excluded from the game.
+
+---
+
+## Pre-pivot reference | Historical context only
+
 # KGRide asset register
 
 | Source and credit | Terms | Use |
