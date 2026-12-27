@@ -1,14 +1,204 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>KGRide · Kigali | Arkon Studio</title>
+    <title>KGRide | arkonmade</title>
+
+    <meta
+      name="description"
+      content="Explore Kigali, Rwanda, in an interactive 3D map featuring realistic terrain, streets, landmarks, and an immersive ride experience."
+    />
+    <meta
+      name="keywords"
+      content="Kigali 3D map, Kigali Rwanda map, Kigali streets, Kigali landmarks, 3D terrain map, Rwanda travel, Kigali exploration, KGRide"
+    />
+    <meta name="author" content="arkon Studio" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#132928" />
+    <link rel="canonical" href="https://kgride.arkonmade.com/" />
+
+    <!-- SEO, social, and geographic discovery -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KGRide" />
+    <meta property="og:title" content="KGRide | Explore Kigali in 3D" />
+    <meta
+      property="og:description"
+      content="Pan, zoom, select streets, and ride through a 3D view of Kigali, Rwanda."
+    />
+    <meta property="og:url" content="https://kgride.arkonmade.com/" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="KGRide | Explore Kigali in 3D" />
+    <meta
+      name="twitter:description"
+      content="Explore Kigali's streets and terrain in an interactive 3D map."
+    />
+
+    <meta name="geo.region" content="RW-01" />
+    <meta name="geo.placename" content="Kigali, Rwanda" />
+    <meta name="geo.position" content="-1.9441;30.0619" />
+    <meta name="ICBM" content="-1.9441, 30.0619" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "KGRide",
+        "alternateName": "KGRide Kigali 3D Explorer",
+        "url": "https://kgride.arkonmade.com/",
+        "description": "An interactive 3D map for exploring Kigali, Rwanda, with realistic terrain, streets, landmarks, and a virtual ride experience.",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "en",
+        "publisher": {
+          "@type": "Organization",
+          "name": "arkon Studio",
+          "url": "https://arkonmade.com"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Kigali",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "Rwanda"
+          }
+        },
+        "contentLocation": {
+          "@type": "Place",
+          "name": "Kigali, Rwanda",
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": -1.9441,
+            "longitude": 30.0619
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    </script>
+
+    <style>
+      input,
+      button,
+      select {
+        outline: none;
+        border: none;
+      }
+
+      form#search {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 28rem;
+        gap: 0.5rem;
+      }
+
+      form#search input[type="search"] {
+        min-width: 0;
+        width: 100%;
+        font: inherit;
+        height: 2.75rem;
+        padding: 0 0.85rem;
+        box-sizing: border-box;
+      }
+
+      form#search .go-btn {
+        flex: 0 0 auto;
+        height: 2.75rem;
+        padding: 0 1rem;
+        font: inherit;
+        cursor: pointer;
+        min-width: 2.75rem;
+        border-radius: 0.6rem;
+      }
+
+      form#search .go-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .action_btns {
+        gap: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .action_btns label.reduce-motion {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex: 0 1 auto;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.78rem;
+        line-height: 1.2;
+      }
+
+      .action_btns #land {
+        flex: 0 0 auto;
+      }
+
+      #flight label.reduce-motion {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      #flight label.reduce-motion input {
+        appearance: none;
+        position: relative;
+        width: 2.4rem !important;
+        height: 1.3rem !important;
+        flex: none;
+        border: 1px solid #132928;
+        border-radius: 999px;
+        background: #284146;
+        cursor: pointer;
+        transition:
+          background 240ms ease,
+          border-color 240ms ease;
+      }
+
+      #flight label.reduce-motion input::before {
+        content: "";
+        position: absolute;
+        top: 0.15rem;
+        left: 0.15rem;
+        width: 0.9rem;
+        height: 0.9rem;
+        border-radius: 50%;
+        background: #c4fa69;
+        transition:
+          transform 240ms ease,
+          background 240ms ease;
+      }
+
+      #flight label.reduce-motion input:checked {
+        border-color: #c4fa69;
+        background: #c4fa69;
+      }
+
+      #flight label.reduce-motion input:checked::before {
+        background: #132928;
+        transform: translateX(1.1rem);
+      }
+
+      #flight label.reduce-motion input:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+    </style>
+
   </head>
   <body>
     <header>
-      <strong>KG<span>Ride</span></strong> Kigali &nbsp; / &nbsp;
+      <strong>KG<span>RIDE</span></strong> Kigali &nbsp; / &nbsp;
       <em id="district">Central Kigali</em>
     </header>
     <button id="reset" aria-label="Reset ride">↺ Reset</button>
@@ -19,7 +209,7 @@
       <div id="stats"></div>
     </section>
     <div id="flight">
-      <small>ARKON STUDIO &nbsp; / &nbsp; KIGALI</small>
+      <small>ARKON STUDIO / KGRIDE</small>
       <h1>Explore Kigali</h1>
       <div id="hint">Drag to pan &middot; Select a street</div>
       <form id="search">
@@ -29,7 +219,9 @@
           id="query"
           list="places"
           placeholder="Find a place"
-        /><datalist id="places"></datalist><button>Go</button>
+        />
+        <datalist id="places"></datalist>
+        <button class="go-btn">Go</button>
       </form>
       <div id="flightTools">
         <button id="left" aria-label="Rotate left">&#8634;</button
@@ -38,8 +230,12 @@
         ><button id="right" aria-label="Rotate right">&#8635;</button>
       </div>
       <div role="status" id="progress">Preparing streets...</div>
-      <label><input id="reduce" type="checkbox" /> Reduce motion</label>
-      <button id="land" disabled>Start ride</button>
+      <div class="action_btns">
+        <label class="reduce-motion">
+          <input id="reduce" type="checkbox" /> Reduce motion
+        </label>
+        <button id="land" disabled>Start ride</button>
+      </div>
     </div>
     <button id="pause">Pause</button>
     <div id="menu" hidden>
@@ -79,12 +275,32 @@
       ><button data-key="ArrowUp" aria-label="Pedal">↑</button>
     </nav>
     <footer>
-      <a href="https://www.openstreetmap.org/copyright"
+      <a
+        href="https://www.openstreetmap.org/copyright?utm_source=kgride.arkonmade.com&utm_medium=referral"
+        rel="noopener noreferrer"
+        target="_blank"
         >© OpenStreetMap contributors</a
       >
-      · <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> ·
-      <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      •
+      <a
+        href="https://docs.overturemaps.org/attribution?utm_source=kgride.arkonmade.com&utm_medium=referral"
+        rel="noopener noreferrer"
+        target="_blank"
+        >Overture Maps</a
+      >
+      •
+      <a
+        href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md?utm_source=arkonmade.com&utm_medium=referral"
+        rel="noopener noreferrer"
+        target="_blank"
         >AWS Terrain</a
+      >
+      •
+      <a
+        href="https://arkonmade.com?utm_source=kgride.arkonmade.com&utm_medium=referral"
+        target="_blank"
+        rel="noopener noreferrer"
+        >arkon Studio</a
       >
     </footer>
     <script type="module" src="/src/main.ts"></script>
