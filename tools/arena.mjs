@@ -42,8 +42,8 @@ export function height(x, z) {
   const i = Math.floor(x / 250),
     j = Math.floor(z / 250),
     g = relief.get(i * 100 + j);
-  const u = x / 25 - i * 10,
-    v = z / 25 - j * 10,
+  const u = Math.min(9.999999999, x / 25 - i * 10),
+    v = Math.min(9.999999999, z / 25 - j * 10),
     k = Math.floor(u) + 11 * Math.floor(v),
     a = u % 1,
     b = v % 1;

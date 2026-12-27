@@ -1,3 +1,4 @@
+import { Match } from "./match.mjs";
 import { preview } from "vite";
 import { WebSocketServer } from "ws";
 import { randomBytes } from "node:crypto";
@@ -105,7 +106,11 @@ wss.on("connection", (ws) => {
   ws.on("close", () => {
     clearInterval(heartbeat);
     clearTimeout(timeout);
-    if (room && room.delete(ws) && !room.size) rooms.delete(key);
+    if (room?.game) {
+      const p = room.game.players.find((p) => p.ws === ws);
+      if (p) room.game.drop(p, performance.now());
+      room.delete(ws);
+    } else if (room && room.delete(ws) && !room.size) rooms.delete(key);
   });
   ws.on("message", (buf, binary) => {
     const now = performance.now();
@@ -119,11 +124,20 @@ wss.on("connection", (ws) => {
     } catch {
       return reject();
     }
+    if (ws.readyState !== 1) return;
     if (!Array.isArray(m)) return reject();
     if (!room) {
       const [invite, name, v] = m;
       if (
-        (m.length !== 3 && m.length !== 4) ||
+        (m.length !== 3 &&
+          m.length !== 4 &&
+          !(
+            m.length === 5 &&
+            typeof m[3] === "boolean" &&
+            typeof m[4] === "string" &&
+            ((!invite && m[4] === "find") ||
+              (invite && /^[a-f0-9-]{36}$/.test(m[4])))
+          )) ||
         (m.length === 4 && typeof m[3] !== "boolean") ||
         typeof name !== "string" ||
         !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(name) ||
@@ -142,21 +156,40 @@ wss.on("connection", (ws) => {
         if (rooms.size >= 32) return ws.close(1008, "Server full");
         const group = new Map();
         group.public = online;
-        group.ai = !!m[3];
+        if (m[4] === "find") group.game = new Match(spawns, now);
+        group.ai = !group.game && !!m[3];
         rooms.set(key, group);
       }
       room = rooms.get(key);
       if (!room) return ws.close(1008, "Room not found or expired");
       if (room.size >= rules.limit) return ws.close(1008, "Room full");
-      spawn = available(room);
-      if (!spawn) return ws.close(1008, "Meeting lanes busy. Try again");
-      id = ++serial;
+      let resume;
+      if (room.game) {
+        const g = room.game;
+        const p = g.connect(
+          ws,
+          ++serial,
+          name.trim(),
+          v,
+          invite ? m[4] : undefined,
+          now,
+        );
+        if (!p) return ws.close(1008, "Match locked or session expired");
+        id = p.id;
+        resume = p.token;
+        spawn = [p.pose.x, p.pose.z, p.pose.yaw];
+      } else {
+        spawn = available(room);
+        if (!spawn) return ws.close(1008, "Meeting lanes busy. Try again");
+        id = ++serial;
+      }
       room.set(ws, [id, name.trim(), v, ...spawn, 0, 0]);
       clearTimeout(timeout);
       last = now;
       ws.send(
         JSON.stringify({
           id,
+          resume,
           key,
           spawn,
           online: room.public,
@@ -166,6 +199,25 @@ wss.on("connection", (ws) => {
       );
       return;
     }
+    if (room.game) {
+      const g = room.game,
+        p = g.players.find((p) => p.ws === ws);
+      if (!p) return reject();
+      if (m.length === 1 && m[0] === "free" && p.id === g.host && !g.live) {
+        for (const q of g.players)
+          if (q.ws) {
+            const at = spawns[g.players.indexOf(q)];
+            room.set(q.ws, [q.id, q.name, q.bike, ...at, 0, 0]);
+            q.ws.send(JSON.stringify({ free: at, bike: q.bike }));
+          }
+        delete room.game;
+        return;
+      }
+      if (!g.act(p, m, now)) return;
+      if (!p.ws) ws.close();
+      return;
+    }
+    if (m[0] === "drive") return;
     if (m.length === 1 && m[0] === "return") {
       if (now - resetAt < 1200) return;
       const old = room.get(ws);
@@ -210,7 +262,21 @@ wss.on("connection", (ws) => {
   });
 });
 setInterval(() => {
-  for (const room of rooms.values()) {
+  for (const [key, room] of rooms) {
+    if (room.game) {
+      const now = performance.now(),
+        g = room.game;
+      g.tick(now);
+      if (!g.players.length) rooms.delete(key);
+      for (const p of g.players)
+        if (p.ws?.readyState === 1 && p.ws.bufferedAmount < 4096) {
+          const payload = JSON.stringify({ match: g.view(p, now) });
+          p.ws.send(payload);
+          bytes += Buffer.byteLength(payload);
+          messages++;
+        }
+      continue;
+    }
     const payload = JSON.stringify([...room.values()]);
     for (const client of room.keys())
       if (client.readyState === 1 && client.bufferedAmount < 4096) {
