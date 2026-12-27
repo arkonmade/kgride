@@ -148,16 +148,21 @@ export function cockpit(
         face.needsUpdate = true;
       }
       tank.visible = eye < 1.62;
-      bars.rotation.y = steering * 0.085;
+
       const bob = 0.005 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
-      pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
+      pitch = T.MathUtils.damp(
+        pitch,
+        T.MathUtils.clamp(Math.atan(grade) * 0.84, -0.19, 0.19),
+        8,
+        dt,
+      );
       camera.position.set(x, height(x, z) + eye + bob, z);
       look = T.MathUtils.damp(look, dx, 10, dt);
       tilt = T.MathUtils.damp(tilt, dy, 10, dt);
       camera.rotation.set(
-        pitch - 0.108 + tilt,
+        pitch - 0.092 + tilt,
         yaw + look,
-        T.MathUtils.clamp(lean * 0.21, -0.085, 0.085),
+        T.MathUtils.clamp(lean * 0.14, -0.055, 0.055),
       );
       bars.rotation.set(
         -tilt,

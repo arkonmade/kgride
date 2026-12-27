@@ -28,7 +28,11 @@ export function advance(
     steering = T.MathUtils.damp(steering, steer, steer ? d.response : 28, dt);
     // Retain pivot authority against walls. Ease into a wider arc at speed.
     const rate = d.pivot + (d.turn - d.pivot) * Math.min(1, speed / 3);
-    const turn = (steering * rate) / Math.sqrt(1 + (speed / d.corner) ** 2);
+    // Help short turns when braking, fade assistance before cruising speed.
+    const assist = Math.max(0, 1 - speed / 7);
+    const turn =
+      (steering * rate * (1 + assist * (d.tight + (brake ? 0.08 : 0)))) /
+      Math.sqrt(1 + (speed / d.corner) ** 2);
     yaw += turn * dt;
     lean = T.MathUtils.damp(
       lean,
@@ -47,7 +51,9 @@ export function advance(
           (drive *
             (d.id === "cycle"
               ? d.drive + 1.1 / (1 + speed * 0.25)
-              : d.drive * (1 - speed * 0.012)) -
+              : d.drive *
+                (1 - speed * 0.012) *
+                (1 - 0.13 * Math.max(0, 1 - speed / 5))) -
             stopping -
             0.36 -
             d.drag * speed ** 2 -

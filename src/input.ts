@@ -18,7 +18,11 @@ export function input(reset: () => void) {
   addEventListener("blur", () => keys.clear());
   document.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((b) => {
     const key = b.dataset.key!;
+    let pointer: number | undefined;
     b.onpointerdown = (e) => {
+      if (pointer !== undefined) return;
+      pointer = e.pointerId;
+      b.classList.add("held");
       b.setPointerCapture(e.pointerId);
       e.preventDefault();
       keys.add(key);
@@ -26,7 +30,10 @@ export function input(reset: () => void) {
     b.onpointerup =
       b.onpointercancel =
       b.onlostpointercapture =
-        () => {
+        (event: PointerEvent) => {
+          if (pointer !== event.pointerId) return;
+          pointer = undefined;
+          b.classList.remove("held");
           keys.delete(key);
         };
   });

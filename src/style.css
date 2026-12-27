@@ -747,3 +747,8 @@ body[data-mode="descent"] #entry {
     width: calc(92vw - 24px);
   }
 }
+nav button.held {
+  background: #57dfdc;
+  color: #112426;
+  box-shadow: 0 0 0 3px #fff8;
+}

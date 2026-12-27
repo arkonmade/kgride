@@ -1,11 +1,16 @@
-﻿import { execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { stripTypeScriptTypes } from "node:module";
-const before = process.argv.includes("before");
+const prior = process.argv.includes("prior");
+const before = prior || process.argv.includes("before");
 async function load(file) {
   if (!before) return import("../src/" + file + ".ts");
-  const source = execFileSync("git", ["show", "f312c4b:src/" + file + ".ts"], {
-    encoding: "utf8",
-  });
+  const source = execFileSync(
+    "git",
+    ["show", (prior ? "7b4b25a" : "f312c4b") + ":src/" + file + ".ts"],
+    {
+      encoding: "utf8",
+    },
+  );
   const js = stripTypeScriptTypes(source).replace(
     '"three"',
     JSON.stringify(import.meta.resolve("three")),

@@ -77,7 +77,7 @@ async function start() {
   function resize() {
     const aspect = innerWidth / innerHeight;
     bars.scale.x = Math.min(1, aspect * 1.06);
-    bars.position.y = aspect < 1 ? 0.055 : 0;
+    bars.position.y = aspect < 1 ? 0.072 : 0.018;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);

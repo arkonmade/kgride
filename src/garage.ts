@@ -154,7 +154,7 @@ export function garage(
       const d = vehicles[id],
         y = height(x, z),
         a = arm
-          ? T.MathUtils.damp(smoothYaw, camera.rotation.y, 16, dt)
+          ? T.MathUtils.damp(smoothYaw, camera.rotation.y, 19, dt)
           : camera.rotation.y,
         dx = Math.sin(a),
         dz = Math.cos(a);
@@ -166,14 +166,20 @@ export function garage(
       const desired =
         d.chase +
         ranges[1].valueAsNumber +
-        Math.min(0.65, speed * 0.035) +
+        Math.min(0.55, speed * 0.03) +
+        0.16 * Math.abs(lean) +
         (camera.aspect < 0.8 ? 1 : 0);
       let safe = desired;
       for (let i = 0.35; i < desired + 0.25; i += 0.25) {
         const u = x + dx * i,
           v = z + dz * i;
-        if (blocked(u, v) || height(u, v) > y + 1 + i * 0.3) {
-          safe = i - 0.3;
+        if (
+          blocked(u, v) ||
+          blocked(u + dz * 0.14, v - dx * 0.14) ||
+          blocked(u - dz * 0.14, v + dx * 0.14) ||
+          height(u, v) > y + 1 + i * 0.3
+        ) {
+          safe = Math.max(0, i - 0.36);
           break;
         }
       }
@@ -181,7 +187,7 @@ export function garage(
         safe,
         arm ? T.MathUtils.damp(arm, desired, 5, dt) : desired,
       );
-      if (arm < 1.2) return false;
+      if (arm < 1.6) return false;
       const model = models[id];
       model.root.visible = true;
       model.pose({
@@ -194,7 +200,7 @@ export function garage(
         steering,
         distance,
       });
-      const rise = 1.31 + arm * 0.29 - Math.sin(pitch) * arm * 0.65;
+      const rise = 1.39 + arm * 0.31 - Math.sin(pitch) * arm * 0.65;
       camera.position.set(
         x + dx * arm,
         Math.max(ground + rise, height(x + dx * arm, z + dz * arm) + 0.45),
@@ -202,9 +208,9 @@ export function garage(
       );
       const ahead = Math.min(arm * 0.32, 0.45 + speed * 0.055);
       camera.lookAt(
-        x - dx * ahead,
+        x - dx * ahead - dz * lean * 0.43,
         ground + 0.97 + Math.sin(pitch) * ahead,
-        z - dz * ahead,
+        z - dz * ahead + dx * lean * 0.43,
       );
       return true;
     },
