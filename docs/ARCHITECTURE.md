@@ -1,3 +1,9 @@
+## Phase 2.2 | Local social driving
+
+The existing HTML shell stays byte-identical. main.ts mounts entry actions and solo status, and conditionally imports meet.ts. The server reads existing mapped KG 2 segments and projects lane positions onto them. Client collision and terrain checks for the first eight allocations are reproduced by tools/meeting.mjs. The room client reuses existing position, cockpit, world, navigation and vehicle modules. Only game coordinates are shared. The current [room architecture](MULTIPLAYER_ARCHITECTURE.md) is a local feasibility exception.
+
+---
+
 ## Phase 2.1 | Current additions
 
 practice.ts overlays mapped waypoints without changing routing. main.ts loads meet.ts only on request. The client passes peer poses to exterior.ts and marker bearings to navigation.ts. tools/rooms.mjs starts a separate local Vite preview process with one WebSocket endpoint. The default solo session needs no server connection beyond asset loading.

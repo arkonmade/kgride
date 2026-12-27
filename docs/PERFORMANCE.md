@@ -1,3 +1,24 @@
+## Phase 2.2 | Discovery and startup
+
+Windows headless Edge with SwiftShader allowed, backend unconfirmed. tools/pivot.mjs measured 80 frame intervals after 25 tiles. Times in ms, p99 is the maximum here. Desktop 980×600, touch emulation 390×844. Local data/pivot- files use repeat21, phase22 and repeat22 with false for desktop and true for touch.
+
+|Run|Ready|Frame p50/95/99|Calls|Triangles|Tile p95|
+|---|---:|---|---:|---:|---:|
+|7b4b25a desktop|3053.1|16.8/20.2/27.2|99|478578|669.5|
+|2.2 desktop|4378|16.7/20/31.9|99|480376|1009|
+|2.2 repeat|5391.5|33.3/36.6/38.7|99|481038|1273.4|
+|7b4b25a touch|2317.2|16.6/19/21.2|62|340175|425.3|
+|2.2 touch|2963.8|16.7/18.5/31.1|62|342911|551|
+|2.2 repeat|3721.4|33/36.8/48.6|59|342232|664.7|
+
+Startup regressed in these samples. Both repeats also showed slower cadence. Initial baseline ready times were 3793/2509. A portrait startup probe received bootstrap at 602, first/last worker results at 2333/5156 and ready at 5246. Overlapping totals were queue 2345, fetch/read 703, decode 5, terrain 3, build 318, roads 294 and paint 52. During another ride the probe took 5518 with paint 493. Worker backlog and two in-flight tiles plus one scene commit per frame warrant further profiling. Solo skips room loading. No causal attribution from these runs. Raw JS bytes 827812 → 833871, dist 9474986 → 9483422. Asphalt 731.71 kB and fleet 1628.14 kB unchanged.
+
+Two browsers on one host, desktop plus emulated touch, 120 samples. Before reducing remote mesh tessellation two guests measured 16.6/20.6/32.3 and eight measured 41.2/75.3/86.1. Afterward two measured 16.5/19.3/20.7 and eight 16.6/20.4/23.6. Six extra guests used scripted sockets. Host load uncontrolled. Phase 2.1 measured 21.2/31.5/35.7 at 800×530 with two. One observed cross-client motion delay was 125 ms.
+
+Eight scripted sockets measured 9.31 Hz and 3517 received/330 sent bytes per second per player versus 9.35 Hz and 3554/322 previously. Two five-second windows including preview used 125 and 31 ms CPU with 81.85 and 77.03 MB RSS versus 47 ms and 74.56 MB. With 120 ms injected delay and 8/41 drops median delay reached 232 ms and sequence 35 arrived. Physical Wi-Fi performance remains unknown.
+
+---
+
 ## Phase 2.1 | Review measurements
 
 Same 80-frame tools/pivot.mjs procedure as f312c4b below. Headless Edge on Windows, hardware backend unconfirmed. Results are baseline / recovery21 / repeat21. The sample p99 is the slowest frame. Touch viewport is emulated.

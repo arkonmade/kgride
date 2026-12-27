@@ -1,3 +1,9 @@
+## Phase 2.2
+
+Replaced the isolated old room entry, global-ID-based spawn formula, client-only reset exception and blind origin copy. One meet.ts client owns membership display, peer interpolation, roster, labels and marker rendering. navigation.ts still owns the base map. The same exterior factory reduces tessellation for peers. Reused the existing ws dependency. Replaced the old private-pair walkthrough in tools/pair.mjs with a continuous entry and discovery walkthrough. Retained isolation, load, error and movement assertions across the pair and discovery scripts. No new package, assets, competing controller or server.
+
+---
+
 ## Phase 2.1
 
 Replaced the grip cap and throttle/brake conflict in handling.ts. Original code loads only from Git in the comparison harness. Kept one input path, one garage and one exterior factory. The optional meeting client uses the same pose and mesh as solo. One ws development dependency is pinned for local preview and tests. Browser clients use native WebSockets. Active GIS, assets and historical artifacts remain untouched.

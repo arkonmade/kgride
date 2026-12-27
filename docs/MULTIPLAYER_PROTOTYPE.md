@@ -1,3 +1,9 @@
+## Phase 2.2 supersedes the original prototype instructions
+
+Use [the current lobby and connection guide](MULTIPLAYER_DISCOVERY.md). The earlier two-client proof did not establish physical usability. A normal Play Online action now chooses an available local public room. Private hosts can choose AI density on or off for the whole room. Positions are still client-authored and screened by the server. Current codes use 18 hexadecimal characters, are opaque bearer invitations and expire with the last guest. No account recovery or public deployment.
+
+---
+
 # Phase 2.1 | Private room experiment
 
 ## Start locally

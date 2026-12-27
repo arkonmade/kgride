@@ -23,6 +23,20 @@ try {
       timeout: 90000,
     });
     const ready = await p.evaluate(() => performance.now());
+    const phases = await p.evaluate(() => {
+      const r = performance.getEntriesByType("resource");
+      const end = (part) =>
+        Math.max(
+          0,
+          ...r.filter((x) => x.name.includes(part)).map((x) => x.responseEnd),
+        );
+      return {
+        bootstrap: end("bootstrap.bin"),
+        lastJson: end(".json"),
+        lastBinary: end(".bin"),
+      };
+    });
+    console.log("resource completion ms", phases);
     await p.keyboard.down("w");
     const a = await p.evaluate(async () => {
       let t = performance.now(),

@@ -1,3 +1,9 @@
+# Phase 2.2 | Physical review needed
+
+The owner requested revision after testing Phase 2.1 on separate devices. Multiplayer enjoyment was 1/10. [Diagnosis and all original ratings](MULTIPLAYER_CONNECTIVITY_DIAGNOSIS.md). The game now has a shared entry, private invitations, public LAN rooms, player list, live locate and meeting return. [Two-device steps](MULTIPLAYER_DISCOVERY.md). Browser checks cannot certify phone connectivity. [Current report](reports/PIVOT_PHASE_2_2_REPORT.md). Phase 1 remains separate. Phase 2 is unaccepted. Phase 3 is locked.
+
+---
+
 # Phase 2.1 | Owner review pending
 
 The owner rejected the original Phase 2 ride. Phase 1 remains a separate decision. Local two-vehicle handling and cameras were revised. [Practice](http://127.0.0.1:5173/?practice&activity=off) and [private experimental rooms](MULTIPLAYER_PROTOTYPE.md) are available. Two rendered guests and eight simulated sockets were tested separately. No Phase 3 approval, physical device validation or public release. See the [current report](reports/PIVOT_PHASE_2_1_REPORT.md) and [original scores](VEHICLE_HANDLING_RESULTS.md).

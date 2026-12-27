@@ -1,3 +1,11 @@
+## Phase 2.2 exception
+
+Local Vite preview and one ws server share in-memory membership across loopback and an optional selected private IPv4 listener. The web client uses the current hostname with the room service port. The HTTP origin must match the host and approved game ports. The server owns transient IDs, grouping, spawn allocation, returns, traffic enablement, membership and per-room broadcasts. Eight slots per room and at most 32 rooms. Keep invitations private. The 512-byte limit, token bucket, coordinate and vehicle checks, motion allowance and heartbeat remain in force.
+
+A client-authored pose can still be dishonest. No authoritative terrain simulation, coordinated AI, traffic collisions between clients, encryption or moderation. Reconnect requests the same key, with a new server ID. A new session requires fresh consent if the room expired. Free roam shares exact game positions only with that room. Future competitive modes must change the server snapshot projection per recipient and role before serialization. Suppress exact poses, derived animation and metadata leaks at source. Disable locate and meeting returns outside authorized modes.
+
+---
+
 ## Phase 2.1 | Limited exception
 
 [Room experiment](MULTIPLAYER_PROTOTYPE.md) uses a single ws server and native browser clients. Plain JSON and an in-memory room map suffice for measuring two to eight guests. The Colyseus recommendation below remains a future decision. No production authority, public infrastructure or Phase 3 implementation is implied.

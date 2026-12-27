@@ -1,3 +1,21 @@
+## Phase 2.2 | Low speed corrections
+
+Run `node tools/handling.mjs prior` and `node tools/handling.mjs` with Node 26. The prior flag reads 7b4b25a directly. The original before flag remains available. Same test conditions as below. Turn assistance blends out by 7 m/s. A small additional boost applies while braking. A gentler motorcycle launch fades by 5 m/s. Each touch button holds its own pointer until release or cancellation and provides immediate pressed feedback.
+
+|60 FPS|Phase 2.1|Phase 2.2|
+|---|---:|---:|
+|Bicycle radius at 2 m/s|0.872 m|0.793 m|
+|Bicycle 90° / U-turn|0.733 / 1.417 s|0.683 / 1.300 s|
+|Bicycle recovery|1.233 s|1.117 s|
+|Motorcycle low-speed radius|1.049 m|1.024 m|
+|Motorcycle low-speed U-turn|1.717 s|1.667 s|
+|Motorcycle recovery|0.733 s|0.717 s|
+|Motorcycle 0 to 10 m/s|1.767 s|1.833 s|
+
+At 30 FPS new radii were 0.792 and 1.022 m. Both U-turn times matched the new 60 FPS values. At 60 FPS the 10 m/s radii remained 5.627 and 6.378 m. Flat concurrent-input stops remained 3.860 and 3.144 m. No new owner ratings.
+
+---
+
 # Phase 2.1 | Handling results
 
 Owner feedback at f312c4b

@@ -31,6 +31,8 @@ try {
         await page.getByText(/Switch ride/).click();
         await page.click("#pick-moto");
         await page.click("#resume");
+        // Start both acceleration checks on the same stretch, clear of the previous turn.
+        await page.keyboard.press("r");
         await page.keyboard.press("c");
       }
       await page.waitForTimeout(500);

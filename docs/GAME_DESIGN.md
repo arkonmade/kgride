@@ -1,3 +1,9 @@
+## Phase 2.2 | Meeting a friend
+
+Select online or private play from the city overview. The nameplate and magenta map dot identify a human guest. The Players panel offers Locate in one additional action. Tracking turns both indicators yellow and shows a bearing relative to vehicle heading. Cyan marks the shared meeting point. Return uses a server-selected free slot, never a player-specified destination. No friend teleport or competition added. The human test target remains meeting within about 30 seconds.
+
+---
+
 ## Phase 2.1 | Current tests
 
 [Practice loop](VEHICLE_HANDLING_RESULTS.md) tests braking, tight turns, slope and cone avoidance. [Invited free roam](MULTIPLAYER_PROTOTYPE.md) tests whether two guests enjoy meeting on KG 2. The owner alone evaluates fun. No match rules, leaderboards, rewards or automatic scoring.

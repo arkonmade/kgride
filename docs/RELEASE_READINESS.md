@@ -1,3 +1,9 @@
+## Phase 2.2 | Hold
+
+No shipping authorization. [Windows and phone retest](MULTIPLAYER_DISCOVERY.md) required. Same-host browsers and emulated phones cannot resolve physical Wi-Fi access, thermal limits, real guest understanding or enjoyment. Confirm room identity, mutual visibility, two-action location and actual following. Record any startup and high-density delays. Keep the local room service on a trusted private network only.
+
+---
+
 ## Phase 2.1 hold
 
 Phase 1 cleanup pending. Initial Phase 2 demonstration rejected. New controls and private room experiment pending owner review. Validate phone controls, load variability, busy-road camera clearance and social play. Local HTTP prototype restricted to trusted tests. No release authorization.
