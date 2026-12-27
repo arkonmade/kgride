@@ -1,6 +1,6 @@
 # KGRide | Arkon Studio
 
-Follow the eight phases in ROADMAP.md. Phase 1 and the limited two-vehicle Phase 2 slice await owner review. Require owner approval for advancement or major changes. Gameplay and social driving lead. Photography and architectural benchmarks no longer gate development. Preserve the 400 tiles, historical reports, releases and private imagery exclusions. No paid services or third-party contact without permission.
+Follow the eight phases in ROADMAP.md. Phase 1 accepted, Phase 2 conditionally accepted. Phase 3 and limited Phase 4.1 Find Me authorized pending review. Require owner approval for advancement or major changes. Gameplay and social driving lead. Photography and architectural benchmarks no longer gate development. Preserve the 400 tiles, historical reports, releases and private imagery exclusions. No paid services or third-party contact without permission.
 
 Develop locally. Obtain explicit approval before pushing to GitHub or publishing.
 Keep the simulator independent. Bike NYC and its offline mirror are references for rider experience only. Do not copy their code, models or other assets.

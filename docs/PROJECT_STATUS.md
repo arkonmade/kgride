@@ -1,3 +1,9 @@
+Phase 1 accepted. Phase 2 conditionally accepted with handling, camera, appearance and frame pacing debt. Phase 3 and only the Find Me portion of Phase 4.1 authorized, pending owner acceptance. Later scope locked.
+
+The owner reported all nine Free Roam checks passing on separate devices. Both opened the game, selected Play Online, used distinct aliases, matched room codes, saw at least two guests, saw each other’s vehicles and names, located via minimap, drove away and followed, then returned to the meeting point. This resolves discovery on that configuration. Internet play, sustained performance and physical competition remain unverified. No replacement ratings.
+
+---
+
 [Phase 2.2 local recheck](reports/PIVOT_PHASE_2_2_RECHECK.md) passed with slower frame times. Physical two-device acceptance remains pending.
 
 ---
