@@ -1,18 +1,85 @@
 ﻿import { preview } from "vite";
 import { WebSocketServer } from "ws";
 import { randomBytes } from "node:crypto";
-const host = process.argv.includes("--lan") ? "0.0.0.0" : "127.0.0.1";
-const app = await preview({ preview: { host, port: 4182, strictPort: true } });
-const rooms = new Map();
-const wss = new WebSocketServer({
-  server: app.httpServer,
-  path: "/meet",
-  maxPayload: 512,
-  verifyClient: ({ req }) =>
-    req.headers.origin === "http://" + req.headers.host,
+import { networkInterfaces } from "node:os";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+const port = 4182;
+const local = Object.values(networkInterfaces())
+  .flat()
+  .filter(
+    (x) =>
+      x.family === "IPv4" &&
+      !x.internal &&
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x.address),
+  );
+const flag = process.argv.indexOf("--lan");
+const choice = process.argv[flag + 1];
+const lan =
+  flag < 0
+    ? undefined
+    : choice
+      ? local.find((x) => x.address === choice)
+      : local.length === 1
+        ? local[0]
+        : undefined;
+if (flag >= 0 && !lan)
+  throw Error(
+    "Specify --lan followed by one of these private interface addresses: " +
+      local.map((x) => x.address),
+  );
+const app = await preview({
+  preview: { host: "127.0.0.1", port, strictPort: true },
 });
+const servers = [app.httpServer];
+if (lan) {
+  const http = createServer(app.middlewares);
+  servers.push(http);
+  http.listen(port, lan.address, () =>
+    console.log("LAN game http://" + lan.address + ":" + port + "/"),
+  );
+}
+const rooms = new Map();
+const allowed = ["127.0.0.1", "localhost", lan?.address].filter(Boolean);
+const wss = new WebSocketServer({ noServer: true, maxPayload: 512 });
+for (const server of servers)
+  server.on("upgrade", (req, socket, head) => {
+    const host = req.headers.host?.split(":")[0];
+    if (
+      req.url !== "/meet" ||
+      !allowed.includes(host) ||
+      !["4182", "5173"].some(
+        (p) => req.headers.origin === "http://" + host + ":" + p,
+      )
+    )
+      return socket.destroy();
+    wss.handleUpgrade(req, socket, head, (ws) =>
+      wss.emit("connection", ws, req),
+    );
+  });
+// Sample both lane centres along the mapped six-metre KG 2 carriageway.
+const roads = JSON.parse(readFileSync("public/world/-1_0.json")).roads.filter(
+  (r) => r[5] === "KG 2 Avenue" && r[4] >= 6,
+);
+const spawns = [];
+for (const t of [10, 14, 18, 22, 26, 30, 34, 38])
+  for (const sign of [-1, 1]) {
+    const z = 22.365 + sign * t;
+    let [a, b, c, d] = roads.find(([x, y, u, v]) => y <= z && z <= v);
+    const angle = Math.atan2(c - a, d - b);
+    spawns.push([
+      a + ((c - a) * (z - b)) / (d - b) + sign * 1.14,
+      z,
+      sign > 0 ? angle : angle - Math.PI,
+    ]);
+  }
+function available(room) {
+  return spawns.find(([x, z]) =>
+    [...room.values()].every((p) => Math.hypot(p[3] - x, p[4] - z) > 3),
+  );
+}
 const vehicle = (v) => v === "cycle" || v === "moto";
-const token = () => randomBytes(16).toString("hex");
+const token = () => randomBytes(9).toString("hex").toUpperCase();
 let bytes = 0,
   messages = 0,
   serial = 0;
@@ -56,32 +123,64 @@ wss.on("connection", (ws) => {
     if (!room) {
       const [invite, name, v] = m;
       if (
-        m.length !== 3 ||
+        (m.length !== 3 && m.length !== 4) ||
+        (m.length === 4 && typeof m[3] !== "boolean") ||
         typeof name !== "string" ||
         !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(name) ||
         !vehicle(v) ||
         typeof invite !== "string"
       )
         return reject();
-      key = invite || token();
-      if (!invite && rooms.size < 32) rooms.set(key, new Map());
+      const online = invite === "online";
+      const existing = online
+        ? [...rooms].find(
+            ([, r]) => r.public && r.size < 8 && available(r),
+          )?.[0]
+        : invite;
+      key = existing || token();
+      if (!existing) {
+        if (rooms.size >= 32) return ws.close(1008, "Server full");
+        const group = new Map();
+        group.public = online;
+        group.ai = !!m[3];
+        rooms.set(key, group);
+      }
       room = rooms.get(key);
-      if (!room || room.size >= 8) return reject();
-      const slots = new Set([...room.values()].map((p) => p[0] % 8));
-      while (slots.has(serial % 8)) serial++;
-      id = serial++;
-      const i = id % 8,
-        s = i % 2 ? 1 : -1,
-        t = s * (5 + Math.floor(i / 2) * 3);
-      spawn = [
-        -129.55 + 0.171 * t,
-        22.365 + 0.985 * t,
-        s > 0 ? 0.172 : 0.172 - Math.PI,
-      ];
+      if (!room) return ws.close(1008, "Room not found or expired");
+      if (room.size >= 8) return ws.close(1008, "Room full");
+      spawn = available(room);
+      if (!spawn) return ws.close(1008, "Meeting lanes busy. Try again");
+      id = ++serial;
       room.set(ws, [id, name.trim(), v, ...spawn, 0, 0]);
       clearTimeout(timeout);
       last = now;
-      ws.send(JSON.stringify({ id, key, spawn }));
+      ws.send(
+        JSON.stringify({
+          id,
+          key,
+          spawn,
+          online: room.public,
+          ai: room.ai,
+          lan: lan?.address,
+        }),
+      );
+      return;
+    }
+    if (m.length === 1 && m[0] === "return") {
+      if (now - resetAt < 1200) return;
+      const old = room.get(ws);
+      room.delete(ws);
+      const where = available(room);
+      if (!where) {
+        room.set(ws, old);
+        ws.send(JSON.stringify({ busy: true }));
+        return;
+      }
+      spawn = where;
+      resetAt = last = now;
+      credit = 1;
+      room.set(ws, [id, old[1], old[2], ...spawn, 0, 0]);
+      ws.send(JSON.stringify({ returned: spawn }));
       return;
     }
     const [v, x, z, yaw, steering, lean] = m,
@@ -102,11 +201,10 @@ wss.on("connection", (ws) => {
       credit + (now - last) * (prev[2] === "cycle" ? 0.019 : 0.027),
     );
     if (delta > credit) {
-      if (Math.hypot(x - spawn[0], z - spawn[1]) > 0.1 || now - resetAt < 1200)
-        return reject();
-      resetAt = now;
-      credit = 1;
-    } else credit -= delta;
+      if (now - resetAt < 500 && resetAt > 0) return;
+      return reject();
+    }
+    credit -= delta;
     last = now;
     room.set(ws, [id, prev[1], ...m]);
   });
