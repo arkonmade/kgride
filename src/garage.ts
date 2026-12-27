@@ -1,0 +1,198 @@
+﻿import * as T from "three";
+import { exterior } from "./exterior";
+import { vehicles } from "./vehicles";
+export function garage(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.PerspectiveCamera,
+  blocked: (x: number, z: number) => boolean,
+  height: (x: number, z: number) => number,
+) {
+  let models:
+    Record<keyof typeof vehicles, ReturnType<typeof exterior>> | undefined;
+  function prepare() {
+    if (models) return;
+    models = {
+      cycle: exterior(vehicles.cycle),
+      moto: exterior(vehicles.moto),
+    };
+    const stage = new T.Scene(),
+      lens = new T.PerspectiveCamera(32, 1.6, 0.1, 15);
+    stage.background = new T.Color(0x1d393d);
+    stage.add(new T.HemisphereLight(0xffffff, 0xcadce4, 2));
+    const sun = new T.DirectionalLight(0xffefe1, 2.3);
+    sun.position.set(3, 5, -2);
+    stage.add(sun);
+    lens.position.set(3.8, 1.53, -2);
+    lens.lookAt(0, 0.91, 0);
+    const size = renderer.getSize(new T.Vector2());
+    renderer.setSize(384, 240, false);
+    for (const key of ["cycle", "moto"] as const) {
+      const m = models[key].root;
+      stage.add(m);
+      renderer.render(stage, lens);
+      const button = document.createElement("button");
+      button.id = "pick-" + key;
+      button.innerHTML =
+        '<img alt="" src="' +
+        renderer.domElement.toDataURL() +
+        '"><b>' +
+        vehicles[key].name +
+        "</b><small>" +
+        (key === "cycle"
+          ? "Nimble · quick turns"
+          : "Fast launch · wide turns") +
+        "</small>";
+      panel.querySelector("div")!.append(button);
+      button.onclick = () => {
+        id = key;
+        refresh();
+        panel.close();
+      };
+      scene.add(m);
+      m.visible = false;
+    }
+    renderer.setSize(size.x, size.y);
+  }
+  let id: keyof typeof vehicles = "cycle",
+    third = false,
+    arm = 0;
+  const get = (key: string) => document.getElementById(key)!;
+  const toggle = document.createElement("button"),
+    choose = document.createElement("button"),
+    swap = document.createElement("button");
+  toggle.id = "perspective";
+  toggle.textContent = "Chase · C";
+  document.body.append(toggle);
+  get("land").before(choose);
+  get("restart").before(swap);
+  const panel = document.createElement("dialog");
+  panel.id = "garage";
+  panel.setAttribute("aria-label", "Select vehicle");
+  panel.innerHTML =
+    "<small>KGRIDE &nbsp; / &nbsp; FREE ROAM</small><h2>Choose your ride</h2><div></div><p>Ride. Race. Hide. Chase.</p><button>Back</button>";
+  document.body.append(panel);
+  panel.querySelector("button")!.onclick = () => panel.close();
+  choose.onclick = swap.onclick = () => {
+    prepare();
+    panel.showModal();
+  };
+  function refresh() {
+    choose.textContent = vehicles[id].name + " · Change ride";
+    swap.textContent = "Switch ride · " + vehicles[id].name;
+    const pedal = document.querySelector<HTMLButtonElement>(
+      '[data-key="ArrowUp"]',
+    )!;
+    pedal.textContent = id === "cycle" ? "Pedal" : "Gas";
+    pedal.setAttribute("aria-label", pedal.textContent);
+    document.body.dataset.vehicle = id;
+    arm = 0;
+  }
+  refresh();
+  function switchView() {
+    if (document.body.dataset.mode !== "riding") return;
+    prepare();
+    third = !third;
+    arm = 0;
+    toggle.textContent = third ? "Cockpit · C" : "Chase · C";
+    toggle.setAttribute("aria-pressed", String(third));
+  }
+  toggle.onclick = switchView;
+  addEventListener("keydown", (e) => {
+    if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
+      switchView();
+  });
+  const opts = document.createElement("label");
+  opts.innerHTML =
+    'Field of view <input aria-label="Field of view" type="range" min="60" max="90" value="72"> Chase distance <input aria-label="Chase distance" type="range" min="0" max="3" step=".25" value="0">';
+  get("restart").before(opts);
+  const ranges = opts.querySelectorAll("input");
+  ranges[0].oninput = () => {
+    camera.fov = ranges[0].valueAsNumber;
+    camera.updateProjectionMatrix();
+  };
+  return {
+    get vehicle() {
+      return vehicles[id];
+    },
+    get third() {
+      return third;
+    },
+    idle(mode: string, speed: number) {
+      swap.disabled = speed > 0.01;
+      if (swap.disabled) swap.textContent = "Stop to switch rides";
+      else swap.textContent = "Switch ride - " + vehicles[id].name;
+      swap.title = swap.disabled ? "Brake to a stop before switching" : "";
+      if (models && mode !== "pause") {
+        models.cycle.root.visible = models.moto.root.visible = false;
+        arm = 0;
+      }
+    },
+    follow(
+      x: number,
+      z: number,
+      yaw: number,
+      steering: number,
+      lean: number,
+      distance: number,
+      speed: number,
+      dt: number,
+    ) {
+      if (!models) return false;
+      models.cycle.root.visible = models.moto.root.visible = false;
+      if (!third) return false;
+      const d = vehicles[id],
+        y = height(x, z),
+        a = camera.rotation.y,
+        dx = Math.sin(a),
+        dz = Math.cos(a);
+      const back = (k: number) =>
+        height(x + Math.sin(yaw) * k, z + Math.cos(yaw) * k);
+      const pitch = Math.atan2(back(-d.axle / 2) - back(d.axle / 2), d.axle);
+      const desired =
+        d.chase +
+        ranges[1].valueAsNumber +
+        Math.min(0.65, speed * 0.035) +
+        (camera.aspect < 0.8 ? 1 : 0);
+      let safe = desired;
+      for (let i = 0.35; i < desired + 0.25; i += 0.25) {
+        const u = x + dx * i,
+          v = z + dz * i;
+        if (blocked(u, v) || height(u, v) > y + 1 + i * 0.3) {
+          safe = i - 0.3;
+          break;
+        }
+      }
+      arm = Math.min(
+        safe,
+        arm ? T.MathUtils.damp(arm, desired, 5, dt) : desired,
+      );
+      if (arm < 2.25) return false;
+      const model = models[id];
+      model.root.visible = true;
+      model.pose({
+        x,
+        y: (back(-d.axle / 2) + back(d.axle / 2)) / 2,
+        z,
+        yaw,
+        pitch,
+        lean,
+        steering,
+        distance,
+      });
+      const rise = 1.18 + arm * 0.335 - Math.sin(pitch) * arm * 0.65;
+      camera.position.set(
+        x + dx * arm,
+        Math.max(y + rise, height(x + dx * arm, z + dz * arm) + 0.45),
+        z + dz * arm,
+      );
+      const ahead = 0.5 + Math.min(1.4, speed * 0.08);
+      camera.lookAt(
+        x - dx * ahead,
+        y + 1.05 + Math.sin(pitch) * ahead,
+        z - dz * ahead,
+      );
+      return true;
+    },
+  };
+}

@@ -28,8 +28,8 @@ export function flight(
   const help = document.createElement("p");
   help.className = "rideHelp";
   help.textContent = matchMedia("(pointer: coarse)").matches
-    ? "Hold pedal to ride. Add left or right to steer."
-    : "W to pedal, A/D to steer, S to brake. Esc pauses.";
+    ? "Hold Pedal or Gas to ride. Add left or right to steer."
+    : "W to accelerate, A/D to steer, S to brake. C changes view. Esc pauses.";
   get("flightTools").after(help);
   get("menu").setAttribute("role", "region");
   get("menu").setAttribute("aria-label", "Ride settings");

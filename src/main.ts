@@ -4,7 +4,8 @@ import { activity } from "./activity";
 import { sound } from "./sound";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
-import { advance } from "./bicycle";
+import { advance } from "./handling";
+import { garage } from "./garage";
 import { input } from "./input";
 import { cockpit } from "./cockpit";
 import { diagnostics } from "./diagnostics";
@@ -179,6 +180,8 @@ async function start() {
         },
         stats: () => ({
           ...status(),
+          vehicle: player.vehicle.id,
+          third: player.third,
           activity: cityLife.stats,
           look: camera.rotation.y - yaw,
           landmark: scene
@@ -222,6 +225,13 @@ async function start() {
     keys.clear();
   }
   const { keys, held } = input(reset);
+  const player = garage(
+    renderer,
+    scene,
+    camera,
+    (a, b) => blocked(a, b) || cityLife.occupied(a, b),
+    height,
+  );
   const view = cockpit(camera, bars, height);
   const tour = flight(
     camera,
@@ -377,16 +387,26 @@ async function start() {
     terrain.commit();
     tour.update(dt);
     cityLife.update(dt, { x, z }, tour.mode);
-    mix(tour.mode === "riding", speed, distance, cityLife.audio);
-    bars.visible = tour.mode === "riding" || tour.mode === "pause";
+    mix(
+      tour.mode === "riding",
+      speed,
+      distance,
+      cityLife.audio,
+      player.vehicle.audio === "engine",
+    );
+    if (tour.mode !== "riding") player.idle(tour.mode, speed);
+    if (tour.mode !== "pause") bars.visible = tour.mode === "riding";
     if (tour.mode === "riding") {
       stream(x, z, yaw, speed);
       const state = advance(
         { x, z, yaw, speed, distance, steering, lean },
+        player.vehicle,
         dt,
         held,
         height,
-        blocked,
+        player.vehicle.id === "moto"
+          ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
+          : blocked,
       );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
       if (cityLife.contact(x, z)) speed *= 0.55;
@@ -402,6 +422,17 @@ async function start() {
         tour.reduced ? 0 : lean,
         grade,
         speed,
+        player.vehicle.eye,
+      );
+      bars.visible = !player.follow(
+        x,
+        z,
+        yaw,
+        steering,
+        lean,
+        distance,
+        speed,
+        dt,
       );
       el("hud").dataset.heading = String(
         Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),

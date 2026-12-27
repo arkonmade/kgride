@@ -30,19 +30,31 @@ function create() {
     talk = layer(690, 2);
   return {
     ctx,
-    update(volume: number, speed: number, distance: number, city: CitySound) {
+    update(
+      volume: number,
+      speed: number,
+      distance: number,
+      city: CitySound,
+      powered: boolean,
+    ) {
       const t = ctx.currentTime,
         ratio = Math.min(1, Math.abs(speed) / 12);
       master.gain.setTargetAtTime(volume, t, 0.04);
       air.setTargetAtTime(ratio * ratio * 0.65, t, 0.09);
       chain.setTargetAtTime(
-        0.15 * ratio * Math.pow(0.5 + 0.5 * Math.cos(distance * 13), 4),
+        (powered ? 0 : 0.15) *
+          ratio *
+          Math.pow(0.5 + 0.5 * Math.cos(distance * 13), 4),
         t,
         0.009,
       );
-      motor.setTargetAtTime(city.motor * 0.4, t, 0.12);
+      motor.setTargetAtTime(
+        city.motor * 0.4 + (powered ? 0.14 + ratio * 0.29 : 0),
+        t,
+        0.12,
+      );
       moto.setTargetAtTime(
-        city.moto * (0.26 + 0.045 * Math.sin(t * 52)),
+        (city.moto + (powered ? ratio : 0)) * (0.26 + 0.045 * Math.sin(t * 52)),
         t,
         0.08,
       );
@@ -72,12 +84,14 @@ export function sound() {
     speed: number,
     distance: number,
     city: CitySound,
+    powered: boolean,
   ) => {
     audio?.update(
       enabled && riding && !document.hidden ? volume.valueAsNumber / 100 : 0,
       speed,
       distance,
       city,
+      powered,
     );
   };
 }

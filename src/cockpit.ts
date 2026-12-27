@@ -25,6 +25,20 @@ export function cockpit(
     drag = undefined;
     dx = dy = 0;
   });
+  const tank = new T.Group();
+  bars.add(tank);
+  for (const [width, color] of [
+    [0.185, 0xf04726],
+    [0.065, 0xfff4d5],
+  ]) {
+    const cover = new T.Mesh(
+      new T.SphereGeometry(1, 24, 16),
+      new T.MeshStandardMaterial({ color }),
+    );
+    cover.scale.set(width, 0.15, 0.28);
+    cover.position.set(0, width < 0.1 ? -0.483 : -0.49, -0.29);
+    tank.add(cover);
+  }
   const mount = new T.Group();
   mount.position.set(0, -0.34, -0.575);
   mount.rotation.x = 0.75;
@@ -112,8 +126,10 @@ export function cockpit(
       lean: number,
       grade: number,
       actualSpeed = speed,
+      eye = 1.8,
     ) {
-      const district = x > 3170 && x < 3670 && z > -455 && z < 155;
+      const district =
+        eye < 1.8 || (x > 3170 && x < 3670 && z > -455 && z < 155);
       detail.visible = lcd.visible = district;
       const kph = Math.round(actualSpeed * 3.6);
       if (district && kph !== lastSpeed) {
@@ -131,10 +147,11 @@ export function cockpit(
         ctx.fillText("KM/H", 96, 173);
         face.needsUpdate = true;
       }
+      tank.visible = eye < 1.8;
       bars.rotation.y = steering * 0.085;
       const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
       pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
-      camera.position.set(x, height(x, z) + 1.8 + bob, z);
+      camera.position.set(x, height(x, z) + eye + bob, z);
       look = T.MathUtils.damp(look, dx, 10, dt);
       tilt = T.MathUtils.damp(tilt, dy, 10, dt);
       camera.rotation.set(pitch - 0.075 + tilt, yaw + look, lean);

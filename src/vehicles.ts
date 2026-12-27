@@ -1,0 +1,53 @@
+﻿export const vehicles = {
+  cycle: {
+    id: "cycle",
+    name: "Bicycle",
+    category: "pedal",
+    seat: [0, 0.94, 0.16],
+    axle: 1.1,
+    radius: 0.35,
+    lock: 0.42,
+    cadence: 1.72,
+    eye: 1.8,
+    chase: 3.8,
+    drive: 2.9,
+    brake: 9,
+    max: 18,
+    grip: 12,
+    drag: 0.024,
+    response: 9,
+    probe: 0,
+    audio: "chain",
+  },
+  moto: {
+    id: "moto",
+    name: "Motorcycle",
+    category: "powered",
+    seat: [0, 0.83, 0.18],
+    axle: 1.36,
+    radius: 0.326,
+    lock: 0.31,
+    cadence: 0,
+    eye: 1.57,
+    chase: 4.4,
+    drive: 7.8,
+    brake: 13,
+    max: 31,
+    grip: 10,
+    drag: 0.004,
+    response: 6,
+    probe: 0.39,
+    audio: "engine",
+  },
+} as const;
+export type Vehicle = (typeof vehicles)[keyof typeof vehicles];
+export type Pose = {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+  lean: number;
+  steering: number;
+  distance: number;
+};

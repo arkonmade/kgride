@@ -441,3 +441,64 @@ body[data-mode="descent"] #flight #compact {
 #flight.compact #land {
   width: auto;
 }
+#garage {
+  color: white;
+  border: 1px solid #497075;
+  background: #10272b;
+  padding: 24px;
+  border-radius: 24px;
+  max-width: 80vw;
+  text-align: center;
+}
+#garage::backdrop {
+  background: #081a21ba;
+}
+#garage div {
+  display: flex;
+  gap: 10px;
+}
+#garage button {
+  position: static;
+  background: #1d393d;
+  border: 2px solid transparent;
+  padding: 10px;
+  min-width: 0;
+}
+#garage button:is(:hover, :focus-visible) {
+  border-color: #c4fa69;
+}
+#garage img {
+  width: 100%;
+  max-width: 260px;
+}
+#garage b,
+#garage small {
+  display: block;
+}
+#garage small,
+#garage p {
+  color: #c4fa69;
+  letter-spacing: 0.04em;
+}
+#perspective {
+  top: 18px;
+  right: 230px;
+}
+body:not([data-mode="riding"]) #perspective {
+  display: none;
+}
+#menu,
+#flight {
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+}
+#menu button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 650px) {
+  #perspective {
+    left: 12px;
+    right: auto;
+    padding: 12px;
+  }
+}

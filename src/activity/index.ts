@@ -361,5 +361,9 @@ export function activity(scene: Scene, terrain: Terrain) {
     if (hit) hit.speed = 0;
     return fresh;
   }
-  return { stats, update, clear, contact, audio };
+  function occupied(x: number, z: number) {
+    const hit = (c: Car) => touches(c, { x, z }, 0.27);
+    return cars.some(hit) || parked.some(hit);
+  }
+  return { stats, update, clear, contact, occupied, audio };
 }

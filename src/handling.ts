@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { Vehicle } from "./vehicles";
 type Ride = {
   x: number;
   z: number;
@@ -10,6 +11,7 @@ type Ride = {
 };
 export function advance(
   ride: Ride,
+  d: Vehicle,
   dt: number,
   held: (a: string, b: string) => number,
   height: (x: number, z: number) => number,
@@ -17,11 +19,24 @@ export function advance(
 ) {
   let { x, z, yaw, speed, distance, steering, lean } = ride;
   const steer = held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD");
-  steering = T.MathUtils.damp(steering, steer, steer ? 9 : 14, dt);
+  steering = T.MathUtils.damp(
+    steering,
+    steer,
+    steer ? d.response : d.response + 5,
+    dt,
+  );
   const turn =
-    steering * Math.min(0.78 + 0.18 * speed, 1.7, 12 / Math.max(1, speed));
+    steering *
+    (d.id === "cycle"
+      ? Math.min(0.78 + 0.18 * speed, 1.7, d.grip / Math.max(1, speed))
+      : Math.min(0.36 + speed * 0.32, 1.22, d.grip / Math.max(1, speed)));
   yaw += turn * dt;
-  lean = T.MathUtils.damp(lean, 0.33 * Math.atan((turn * speed) / 9.81), 7, dt);
+  lean = T.MathUtils.damp(
+    lean,
+    (d.id === "cycle" ? 0.33 : 0.76) * Math.atan((turn * speed) / 9.81),
+    7,
+    dt,
+  );
   const dx = -Math.sin(yaw),
     dz = -Math.cos(yaw);
   const grade =
@@ -31,13 +46,16 @@ export function advance(
   speed = T.MathUtils.clamp(
     speed +
       dt *
-        (drive * (2.9 + 1.1 / (1 + speed * 0.25)) -
-          brake * 9 -
+        (drive *
+          (d.id === "cycle"
+            ? d.drive + 1.1 / (1 + speed * 0.25)
+            : d.drive * (1 - speed * 0.012)) -
+          brake * d.brake -
           0.36 -
-          0.024 * speed ** 2 -
+          d.drag * speed ** 2 -
           (drive || speed > 0 ? 9.81 * grade : 0)),
     0,
-    18,
+    d.max,
   );
 
   // Probe at most 20 cm apart, including on slow frames.
@@ -46,7 +64,10 @@ export function advance(
   for (let i = 0; step && i < n; i++) {
     const nx = x + dx * step,
       nz = z + dz * step;
-    if (blocked(nx, nz)) {
+    if (
+      blocked(nx, nz) ||
+      (d.probe && blocked(nx + dx * d.probe, nz + dz * d.probe))
+    ) {
       speed = 0;
       break;
     }
