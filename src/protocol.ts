@@ -74,3 +74,86 @@ export function packet(m: Command) {
   if (!command(m)) throw Error("Invalid control");
   return JSON.stringify(m);
 }
+
+export type Entry = [string, string, Bike, boolean?, string?];
+export function entry(m: unknown): m is Entry {
+  if (!Array.isArray(m) || m.length < 3 || m.length > 5) return false;
+  const [key, name, v, traffic, option] = m;
+  if (
+    typeof key !== "string" ||
+    typeof name !== "string" ||
+    !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(name) ||
+    !bike(v)
+  )
+    return false;
+  if (m.length >= 4 && typeof traffic !== "boolean") return false;
+  if (m.length < 5) return true;
+  return (
+    typeof option === "string" &&
+    (key === ""
+      ? option === "find"
+      : /^[A-F0-9]{18}$/.test(key) && /^[a-f0-9-]{36}$/.test(option))
+  );
+}
+export function joinRequest(
+  key: string,
+  name: string,
+  vehicle: string,
+  traffic: boolean,
+  option?: string,
+) {
+  const m = [key, name, vehicle, traffic];
+  if (option) m.push(option);
+  if (!entry(m)) throw Error("Invalid room request");
+  return JSON.stringify(m);
+}
+export function validView(v: View, id: number) {
+  return (
+    [
+      "Lobby",
+      "Countdown",
+      "Hiding",
+      "Searching",
+      "Results",
+      "Cancelled",
+    ].includes(v.phase) &&
+    [
+      v.remaining,
+      v.progress,
+      v.host,
+      v.hider,
+      v.speed,
+      v.grade,
+      v.edge,
+      v.duration,
+      v.next,
+    ].every(Number.isFinite) &&
+    Array.isArray(v.members) &&
+    v.members.length <= rules.limit &&
+    v.members.some((p) => p?.id === id) &&
+    v.members.every(
+      (p) =>
+        p &&
+        bike(p.bike) &&
+        typeof p.name === "string" &&
+        Number.isSafeInteger(p.id),
+    ) &&
+    Array.isArray(v.visible) &&
+    v.visible.length <= v.members.length &&
+    v.visible.some((s) => s?.[0] === id) &&
+    v.visible.every(
+      (s) =>
+        Array.isArray(s) &&
+        s.length === 8 &&
+        bike(s[2]) &&
+        s.slice(3).every(Number.isFinite) &&
+        v.members.some(
+          (p) => p.id === s[0] && p.bike === s[2] && p.name === s[1],
+        ),
+    ) &&
+    (v.clue === undefined ||
+      (Array.isArray(v.clue) &&
+        v.clue.length === 3 &&
+        v.clue.every(Number.isFinite)))
+  );
+}

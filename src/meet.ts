@@ -3,7 +3,7 @@ import * as T from "three";
 import { exterior } from "./exterior";
 import { vehicles } from "./vehicles";
 type Id = keyof typeof vehicles;
-import type { Snapshot } from "./protocol";
+import { joinRequest, validView, type Snapshot } from "./protocol";
 export function meet(
   scene: T.Scene,
   camera: T.PerspectiveCamera,
@@ -75,7 +75,11 @@ export function meet(
     const model = exterior(vehicles[s[2]], true),
       label = document.createElement("div");
     label.className = "guest";
-    label.textContent = s[1] + " #" + s[0];
+    label.textContent =
+      (game.view ? (s[0] === game.view.hider ? "Hider / " : "Seeker / ") : "") +
+      s[1] +
+      " #" +
+      s[0];
     label.dataset.vehicle = s[2];
     document.body.append(label);
     scene.add(model.root);
@@ -205,17 +209,13 @@ export function meet(
     );
     ws.onopen = () =>
       ws.send(
-        JSON.stringify([
+        joinRequest(
           request,
           user.value.trim(),
           choice.value,
           !!panel.querySelector<HTMLInputElement>("#traffic")?.checked,
-          ...(resume
-            ? [resume]
-            : !activeKey && mode?.value === "find"
-              ? ["find"]
-              : []),
-        ]),
+          resume || (!activeKey && mode?.value === "find" ? "find" : undefined),
+        ),
       );
     ws.onmessage = (e) => {
       let data = JSON.parse(e.data);
@@ -227,7 +227,8 @@ export function meet(
         return;
       }
       if (data.match) {
-        if (!resume || !welcomed) return;
+        if (!resume || !welcomed || !validView(data.match, self))
+          return fail("Invalid match state");
         game.render(data.match, self, activeKey);
         data = data.match.visible;
       }
@@ -393,7 +394,12 @@ export function meet(
         const radius = Math.hypot(x - X, z - Z);
         const scale = Math.min(144, Math.max(radius, 34)) / (radius || 1);
         c.arc(180 + (x - X) * scale, 180 + (z - Z) * scale, 9, 0, Math.PI * 2);
-        c.fillStyle = uid === target ? "#ffe572" : "#fa46da";
+        c.fillStyle =
+          uid === game.view?.hider
+            ? "#ffc547"
+            : uid === target
+              ? "#ffe572"
+              : "#fa46da";
         c.fill();
         c.strokeStyle = "white";
         c.lineWidth = 2;
@@ -412,7 +418,7 @@ export function meet(
       if (!connected || returning) return;
       ownVehicle = id;
       const now = performance.now();
-      if (now - lastUI > 110) {
+      if (!resume && now - lastUI > 110) {
         lastUI = now;
         for (const [uid, p] of peers) {
           const dx = p.x - x,

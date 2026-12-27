@@ -43,6 +43,7 @@ export class Match {
         bike,
         token: randomUUID(),
         ready: false,
+        intent: false,
         points: 0,
         pose: place(this.spawns[this.players.length]),
         seq: 0,
@@ -73,6 +74,7 @@ export class Match {
         pose: place(this.spawns[i]),
         input: idle(),
         hold: 0,
+        intent: false,
         points: 0,
         ready: false,
       }),
@@ -93,8 +95,10 @@ export class Match {
         !this.paused &&
         (this.phase === "Searching" ||
           (this.phase === "Hiding" && p.id === this.hider))
-      )
+      ) {
         p.input = m;
+        if (m[2] || m[3] || m[4]) p.intent = true;
+      }
       return true;
     }
     if (this.live) return false;
@@ -123,6 +127,7 @@ export class Match {
     this.previous = this.hider = h.id;
     this.round = randomUUID();
     this.phase = "Countdown";
+    for (const p of this.players) p.range = Infinity;
     this.last = now;
     this.end = now + R.count;
     const order = [0, 2, 4, 6, 1, 3, 5, 7];
@@ -136,14 +141,21 @@ export class Match {
     if (!this.live) return;
     this.captor = captor;
     this.phase = cancel ? "Cancelled" : "Results";
-    this.duration = Math.max(0, R.hide + R.search - (this.end - now));
+    this.duration = cancel
+      ? 0
+      : Math.min(
+          R.hide + R.search,
+          Math.max(0, R.hide + R.search - (this.end - now)),
+        );
     this.paused = false;
     this.clue = undefined;
     this.next = this.end = 0;
     for (const p of this.players) {
       const hiding = p.id === this.hider;
       const active =
-        p.ws && now - p.last < 1500 && (hiding || p.pose.distance >= 1);
+        p.ws &&
+        now - p.last < 1500 &&
+        (p.pose.distance >= 1 || (hiding && p.intent));
       p.points =
         cancel || !active
           ? 0
@@ -219,7 +231,6 @@ export class Match {
           p.range <= R.capture &&
           p.pose.distance >= 1 &&
           now - p.last < 400 &&
-          now - h.last < 400 &&
           delta < 250
             ? p.hold + Math.min(delta, 100)
             : 0;

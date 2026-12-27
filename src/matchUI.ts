@@ -9,7 +9,15 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
   hud.hidden = true;
   hud.innerHTML =
     '<strong></strong><div></div><progress max="1" aria-label="Capture"></progress>';
-  document.body.append(panel, hud);
+  const inset = document.createElement("canvas");
+  inset.id = "arena";
+  inset.width = inset.height = 160;
+  inset.setAttribute(
+    "aria-label",
+    "North up, 1 km square. White is you, gold is the clue area.",
+  );
+  inset.hidden = true;
+  document.body.append(panel, hud, inset);
   const button = (id: string) =>
     panel.querySelector<HTMLButtonElement>("#" + id)!;
   const fire = (cmd: Command) => send(packet(cmd));
@@ -27,7 +35,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     input: Command = ["drive", 0, 0, 0, 0];
   function close() {
     panel.close();
-    hud.hidden = true;
+    hud.hidden = inset.hidden = true;
     view = undefined;
     signature = "";
     delete document.body.dataset.hunt;
@@ -40,8 +48,9 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
       host = v.host === self,
       hiding = self === v.hider;
     const count = v.members.filter((m) => m.online).length;
-    document.body.dataset.hunt = v.phase;
-    hud.hidden = lobby || result;
+    if (document.body.dataset.hunt !== v.phase)
+      document.body.dataset.hunt = v.phase;
+    hud.hidden = inset.hidden = lobby || result;
     if (hud.hidden) {
       if (!panel.open) panel.showModal();
       const sig = JSON.stringify([v.phase, v.members, v.host, v.round]);
@@ -143,6 +152,23 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     progress.hidden = !v.progress;
     const clue = v.clue,
       a = v.visible.find((row) => row[0] === self)!;
+    const ctx = inset.getContext("2d")!;
+    const unit = 160 / (rules.half * 2);
+    ctx.clearRect(0, 0, 160, 160);
+    ctx.fillStyle = "#fff3";
+    for (const n of [40, 80, 120]) {
+      ctx.fillRect(0, n, 160, 1);
+      ctx.fillRect(n, 0, 1, 160);
+    }
+    const dot = (x: number, z: number, r: number, color: string) => {
+      ctx.beginPath();
+      ctx.arc(80 + x * unit, 80 + z * unit, r, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    if (clue) dot(clue[0], clue[1], clue[2] * unit, "#ffd347af");
+    dot(a[3], a[4], 9, "#122a31");
+    dot(a[3], a[4], 6, "white");
     const hint = clue
       ? " · " +
         Math.round(Math.hypot(clue[0] - a[3], clue[1] - a[4])) +

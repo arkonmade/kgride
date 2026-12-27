@@ -78,6 +78,7 @@ assert.equal(b.points, 0);
 assert(!g.clue);
 g.tick(59000);
 g.tick(104000);
+g.act(b, ["drive", 50, 0, 0, 1], 103999);
 b.last = 404000;
 g.tick(404000);
 assert.equal(b.points, 100);
@@ -107,6 +108,24 @@ for (let x = -180; x < 0 && !wall; x++)
     }
   }
 assert(wall);
+const obstruction = new Match(
+  Array.from({ length: 8 }, () => [-130, 12, 0]),
+  0,
+);
+const pair = [1, 2].map((id) =>
+  obstruction.connect({}, id, "R" + id, "cycle", null, 0),
+);
+for (const p of pair) obstruction.act(p, ["ready"], 0);
+obstruction.act(pair[0], ["start"], 0);
+obstruction.tick(3000);
+pair.forEach((p, i) => Object.assign(p.pose, wall[i], { distance: 2 }));
+for (let n = 48000; n < 51100; n += 100) {
+  for (const p of pair) p.last = n;
+  obstruction.tick(n);
+  assert.equal(obstruction.view(pair[1], n).visible.length, 1);
+  assert.equal(obstruction.view(pair[0], n).visible.length, 1);
+  assert.equal(pair[1].hold, 0);
+}
 console.log("obstruction", wall);
 const rider = {
   bike: "moto",

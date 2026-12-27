@@ -79,7 +79,7 @@ function available(room) {
     [...room.values()].every((p) => Math.hypot(p[3] - x, p[4] - z) > 3),
   );
 }
-import { bike as vehicle, rules } from "../src/protocol.ts";
+import { bike as vehicle, rules, entry } from "../src/protocol.ts";
 const token = () => randomBytes(9).toString("hex").toUpperCase();
 let bytes = 0,
   messages = 0,
@@ -108,7 +108,10 @@ wss.on("connection", (ws) => {
     clearTimeout(timeout);
     if (room?.game) {
       const p = room.game.players.find((p) => p.ws === ws);
-      if (p) room.game.drop(p, performance.now());
+      if (p) {
+        p.cached = undefined;
+        room.game.drop(p, performance.now());
+      }
       room.delete(ws);
     } else if (room && room.delete(ws) && !room.size) rooms.delete(key);
   });
@@ -127,24 +130,8 @@ wss.on("connection", (ws) => {
     if (ws.readyState !== 1) return;
     if (!Array.isArray(m)) return reject();
     if (!room) {
+      if (!entry(m)) return reject();
       const [invite, name, v] = m;
-      if (
-        (m.length !== 3 &&
-          m.length !== 4 &&
-          !(
-            m.length === 5 &&
-            typeof m[3] === "boolean" &&
-            typeof m[4] === "string" &&
-            ((!invite && m[4] === "find") ||
-              (invite && /^[a-f0-9-]{36}$/.test(m[4])))
-          )) ||
-        (m.length === 4 && typeof m[3] !== "boolean") ||
-        typeof name !== "string" ||
-        !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(name) ||
-        !vehicle(v) ||
-        typeof invite !== "string"
-      )
-        return reject();
       const online = invite === "online";
       const existing = online
         ? [...rooms].find(
@@ -183,7 +170,7 @@ wss.on("connection", (ws) => {
         if (!spawn) return ws.close(1008, "Meeting lanes busy. Try again");
         id = ++serial;
       }
-      room.set(ws, [id, name.trim(), v, ...spawn, 0, 0]);
+      room.set(ws, room.game ? null : [id, name.trim(), v, ...spawn, 0, 0]);
       clearTimeout(timeout);
       last = now;
       ws.send(
@@ -271,6 +258,8 @@ setInterval(() => {
       for (const p of g.players)
         if (p.ws?.readyState === 1 && p.ws.bufferedAmount < 4096) {
           const payload = JSON.stringify({ match: g.view(p, now) });
+          if (!g.live && p.cached === payload) continue;
+          p.cached = g.live ? undefined : payload;
           p.ws.send(payload);
           bytes += Buffer.byteLength(payload);
           messages++;
