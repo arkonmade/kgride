@@ -129,7 +129,7 @@ export function cockpit(
       eye = 1.8,
     ) {
       const district =
-        eye < 1.8 || (x > 3170 && x < 3670 && z > -455 && z < 155);
+        eye < 1.62 || (x > 3170 && x < 3670 && z > -455 && z < 155);
       detail.visible = lcd.visible = district;
       const kph = Math.round(actualSpeed * 3.6);
       if (district && kph !== lastSpeed) {
@@ -147,14 +147,18 @@ export function cockpit(
         ctx.fillText("KM/H", 96, 173);
         face.needsUpdate = true;
       }
-      tank.visible = eye < 1.8;
+      tank.visible = eye < 1.62;
       bars.rotation.y = steering * 0.085;
-      const bob = 0.014 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
+      const bob = 0.005 * Math.min(speed / 4, 1) * Math.sin(distance * 2.1);
       pitch = T.MathUtils.damp(pitch, Math.atan(grade), 7, dt);
       camera.position.set(x, height(x, z) + eye + bob, z);
       look = T.MathUtils.damp(look, dx, 10, dt);
       tilt = T.MathUtils.damp(tilt, dy, 10, dt);
-      camera.rotation.set(pitch - 0.075 + tilt, yaw + look, lean);
+      camera.rotation.set(
+        pitch - 0.108 + tilt,
+        yaw + look,
+        T.MathUtils.clamp(lean * 0.21, -0.085, 0.085),
+      );
       bars.rotation.set(
         -tilt,
         -look + steering * 0.085,

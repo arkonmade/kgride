@@ -1,4 +1,4 @@
-﻿import * as T from "three";
+import * as T from "three";
 import { exterior } from "./exterior";
 import { vehicles } from "./vehicles";
 export function garage(
@@ -56,6 +56,8 @@ export function garage(
   }
   let id: keyof typeof vehicles = "cycle",
     third = false,
+    smoothYaw = 0,
+    ground = 0,
     arm = 0;
   const get = (key: string) => document.getElementById(key)!;
   const toggle = document.createElement("button"),
@@ -143,9 +145,13 @@ export function garage(
       if (!third) return false;
       const d = vehicles[id],
         y = height(x, z),
-        a = camera.rotation.y,
+        a = arm
+          ? T.MathUtils.damp(smoothYaw, camera.rotation.y, 16, dt)
+          : camera.rotation.y,
         dx = Math.sin(a),
         dz = Math.cos(a);
+      smoothYaw = a;
+      ground = arm ? T.MathUtils.damp(ground, y, 18, dt) : y;
       const back = (k: number) =>
         height(x + Math.sin(yaw) * k, z + Math.cos(yaw) * k);
       const pitch = Math.atan2(back(-d.axle / 2) - back(d.axle / 2), d.axle);
@@ -167,7 +173,7 @@ export function garage(
         safe,
         arm ? T.MathUtils.damp(arm, desired, 5, dt) : desired,
       );
-      if (arm < 2.25) return false;
+      if (arm < 1.2) return false;
       const model = models[id];
       model.root.visible = true;
       model.pose({
@@ -180,16 +186,16 @@ export function garage(
         steering,
         distance,
       });
-      const rise = 1.18 + arm * 0.335 - Math.sin(pitch) * arm * 0.65;
+      const rise = 1.31 + arm * 0.29 - Math.sin(pitch) * arm * 0.65;
       camera.position.set(
         x + dx * arm,
-        Math.max(y + rise, height(x + dx * arm, z + dz * arm) + 0.45),
+        Math.max(ground + rise, height(x + dx * arm, z + dz * arm) + 0.45),
         z + dz * arm,
       );
-      const ahead = 0.5 + Math.min(1.4, speed * 0.08);
+      const ahead = Math.min(arm * 0.32, 0.45 + speed * 0.055);
       camera.lookAt(
         x - dx * ahead,
-        y + 1.05 + Math.sin(pitch) * ahead,
+        ground + 0.97 + Math.sin(pitch) * ahead,
         z - dz * ahead,
       );
       return true;

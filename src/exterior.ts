@@ -1,4 +1,4 @@
-﻿import * as T from "three";
+import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Vehicle, Pose } from "./vehicles";
 
@@ -88,6 +88,15 @@ export function exterior(d: Vehicle) {
     (s < 0 ? fork : body).add(wheel);
     wheel.position.set(0, r, s < 0 ? 0 : l);
     b.ring([0, 0, 0], r - w, w, tire);
+    for (const side of [-1, 1]) {
+      b.ring(
+        [side * w * 0.94, 0, 0],
+        r - w * 1.31,
+        0.0037,
+        motor ? gold : cream,
+      );
+      b.oval([side * w, 0.72 * r, 0], [0.007, 0.027, 0.011], gold);
+    }
     b.ring([0, 0, 0], r - 2 * w, motor ? 0.028 : 0.012, motor ? black : metal);
     b.rod([-w - 0.025, 0, 0], [w + 0.025, 0, 0], motor ? 0.055 : 0.027, metal);
     const count = motor ? 6 : 22;
@@ -166,21 +175,35 @@ export function exterior(d: Vehicle) {
   oval([0, y + 0.11, 0.15], [0.164, 0.133, 0.17], black);
   oval([0, y + 0.34, 0.05], [0.19, 0.32, 0.136], jacket, -0.46);
   oval([0, y + 0.525, z], [0.23, 0.113, 0.135], jacket);
-  oval([0, y + 0.435, z + 0.135], [0.174, 0.028, 0.045], cream);
+  for (const stripe of [0, 0.052])
+    oval(
+      [0, y + 0.4 + stripe, 0.178 - stripe * 0.45],
+      [0.139, 0.015, 0.028],
+      cream,
+    );
+  oval([0, y + 0.29, 0.19], [0.123, 0.085, 0.035], motor ? black : 0x764433);
   rod([0, y + 0.54, z], [0, y + 0.68, z - 0.035], 0.078, 0x673e32);
   oval([0, y + 0.723, z - 0.04], [0.119, 0.145, 0.129], 0x673e32);
   oval([0, y + 0.777, z - 0.029], [0.144, motor ? 0.168 : 0.115, 0.166], cream);
   oval([0, y + 0.8, z - 0.03], [0.042, motor ? 0.151 : 0.103, 0.17], paint);
   oval([0, y + 0.746, z - 0.113], [0.142, 0.073, 0.111], 0x142937);
   if (motor) oval([0, y + 0.654, z - 0.095], [0.136, 0.064, 0.122], black);
+  const arms: ((angle: number) => void)[] = [];
   const legs: ((angle: number) => void)[] = [];
   for (const s of [-1, 1]) {
     const elbow: P = [s * 0.274, y + 0.29, -0.15],
       hand: P = [s * 0.29, 1.03, 0.18 - l];
     rod([s * 0.166, y + 0.52, z], elbow, 0.072, jacket, 0.058);
     oval(elbow, [0.06, 0.065, 0.06], jacket);
-    rod(elbow, hand, 0.059, motor ? black : 0x764433, 0.041);
-    oval(hand, [0.052, 0.052, 0.068], black);
+    const forearm = limb(0.057, motor ? black : 0x764433);
+    front.oval([hand[0], hand[1], 0.18], [0.052, 0.052, 0.068], black);
+    arms.push((a) =>
+      forearm(elbow, [
+        hand[0] * Math.cos(a) + 0.18 * Math.sin(a),
+        hand[1],
+        0.18 * Math.cos(a) - hand[0] * Math.sin(a) - l,
+      ]),
+    );
     const x = s * (motor ? 0.212 : 0.112),
       hip: P = [x, y + 0.093, 0.12];
     function limb(radius: number, c: number) {
@@ -206,7 +229,8 @@ export function exterior(d: Vehicle) {
     body.add(foot);
     shoe.oval([0, 0, -0.047], [0.061, 0.058, 0.133], black);
     shoe.oval([0, -0.043, -0.047], [0.062, 0.018, 0.134], cream);
-    shoe.rod([0, -0.07, -0.04], [-x, -0.07, -0.04], 0.014, metal);
+    shoe.rod([0, -0.07, -0.04], [-x * 0.68, -0.07, -0.04], 0.014, metal);
+    const crank = limb(0.012, metal);
     shoe.finish();
     legs.push((angle) => {
       const ankle: P = [
@@ -226,6 +250,7 @@ export function exterior(d: Vehicle) {
       thigh(hip, knee);
       shin(knee, ankle);
       foot.position.set(...ankle);
+      crank([x * 0.32, 0.32, 0], [x * 0.32, ankle[1] - 0.07, ankle[2] - 0.04]);
     });
   }
   finish();
@@ -235,6 +260,7 @@ export function exterior(d: Vehicle) {
     root.rotation.set(p.pitch, p.yaw, 0, "YXZ");
     body.rotation.z = p.lean;
     fork.rotation.y = p.steering * d.lock;
+    for (const arm of arms) arm(fork.rotation.y);
     for (const wheel of wheels) wheel.rotation.x = -p.distance / r;
     for (const leg of legs) leg(p.distance * d.cadence);
   }
