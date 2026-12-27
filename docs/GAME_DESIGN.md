@@ -1,3 +1,9 @@
+## Phase 2.1 | Current tests
+
+[Practice loop](VEHICLE_HANDLING_RESULTS.md) tests braking, tight turns, slope and cone avoidance. [Invited free roam](MULTIPLAYER_PROTOTYPE.md) tests whether two guests enjoy meeting on KG 2. The owner alone evaluates fun. No match rules, leaderboards, rewards or automatic scoring.
+
+---
+
 # Playing and designing KGRide
 
 Choose a ride, pick a starting street, descend, take a corner, try the other camera and brake to change vehicles. Test whether riders can recognize the difference blind to their speedometer. Bicycle turns should feel quick in alleys. Motorcycle riders need to anticipate braking on downhill approaches.

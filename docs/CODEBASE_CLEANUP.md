@@ -1,3 +1,9 @@
+## Phase 2.1
+
+Replaced the grip cap and throttle/brake conflict in handling.ts. Original code loads only from Git in the comparison harness. Kept one input path, one garage and one exterior factory. The optional meeting client uses the same pose and mesh as solo. One ws development dependency is pinned for local preview and tests. Browser clients use native WebSockets. Active GIS, assets and historical artifacts remain untouched.
+
+---
+
 # Pivot inventory | 008e506
 
 |Group|Components|Decision and evidence|

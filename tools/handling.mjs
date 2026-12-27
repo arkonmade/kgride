@@ -1,5 +1,21 @@
-﻿import { advance } from "../src/handling.ts";
-import { vehicles } from "../src/vehicles.ts";
+﻿import { execFileSync } from "node:child_process";
+import { stripTypeScriptTypes } from "node:module";
+const before = process.argv.includes("before");
+async function load(file) {
+  if (!before) return import("../src/" + file + ".ts");
+  const source = execFileSync("git", ["show", "f312c4b:src/" + file + ".ts"], {
+    encoding: "utf8",
+  });
+  const js = stripTypeScriptTypes(source).replace(
+    '"three"',
+    JSON.stringify(import.meta.resolve("three")),
+  );
+  return import(
+    "data:text/javascript;base64," + Buffer.from(js).toString("base64")
+  );
+}
+const { advance } = await load("handling");
+const { vehicles } = await load("vehicles");
 import assert from "node:assert/strict";
 for (const d of Object.values(vehicles))
   for (const fps of [30, 60]) {
@@ -46,6 +62,12 @@ for (const d of Object.values(vehicles))
       assert.equal(p.speed, 0);
       return p.distance;
     }
+    let launch = 0;
+    while (p.speed < 10 && launch < fps * 12) {
+      tick("W");
+      launch++;
+    }
+    console.log("0-10 m/s", launch / fps);
     const low = turn(2),
       road = turn(10),
       braking = [stop(0), stop(-0.1)];
@@ -72,7 +94,7 @@ for (const d of Object.values(vehicles))
         (n) => +n.toFixed(3),
       ),
     );
-    if (!process.argv.includes("before")) {
+    if (!before) {
       assert(
         low[0] < 1.7 &&
           road[0] < 8 &&

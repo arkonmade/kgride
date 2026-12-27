@@ -1,3 +1,9 @@
+# Phase 2.1 | Owner review pending
+
+The owner rejected the original Phase 2 ride. Phase 1 remains a separate decision. Local two-vehicle handling and cameras were revised. [Practice](http://127.0.0.1:5173/?practice&activity=off) and [private experimental rooms](MULTIPLAYER_PROTOTYPE.md) are available. Two rendered guests and eight simulated sockets were tested separately. No Phase 3 approval, physical device validation or public release. See the [current report](reports/PIVOT_PHASE_2_1_REPORT.md) and [original scores](VEHICLE_HANDLING_RESULTS.md).
+
+---
+
 # KGRide | Pivot review
 
 Local single-player free roam works with two selectable rides, visible riders, chase and cockpit views, map navigation, sound, traffic and pedestrians. [Play locally](http://127.0.0.1:5173/) and [review the evidence](reports/PIVOT_PHASE_1_REPORT.md). Owner review pending for cleanup and limited Phase 2. No multiplayer, larger vehicles for players, economy or campaigns. Photography no longer blocks the project. Verify real phones, handling, camera clearance and load spikes before expanding scope.

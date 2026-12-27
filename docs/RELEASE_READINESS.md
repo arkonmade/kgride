@@ -1,3 +1,9 @@
+## Phase 2.1 hold
+
+Phase 1 cleanup pending. Initial Phase 2 demonstration rejected. New controls and private room experiment pending owner review. Validate phone controls, load variability, busy-road camera clearance and social play. Local HTTP prototype restricted to trusted tests. No release authorization.
+
+---
+
 # Current gate | Local review only
 
 Owner acceptance of cleanup and limited two-vehicle gameplay pending. No photographic benchmark required. Existing release packages predate this pivot. No new distribution authorized. Test physical touch devices, camera clearance and cold starts. Public testing requires future multiplayer validation, privacy, abuse handling and owner approval.

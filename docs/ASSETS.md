@@ -1,3 +1,9 @@
+## Phase 2.1 additions
+
+Original code-generated gloves, jointed forearms, crank links, wheel accents, jersey details, practice cone and UI markers. Existing Arkon Studio geometry reused for guests. No new models, private imagery or third-party artwork. Local evidence stays in ignored data/.
+
+---
+
 # Pivot asset record
 
 The player bicycle, motorcycle, rider apparel, helmets, cockpit changes and their preview images are original Arkon Studio project geometry built locally in src/exterior.ts and src/cockpit.ts using Three.js under the existing MIT notice. Project use only. Sound remains synthesized locally. No purchased or external player models. Existing OSM, Overture, terrain, asphalt and fleet notices below still apply. Historical research assets are excluded from the game.

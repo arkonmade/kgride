@@ -1,3 +1,9 @@
+## Phase 2.1 | Limited exception
+
+[Room experiment](MULTIPLAYER_PROTOTYPE.md) uses a single ws server and native browser clients. Plain JSON and an in-memory room map suffice for measuring two to eight guests. The Colyseus recommendation below remains a future decision. No production authority, public infrastructure or Phase 3 implementation is implied.
+
+---
+
 # Multiplayer decision | Proposal only
 
 Start with one TypeScript process hosting isolated Colyseus rooms over secure WebSockets. This keeps shared server authority and room lifecycle together. Validate with two tabs, then two phones on different networks before adding infrastructure.

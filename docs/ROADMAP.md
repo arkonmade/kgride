@@ -1,6 +1,6 @@
 # KGRide | Ride. Race. Hide. Chase.
 
-Phase 1 and the bicycle and motorcycle slice of Phase 2 are authorized for review. Cars and larger vehicles are deferred. Obtain explicit owner approval for advancement. [Archived roadmap](ROADMAP_PRE_PIVOT.md).
+Phase 1 awaits separate review. Original Phase 2 slice rejected. Phase 2.1 handling recovery and an isolated guest room validation exception are pending owner review. Phase 3 is locked. Cars and larger vehicles are deferred. Obtain explicit owner approval for advancement. [Archived roadmap](ROADMAP_PRE_PIVOT.md).
 
 ### Phase 1 — Product Pivot and Technical Cleanup
 

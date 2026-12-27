@@ -1,3 +1,24 @@
+## Phase 2.1 | Review measurements
+
+Same 80-frame tools/pivot.mjs procedure as f312c4b below. Headless Edge on Windows, hardware backend unconfirmed. Results are baseline / recovery21 / repeat21. The sample p99 is the slowest frame. Touch viewport is emulated.
+
+|Metric|Desktop|Portrait|
+|---|---|---|
+|Ready ms|3280 / 3793 / 3053|1946 / 2509 / 2317|
+|Frame p50 ms|16.5 / 16.4 / 16.8|16.7 / 16.4 / 16.6|
+|Frame p95 ms|19.6 / 19.7 / 20.2|17.9 / 19.1 / 19.0|
+|Frame p99 ms|26.1 / 25.4 / 27.2|19.4 / 22.2 / 21.2|
+|Tile p95 ms|727 / 803 / 670|356 / 487 / 425|
+|Calls|99 / 99 / 99|62 / 62 / 62|
+|Triangles|478768 / 478500 / 478578|341217 / 341431 / 340175|
+|Heap MB|60.7 / 62.2 / 72.0|64.8 / 61.4 / 71.9|
+
+Geometry and texture counts stayed 97/27 and 73/18. Raw JS including worker and optional room module rose from 821796 to 827812 bytes. The additional meeting chunk is 3.50 kB and skipped in solo. Dist measured 9467745 to 9474986 bytes including refreshed credits. Fleet and asphalt remain 1628.14 and 731.71 kB.
+
+Desktop readiness recovered in isolation. Portrait still took 371 ms longer on repeat. Tile latency moved in the same direction. Solo does not open a socket or instantiate remote models. No increase in initial GPU resource counts. More CPU substeps, tile scheduling and host variance need instrumented device tests to attribute the change. No improvement claimed. [Room metrics](MULTIPLAYER_PROTOTYPE.md) include two actual rendered clients and an eight-socket load test.
+
+---
+
 # Pivot measurements | Free roam
 
 Windows, local Vite, headless Edge with --enable-unsafe-swiftshader. One fresh context per viewport. Run node tools/pivot.mjs final on port 5173. Before run used identical logic against 008e506. Time to rideTest ready includes navigation and polling, with local OS/Vite caches uncontrolled. Hold W for 80 requestAnimationFrame samples on the starting bicycle in eye view. Nearest-rank p99 is the maximum here. End-of-run snapshots include variable traffic. Touch viewport uses the desktop engine.

@@ -1,3 +1,9 @@
+## Phase 2.1 | Current additions
+
+practice.ts overlays mapped waypoints without changing routing. main.ts loads meet.ts only on request. The client passes peer poses to exterior.ts and marker bearings to navigation.ts. tools/rooms.mjs starts a separate local Vite preview process with one WebSocket endpoint. The default solo session needs no server connection beyond asset loading.
+
+---
+
 # Active driving slice
 
 main.ts owns scene lifetime, simulation clock, input and render order. city/world and tiles.worker stream the same metric terrain, roads and building data. Materials, skyline, fleet and landmark assets stay scene-owned. activity separates lane rules, cars, pedestrians and occupancy queries. Flight owns exploration and pause. Navigation, audio and diagnostics remain independent.
