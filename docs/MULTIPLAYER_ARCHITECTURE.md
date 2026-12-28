@@ -1,3 +1,9 @@
+## Availability and retries
+
+[Launch procedure](MULTIPLAYER_STARTUP_GUIDE.md). The client and Node service import roomPort, roomPath and protocolVersion from src/protocol.ts. Startup checks each bind before building, uses strict ports and tests HTTP and actual socket upgrades on the selected interfaces. Health is not a match snapshot. A protocol mismatch fails explicitly. Retry keeps valid reservations until the service rejects a stale invite or session. Server restarts discard all state. Gameplay rules and privacy filters remain server-owned.
+
+---
+
 ## Current transport and authority
 
 Node 26 runs the existing Vite preview and ws service. No second transport. Free Roam still broadcasts one filtered-by-room array per tick and accepts screened poses. Find Me uses server physics, per-recipient visibility and a tab-held reconnect credential. The socket map routes connections, Match owns competition. Only the room service selects a transition to Free Roam. The UI consumes server deadlines and scores without running a competing phase machine.

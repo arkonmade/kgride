@@ -1,6 +1,10 @@
-## Connectivity revision in progress
+## Phase 3.1 / 4.1.1 | Local recovery verified
 
-Owner blocked before gameplay. No new ratings. Phase 3 and limited Find Me remain unaccepted.
+The owner could open a public join form but received “Room server unreachable. Check Wi-Fi and port 4182.” Gameplay and enjoyment ratings remain untested. Phase 1 accepted, Phase 2 conditional, Phase 3 and limited Find Me not accepted. No later scope authorized.
+
+The development site was live without its room service. Starting it restored access on the host. Use [one-command startup](MULTIPLAYER_STARTUP_GUIDE.md). Local browser tests covered public entry and both normal-timer match outcomes. Physical competition remains pending. See [diagnosis and evidence](MULTIPLAYER_CONNECTIVITY_REGRESSION.md), [timing and limitations](PERFORMANCE_RECOVERY_RESULTS.md), [3.1 report](reports/PIVOT_PHASE_3_1_REPORT.md) and [4.1.1 report](reports/PIVOT_PHASE_4_1_1_REPORT.md). Earlier status entries follow in historical order.
+
+---
 
 ## Phase 3 and limited Find Me | Local demonstration
 

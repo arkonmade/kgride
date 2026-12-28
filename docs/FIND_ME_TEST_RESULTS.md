@@ -1,3 +1,9 @@
+## Corrective follow-up
+
+[Current regression report](reports/PIVOT_PHASE_4_1_1_REPORT.md) and [launch instructions](MULTIPLAYER_STARTUP_GUIDE.md). The owner's latest attempt was blocked at connection. All new human ratings are untested. Earlier results below are historical.
+
+---
+
 # Find Me | Local test results
 
 ## Owner evidence and limits

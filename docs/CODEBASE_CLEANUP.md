@@ -1,3 +1,9 @@
+## Connectivity correction
+
+One tools/rooms.mjs still owns preview and upgrades. npm start invokes it with build and LAN options. The lower-level rooms script remains for regression tools and loopback access. npm run dev serves source and evidence only. No package added. Consolidated production port, path and protocol in src/protocol.ts. The existing join handler handles retries and clears expired secrets. Match UI retains the existing control heartbeat plus bounded early delivery. Skip repeated static text and inset paints. Server physics, filtered views, map, tests and historical evidence remain. No obsolete competitive engine, unused route or parallel launcher found to remove. New performance instrumentation is only injected by Playwright.
+
+---
+
 ## Foundation audit
 
 Retain ws, existing invitations, Three.js exterior factory, vehicle definitions, Free Roam pose allowance, maps and previous tests. Refactor meet.ts, rooms.mjs and the main movement branch to route competitive sessions through typed commands and filtered snapshots. Replace the local-only vehicle predicate and duplicate snapshot alias with shared protocol types. Skip unchanged lobby/results packets and unused competitive Locate DOM work. No previous competitive system existed to archive. No assets, reports, dependencies or historical release files removed. Test capture code stays in tools. Private captures are ignored. Old audit follows.

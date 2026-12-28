@@ -1,5 +1,7 @@
 # KGRide | Ride. Race. Hide. Chase.
 
+For multiplayer on a trusted private Wi-Fi network run `npm.cmd start` with Node 26 after installing dependencies. Keep the terminal open and use the printed LAN URL on port 4182. Vite dev alone does not start rooms. See [startup and recovery](docs/MULTIPLAYER_STARTUP_GUIDE.md).
+
 Two-vehicle Free Roam and private Find Me by Arkon Studio. Run npm ci and npm run dev -- --host 127.0.0.1. Open [Kigali](http://127.0.0.1:5173/), select Change ride, then Start ride. W accelerates, A/D turn, S brakes, C toggles view. Drag to look around. On touch use Pedal or Gas, Brake, Left, Right and the view button. Stop fully before Pause and Switch ride. R restarts. For private LAN multiplayer use Node 26 and the [Find Me playtest guide](docs/MULTIPLAYER_PLAYTEST_GUIDE.md). No accounts.
 
 Run npm run build. With Edge installed and Vite on 5173 run node tools/pivotBuild.mjs, node tools/playPivot.mjs, node tools/pivotTouch.mjs, node tools/pivot.mjs final, node tools/explore.mjs 69 and node tools/validate5.mjs pivotFinal. The geography checks use Python and the local GIS prerequisites below. Evidence stays in ignored data/. See [status](docs/PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md).

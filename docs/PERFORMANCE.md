@@ -1,3 +1,9 @@
+## Connectivity revision
+
+[Phase 3.1 controlled comparisons and caveats](PERFORMANCE_RECOVERY_RESULTS.md). The prior review below ran under different host conditions.
+
+---
+
 ## Phase 3 and limited 4.1 | Local review
 
 Windows, i7-1255U. Headless Edge via Playwright, 980×600 desktop, 390×844 touch. Find Me reported Edge 159.0.4402.78, Intel Iris Xe via ANGLE D3D11. Solo used the same channel with SwiftShader allowed, renderer unlogged. No fixed system load or power settings. One host. No extrapolation to phones.

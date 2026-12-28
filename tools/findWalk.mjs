@@ -6,6 +6,8 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 const base = "http://127.0.0.1:4182/";
+const recovery = process.argv.includes("--recovery");
+const output = recovery ? "data/review31" : "data/find";
 const errors = [];
 async function open() {
   const p = await browser.newPage({ viewport: { width: 800, height: 530 } });
@@ -15,7 +17,7 @@ async function open() {
   await p.waitForSelector("#entry");
   return p;
 }
-const shot = (p, n) => p.screenshot({ path: "data/find-" + n + ".png" });
+const shot = (p, n) => p.screenshot({ path: output + "-" + n + ".png" });
 const snap = (p) => p.screenshot({ type: "jpeg", quality: 78 });
 try {
   const [a, b] = await Promise.all([open(), open()]);
@@ -61,6 +63,50 @@ try {
       await wait(interval);
     }
   })();
+  if (recovery) {
+    const health = await (await fetch(base + "health")).json();
+    await a.goto(base + "health");
+    await b.goto(health.lan + "/health");
+    await wait(1600);
+    await b.addInitScript(() => {
+      const W = window.WebSocket;
+      window.WebSocket = class extends W {
+        constructor(...args) {
+          super(...args);
+          if (args[0].endsWith("/meet")) window.testSocket = this;
+        }
+      };
+    });
+    await Promise.all([
+      a.goto(base + "?meet=online"),
+      b.goto(health.lan + "/?meet=online"),
+    ]);
+    await a.fill("#alias", "Aline");
+    await b.fill("#alias", "Kato");
+    await wait(1000);
+    await Promise.all([a.click("#connect"), b.click("#connect")]);
+    for (const p of [a, b])
+      await p.waitForFunction(() =>
+        document.querySelector("#online b").innerText.includes("online"),
+      );
+    assert.equal(
+      await a.innerText("#shareRoom strong"),
+      await b.innerText("#shareRoom strong"),
+    );
+    await a.click("#peopleBtn");
+    await a.waitForFunction(() =>
+      document.querySelector("#rows").textContent.includes("Kato"),
+    );
+    await wait(1600);
+    await b.evaluate(() => testSocket.close());
+    await b.waitForSelector("#meet:visible");
+    await wait(1600);
+    await b.click("#connect");
+    await b.waitForSelector("#peopleBtn:visible");
+    await wait(1800);
+    await a.goto(base);
+    await a.waitForSelector("#entry");
+  }
   await a.click('a[href="/?meet=private"]');
   await a.selectOption("#modeChoice", "find");
   await shot(a, "mode");
@@ -167,7 +213,7 @@ try {
     ];
   });
   console.log("video", movie[0], movie[1]);
-  writeFileSync("data/find.webm", Buffer.from(movie[2], "base64"));
+  writeFileSync(output + ".webm", Buffer.from(movie[2], "base64"));
   assert(movie[1] > 10);
   assert.deepEqual(errors, []);
   console.log("walk passed");

@@ -1,3 +1,9 @@
+## Revision requested
+
+Owner connection failed before the new gameplay review. The missing local service was reproduced and recovered. [Diagnostics](MULTIPLAYER_CONNECTIVITY_REGRESSION.md). A separate-device retest, human Find Me evaluation and stable performance remain open. No release or advancement.
+
+---
+
 ## Local review only
 
 Owner-reported two-device Free Roam passed. Competition, sustained performance and gameplay enjoyment need human review. See [current results](FIND_ME_TEST_RESULTS.md). No public release or later roadmap work approved. Older assessments follow.
