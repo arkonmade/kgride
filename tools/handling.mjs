@@ -84,7 +84,8 @@ for (const d of Object.values(vehicles))
     assert(p.z >= -2);
     let recovery = 0;
     for (let i = 1; i <= fps * 8; i++) {
-      tick("WA", 0, true);
+      // A full-width car needs space to rotate. Include reverse in the timed escape.
+      tick(d.id === "car" && i <= fps * 0.55 ? "WS" : "WA", 0, true);
       if (p.speed > 1) {
         recovery = i / fps;
         break;

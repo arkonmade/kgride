@@ -6,7 +6,8 @@ import { sound } from "./sound";
 import { practice } from "./practice";
 import { navigation } from "./navigation";
 import { flight } from "./flight";
-import { advance } from "./handling";
+import { dashboard } from "./dashboard";
+import { advance, carContact } from "./handling";
 import { garage } from "./garage";
 import { input } from "./input";
 import { cockpit } from "./cockpit";
@@ -243,6 +244,7 @@ async function start() {
     cityLife.clear();
     [x, z, yaw] = startPose;
     view.reset();
+    reverseTravel = 0;
     steering = lean = speed = distance = next = 0;
     keys.clear();
   }
@@ -258,9 +260,18 @@ async function start() {
     (a, b) => blocked(a, b) || cityLife.occupied(a, b),
     height,
   );
+  let reverseTravel = 0;
+  const dash = dashboard(camera);
   const view = cockpit(camera, bars, height);
   const feedback = roadFeedback(
     (a, b, h) => {
+      if (player.vehicle.id === "car")
+        return !carContact(
+          a,
+          b,
+          h,
+          (u, v) => blocked(u, v) || cityLife.occupied(u, v),
+        );
       const probe = player.vehicle.probe || 0;
       return (
         !blocked(a, b) &&
@@ -289,6 +300,7 @@ async function start() {
       reset();
     },
     keys,
+    () => player.vehicle.id === "car",
   );
   el("restart").onclick = () => {
     restart();
@@ -465,6 +477,7 @@ async function start() {
     );
     if (tour.mode !== "riding") feedback.hide();
     if (tour.mode !== "riding") player.idle(tour.mode, speed);
+    if (tour.mode !== "pause" && tour.mode !== "riding") dash(false, 0, 0, 0);
     if (tour.mode !== "pause") bars.visible = tour.mode === "riding";
     if (tour.mode === "riding") {
       drill?.update(x, z, speed);
@@ -491,6 +504,11 @@ async function start() {
           },
         );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
+      const reversing =
+        "reverseTravel" in state && typeof state.reverseTravel === "number"
+          ? state.reverseTravel
+          : 0;
+      reverseTravel += reversing;
       if (cityLife.contact(x, z)) {
         speed *= 0.55;
         reason ??= "Traffic - steer around";
@@ -516,14 +534,24 @@ async function start() {
         yaw,
         steering,
         lean,
-        distance,
+        distance - reverseTravel,
         speed,
         dt,
       );
+      const driving = player.vehicle.id === "car";
+      dash(
+        driving && bars.visible,
+        steering,
+        -bars.rotation.y,
+        -bars.rotation.x,
+      );
+      if (driving) bars.visible = false;
       el("hud").dataset.heading = String(
         Math.round(T.MathUtils.euclideanModulo((-yaw * 180) / Math.PI, 360)),
       );
-      el("speed").textContent = Math.round(speed * 3.6).toString();
+      el("speed").textContent = reversing
+        ? "R 7"
+        : Math.round(speed * 3.6).toString();
       el("stats").textContent =
         Math.round(distance) +
         " m   /   " +

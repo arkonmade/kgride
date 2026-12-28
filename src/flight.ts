@@ -1,4 +1,5 @@
 import { alternateStart, landingIssue } from "./landing";
+import { carContact } from "./handling";
 import { inside, clamp } from "./city";
 import * as T from "three";
 import type { MapData } from "./world";
@@ -11,6 +12,7 @@ export function flight(
   world: ReturnType<typeof import("./world").world>,
   land: (p: Pose) => void,
   keys: Set<string>,
+  driving: () => boolean,
 ) {
   const compact = document.createElement("button");
   compact.id = "compact";
@@ -179,12 +181,21 @@ export function flight(
       set(mode === "pause" ? "riding" : "pause");
   });
   get("overview").onclick = () => select(camera.position.x, camera.position.z);
+  function clearance([x, z, yaw]: Pose) {
+    const issue = landingIssue(x, z, yaw, world.obstruction);
+    return (
+      issue ||
+      (driving() && carContact(x, z, yaw, world.blocked)
+        ? "Car needs more room"
+        : undefined)
+    );
+  }
   get("land").onclick = () => {
     if (
       mode === "overview" &&
       street &&
       world.status().ready &&
-      !landingIssue(target[0], target[1], target[2], world.obstruction)
+      !clearance(target)
     ) {
       elapsed = 0;
       set("descent");
@@ -238,10 +249,7 @@ export function flight(
         select(x, z);
         return;
       }
-      const issue =
-        s.ready && street
-          ? landingIssue(x, z, yaw, world.obstruction)
-          : undefined;
+      const issue = s.ready && street ? clearance(target) : undefined;
       const valid = s.ready && street && !issue;
       (get("land") as HTMLButtonElement).disabled =
         !valid || mode === "descent";

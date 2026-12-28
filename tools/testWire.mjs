@@ -33,7 +33,7 @@ async function join(m) {
   return s;
 }
 await rejected("{");
-await rejected(JSON.stringify(["", "X", "car"]));
+await rejected(JSON.stringify(["", "X", "unsupported"]));
 await rejected(JSON.stringify(["BAD", "Q", "cycle"]));
 const abuse = await join(["", "Flood", "cycle"]);
 const stop = once(abuse, "close");
@@ -43,6 +43,27 @@ const bad = await join(["", "Bad", "cycle"]);
 const kicked = once(bad, "close");
 bad.sendJSON(["cycle", null, 0, 0, 0, 0]);
 assert.equal((await kicked)[0], 1008);
+const driver = await join(["", "Driver", "car", false, "find"]);
+const passenger = await join([driver.hello.key, "Other", "car"]);
+await wait(500);
+assert.equal(
+  passenger.v.members.find((row) => row.id === driver.hello.id)?.bike,
+  "car",
+);
+driver.sendJSON(["ready"]);
+passenger.sendJSON(["ready"]);
+await wait(300);
+driver.sendJSON(["start"]);
+await wait(3500);
+assert.equal(driver.v.phase, "Hiding");
+for (let seq = 1; seq <= 8; seq++) {
+  driver.sendJSON(["drive", seq, 1, 0, 0]);
+  await wait(100);
+}
+assert(driver.v.speed > 0);
+assert.equal(passenger.v.visible.length, 1);
+driver.close();
+passenger.close();
 const a = await join(["", "Owner", "cycle", false, "find"]);
 const key = a.hello.key;
 let b = await join([key, "Peer", "cycle"]);

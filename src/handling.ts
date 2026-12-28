@@ -9,6 +9,23 @@ type Ride = {
   steering: number;
   lean: number;
 };
+// Perimeter spacing stays inside the shared wall clearance diameter.
+export function carContact(
+  x: number,
+  z: number,
+  yaw: number,
+  blocked: (x: number, z: number) => boolean,
+) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  for (const u of [-0.58, 0, 0.58])
+    for (const v of [-1.56, 1.56])
+      if (blocked(x + c * u + s * v, z - s * u + c * v)) return true;
+  for (const u of [-0.58, 0.58])
+    for (const v of [-1.04, -0.52, 0, 0.52, 1.04])
+      if (blocked(x + c * u + s * v, z - s * u + c * v)) return true;
+  return blocked(x, z);
+}
 export function advance(
   ride: Ride,
   d: Vehicle,
@@ -20,9 +37,13 @@ export function advance(
   let { x, z, yaw, speed, distance, steering, lean } = ride;
   const count = Math.max(1, Math.ceil(dt * 120 - 1e-8));
   dt /= count;
-  let grade = 0;
+  let grade = 0,
+    reverseTravel = 0;
   const brake = held("ArrowDown", "KeyS");
-  const drive = brake ? 0 : held("ArrowUp", "KeyW");
+  const gas = held("ArrowUp", "KeyW");
+  const drive = brake ? 0 : gas;
+  // Holding both pedals at rest requests a slow, swept reverse in the car.
+  const reverse = d.id === "car" && speed === 0 && brake && gas;
   const steer = held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD");
   for (let frame = 0; frame < count; frame++) {
     steering = T.MathUtils.damp(steering, steer, steer ? d.response : 28, dt);
@@ -33,10 +54,14 @@ export function advance(
     const turn =
       (steering * rate * (1 + assist * (d.tight + (brake ? 0.08 : 0)))) /
       Math.sqrt(1 + (speed / d.corner) ** 2);
-    yaw += turn * dt;
+    const car = d.id === "car";
+    const nextYaw = yaw + (reverse ? -1 : 1) * turn * dt;
+    if (!car || turn === 0 || !carContact(x, z, nextYaw, blocked))
+      yaw = nextYaw;
     lean = T.MathUtils.damp(
       lean,
-      (d.id === "cycle" ? 0.33 : 0.76) * Math.atan((turn * speed) / 9.81),
+      (car ? -0.07 : d.id === "cycle" ? 0.33 : 0.76) *
+        Math.atan((turn * speed) / 9.81),
       7,
       dt,
     );
@@ -64,21 +89,24 @@ export function advance(
 
     // Probe at most 20 cm apart, including on slow frames.
     const n = Math.max(1, Math.ceil((speed * dt) / 0.2)),
-      step = (speed * dt) / n;
+      step = ((reverse ? -2 : speed) * dt) / n;
     for (let i = 0; step && i < n; i++) {
       const nx = x + dx * step,
         nz = z + dz * step;
       if (
-        blocked(nx, nz) ||
-        (d.probe && blocked(nx + dx * d.probe, nz + dz * d.probe))
+        car
+          ? carContact(nx, nz, yaw, blocked)
+          : blocked(nx, nz) ||
+            (d.probe && blocked(nx + dx * d.probe, nz + dz * d.probe))
       ) {
         speed = 0;
         break;
       }
       x = nx;
       z = nz;
-      distance += step;
+      if (!reverse) distance += step;
+      else reverseTravel -= step;
     }
   }
-  return { x, z, yaw, speed, distance, steering, lean, grade };
+  return { x, z, yaw, speed, distance, steering, lean, grade, reverseTravel };
 }

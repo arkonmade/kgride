@@ -1,3 +1,9 @@
+## Package A | Hatchback integrated
+
+Road clearance checkpoint 9b78d19. Hatchback, protocol 2, private room rendering, Find Me movement, reverse, touch emulation and desktop verification passed. Final combined suite rerun pending. Local only. The complete programme remains open.
+
+---
+
 ## A continuation | Road and handling checks
 
 Combined baseline regression completed, static cross-sections quantified, KG 609 Street landing tested. Motorcycle wall escape initially failed the new test and passed with revised low-speed steering. Verified passing on both two-wheel vehicles. Authoritative collision messages added. Vehicle expansion and the full production programme remain open.

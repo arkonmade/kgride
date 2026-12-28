@@ -13,6 +13,7 @@ export function garage(
   function prepare() {
     if (models) return;
     models = {
+      car: exterior(vehicles.car),
       cycle: exterior(vehicles.cycle),
       moto: exterior(vehicles.moto),
     };
@@ -27,8 +28,12 @@ export function garage(
     lens.lookAt(0, 0.91, 0);
     const size = renderer.getSize(new T.Vector2());
     renderer.setSize(384, 240, false);
-    for (const key of ["cycle", "moto"] as const) {
+    for (const key of ["cycle", "moto", "car"] as const) {
       const m = models[key].root;
+      if (key === "car") {
+        lens.position.set(5.4, 2.12, -4.2);
+        lens.lookAt(0, 0.78, 0);
+      }
       stage.add(m);
       renderer.render(stage, lens);
       const button = document.createElement("button");
@@ -39,9 +44,11 @@ export function garage(
         '"><b>' +
         vehicles[key].name +
         "</b><small>" +
-        (key === "cycle"
-          ? "Nimble · quick turns"
-          : "Fast launch · wide turns") +
+        (key === "car"
+          ? "Four wheels / wide body"
+          : key === "cycle"
+            ? "Nimble · quick turns"
+            : "Fast launch · wide turns") +
         "</small>";
       panel.querySelector("div")!.append(button);
       button.onclick = () => {
@@ -88,6 +95,8 @@ export function garage(
     pedal.textContent = id === "cycle" ? "Pedal" : "Gas";
     pedal.setAttribute("aria-label", pedal.textContent);
     document.body.dataset.vehicle = id;
+    panel.querySelector("p")!.textContent =
+      "Car reverse: hold Gas + Brake together from rest";
     arm = 0;
   }
   refresh();
@@ -135,7 +144,10 @@ export function garage(
       else swap.textContent = "Switch ride - " + vehicles[id].name;
       swap.title = swap.disabled ? "Brake to a stop before switching" : "";
       if (models && mode !== "pause") {
-        models.cycle.root.visible = models.moto.root.visible = false;
+        models.car.root.visible =
+          models.cycle.root.visible =
+          models.moto.root.visible =
+            false;
         arm = 0;
       }
     },
@@ -150,7 +162,10 @@ export function garage(
       dt: number,
     ) {
       if (!models) return false;
-      models.cycle.root.visible = models.moto.root.visible = false;
+      models.car.root.visible =
+        models.cycle.root.visible =
+        models.moto.root.visible =
+          false;
       if (!third) return false;
       const d = vehicles[id],
         y = height(x, z),
@@ -188,7 +203,7 @@ export function garage(
         safe,
         arm ? T.MathUtils.damp(arm, desired, 5, dt) : desired,
       );
-      if (arm < 1.6) return false;
+      if (arm < (id === "car" ? 2.7 : 1.6)) return false;
       const model = models[id];
       model.root.visible = true;
       model.pose({

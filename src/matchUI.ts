@@ -132,10 +132,13 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         }),
       );
       button("rideToggle").hidden = !lobby;
+      const nextRide = ({ cycle: "moto", moto: "car", car: "cycle" } as const)[
+        me.bike
+      ];
       button("rideToggle").textContent =
-        me.bike === "cycle" ? "Use motorcycle" : "Use bicycle";
-      button("rideToggle").onclick = () =>
-        fire(["bike", me.bike === "cycle" ? "moto" : "cycle"]);
+        "Use " +
+        { car: "hatchback", moto: "motorcycle", cycle: "bicycle" }[nextRide];
+      button("rideToggle").onclick = () => fire(["bike", nextRide]);
       button("ready").textContent = me.ready
         ? "Unready"
         : result

@@ -19,7 +19,7 @@ export function meet(
     online = kind === "online";
   panel.innerHTML = `<form><small>KGRIDE / KG 2 AVENUE</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
  <label>Nickname<input id="alias" required maxlength="14" value="Rider"></label>
- <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option></select></label>
+ <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option><option value="car">Hatchback</option></select></label>
  ${joining ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>' : online ? "<p>Join the local public session. Traffic is off.</p>" : '<label>Mode<select id="modeChoice"><option value="free">Free Roam</option><option value="find">Find Me</option></select></label><label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>'}
  <p role="alert" id="notice"></p><button id="connect">${joining ? "Join Room" : online ? "Play Online" : "Create room"}</button><a href="/">Back to game</a></form>`;
   const bar = document.createElement("div");

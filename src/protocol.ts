@@ -1,7 +1,7 @@
 export const roomPort = 4182,
   roomPath = "/meet",
-  protocolVersion = 1;
-export type Bike = "cycle" | "moto";
+  protocolVersion = 2;
+export type Bike = "cycle" | "moto" | "car";
 export type Snapshot = [
   number,
   string,
@@ -46,7 +46,8 @@ export type View = {
   obstacle?: string;
   visible: Snapshot[];
 };
-export const bike = (v: unknown): v is Bike => v === "cycle" || v === "moto";
+export const bike = (v: unknown): v is Bike =>
+  v === "cycle" || v === "moto" || v === "car";
 export function command(m: unknown): m is Command {
   if (!Array.isArray(m)) return false;
   if (m.length === 1)

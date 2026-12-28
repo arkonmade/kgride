@@ -32,16 +32,28 @@ try {
         wall,
       );
       assert.equal(p.speed, 0);
-      assert(p.z > -3.71 && p.z < -3.15);
-      for (let j = 0; j < 2 * hz; j++)
+      if (vehicle.id === "car") {
+        assert(p.z > -2.15 && p.z < -1.85);
+        p = advance(
+          p,
+          vehicle,
+          0.7,
+          (k) => Number(k === "ArrowUp" || k === "ArrowDown"),
+          flat,
+          wall,
+        );
+        assert(p.z > -0.76 && p.speed === 0);
+      } else assert(p.z > -3.71 && p.z < -3.15);
+      const pivotTime = vehicle.id === "car" ? 1.94 : 0.94;
+      for (let j = 0; j < (pivotTime + 1.06) * hz; j++)
         p = advance(
           p,
           vehicle,
           1 / hz,
           (k) =>
             Number(
-              (k === "ArrowLeft" && j < 0.94 * hz) ||
-                (k === "ArrowUp" && j >= 0.94 * hz),
+              (k === "ArrowLeft" && j < pivotTime * hz) ||
+                (k === "ArrowUp" && j >= pivotTime * hz),
             ),
           flat,
           wall,
@@ -69,7 +81,7 @@ try {
             (x) => Math.abs(x) > 3.5,
           );
           car.z -= speed / hz;
-          assert(!touches(car, p, 0.27));
+          assert(!touches(car, p, vehicle.id === "car" ? 1 : 0.27));
           if (p.z < car.z - 6) passed = true;
         }
         assert(passed && Math.abs(p.x) < 0.4 && p.speed > 7);

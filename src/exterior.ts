@@ -66,7 +66,115 @@ function batch(parent: T.Group, remote: boolean) {
   }
   return { oval, rod, ring, finish, add };
 }
+function hatchback(remote: boolean) {
+  const root = new T.Group(),
+    b = batch(root, remote),
+    paint = 0x1b8f97,
+    trim = 0x142633;
+  const box = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    l: number,
+    c: number,
+    tilt = 0,
+  ) => b.add(new T.BoxGeometry(w, h, l).rotateX(tilt).translate(x, y, z), c);
+  // Body, sills, nose and recessed tail
+  box(0, 0.55, 0, 1.62, 0.47, 3.54, paint);
+  box(0, 0.805, 0.06, 1.58, 0.13, 3.27, paint);
+  box(0, 0.37, 0, 1.63, 0.105, 3.58, trim);
+  box(0, 0.56, -1.78, 0.84, 0.19, 0.04, trim);
+  box(0, 0.59, 1.79, 0.47, 0.125, 0.025, gold);
+  box(0, 1.432, 0.26, 1.39, 0.092, 1.82, paint);
+  box(0, 1.396, 1.22, 1.45, 0.055, 0.19, trim);
+  for (const side of [-1, 1]) {
+    const x = side * 0.68;
+    box(side * 0.58, 0.678, -1.78, 0.36, 0.128, 0.045, cream);
+    box(side * 0.64, 0.684, 1.78, 0.27, 0.18, 0.045, 0xea3327);
+    box(side * 0.814, 0.5, 0, 0.024, 0.048, 2.22, trim);
+    for (const z of [-0.1, 0.92])
+      box(side * 0.817, 0.78, z, 0.026, 0.029, 0.16, metal);
+    for (const [z, Z] of [
+      [-1.1, -0.61],
+      [0.21, 0.21],
+      [1.56, 1.1],
+    ]) {
+      b.rod([side * 0.76, 0.83, z], [x, 1.425, Z], 0.052, trim);
+    }
+    box(side * 0.86, 0.955, -0.76, 0.18, 0.105, 0.12, paint);
+    box(side * 0.775, 0.875, 0.18, 0.04, 0.05, 2.78, trim);
+    box(side * 0.35, 1.01, 0.34, 0.51, 0.44, 0.12, black);
+    box(side * 0.35, 1.25, 0.36, 0.28, 0.18, 0.13, black);
+  }
+  // Raked backlight, seals, rear wiper, brake strip and reflectors.
+  box(0, 1.131, 1.333, 1.368, 0.68, 0.035, 0x294454, -0.68);
+  box(0, 1.393, 1.231, 0.65, 0.026, 0.093, 0xef3227);
+  box(0, 0.835, 1.615, 1.53, 0.077, 0.17, trim);
+  box(0, 0.795, 1.716, 0.79, 0.039, 0.101, metal);
+  b.rod([0.21, 0.92, 1.55], [-0.35, 1.034, 1.459], 0.018, black);
+  box(0, 0.481, 1.79, 1.51, 0.044, 0.037, metal);
+  for (const side of [-1, 1]) {
+    box(side * 0.57, 0.718, 1.806, 0.245, 0.025, 0.012, cream);
+    box(side * 0.62, 0.369, 1.8, 0.187, 0.039, 0.018, 0xe13a27);
+    b.rod(
+      [side * 0.732, 0.873, 1.58],
+      [side * 0.673, 1.399, 1.136],
+      0.05,
+      paint,
+    );
+  }
+  // Driver and steering column
+  b.oval([-0.34, 1.01, 0.1], [0.225, 0.255, 0.155], 0xf69b39);
+  b.oval([-0.34, 1.264, 0.061], [0.111, 0.13, 0.108], 0x804831);
+  b.oval([-0.34, 1.34, 0.072], [0.115, 0.071, 0.117], black);
+  for (const side of [-1, 1])
+    b.rod(
+      [-0.34 + side * 0.17, 1.11, 0.04],
+      [-0.34 + side * 0.108, 0.99, -0.33],
+      0.05,
+      0x804831,
+    );
+  box(0, 0.904, -0.75, 1.49, 0.11, 0.43, trim);
+  b.finish();
+  const wheels: { joint: T.Group; wheel: T.Group; front: boolean }[] = [];
+  for (const side of [-1, 1])
+    for (const z of [-1.15, 1.15]) {
+      const joint = new T.Group(),
+        wheel = new T.Group(),
+        w = batch(wheel, remote);
+      joint.position.set(0.751 * side, 0.309, z);
+      root.add(joint);
+      joint.add(wheel);
+      w.rod([-0.108, 0, 0], [0.108, 0, 0], 0.31, tire);
+      w.rod([0.108 * side, 0, 0], [0.114 * side, 0, 0], 0.207, metal);
+      for (let i = 0; i < 5; i++) {
+        const t = i * Math.PI * 0.4;
+        w.rod(
+          [0.117 * side, 0, 0],
+          [0.117 * side, 0.17 * Math.sin(t), 0.17 * Math.cos(t)],
+          0.023,
+          trim,
+        );
+      }
+      w.finish();
+      wheels.push({ joint, wheel, front: z < 0 });
+    }
+  return {
+    root,
+    pose(p: Pose) {
+      root.position.set(p.x, p.y, p.z);
+      root.rotation.set(p.pitch, p.yaw, p.lean, "YXZ");
+      for (const { joint, wheel, front } of wheels) {
+        if (front) joint.rotation.y = p.steering * 0.45;
+        wheel.rotation.x = -p.distance / 0.31;
+      }
+    },
+  };
+}
 export function exterior(d: Vehicle, remote = false) {
+  if (d.id === "car") return hatchback(remote);
   const motor = d.id === "moto",
     paint = motor ? 0xf04726 : 0x19cab1,
     jacket = motor ? 0x28466b : 0xffb224;
