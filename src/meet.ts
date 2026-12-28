@@ -1,3 +1,4 @@
+import { roomPort, roomPath, protocolVersion } from "./protocol";
 import { matchUI } from "./matchUI";
 import * as T from "three";
 import { exterior } from "./exterior";
@@ -175,7 +176,7 @@ export function meet(
           const url = new URL(invite);
           invite = url.hash.slice(1);
           if (
-            url.port !== "4182" ||
+            url.port !== String(roomPort) ||
             url.protocol !== "http:" ||
             !url.searchParams.has("meet")
           )
@@ -195,7 +196,7 @@ export function meet(
     notice.textContent = activeKey ? "Reconnecting…" : "Connecting…";
     button.disabled = true;
     const ws = (socket = new WebSocket(
-      "ws://" + location.hostname + ":4182/meet",
+      "ws://" + location.hostname + ":" + roomPort + roomPath,
     ));
     let failure = "",
       welcomed = false;
@@ -218,7 +219,17 @@ export function meet(
         ),
       );
     ws.onmessage = (e) => {
-      let data = JSON.parse(e.data);
+      let data;
+      try {
+        data = JSON.parse(e.data);
+      } catch {
+        return fail(
+          "Protocol incompatibility. Refresh and restart the game host.",
+        );
+      }
+      if (!data || typeof data !== "object" || (!welcomed && !data.key))
+        return fail("Protocol incompatibility. Refresh the game.");
+
       if (data.free) {
         game.close();
         resume = "";
@@ -251,13 +262,23 @@ export function meet(
           return;
         }
         clearTimeout(timer);
+        if (
+          data.protocol !== protocolVersion ||
+          !Number.isSafeInteger(data.id) ||
+          !Array.isArray(data.spawn) ||
+          data.spawn.length !== 3 ||
+          !data.spawn.every(Number.isFinite)
+        )
+          return fail(
+            "Protocol incompatibility. Refresh both devices and restart the game host.",
+          );
         self = data.id;
         resume = data.resume || "";
         activeKey = data.key;
         kindLabel = data.online ? "Public" : "Private";
         const host = data.lan;
         field.value = host
-          ? "http://" + host + ":4182/?meet=join#" + activeKey
+          ? "http://" + host + ":" + roomPort + "/?meet=join#" + activeKey
           : "";
         field.hidden = !host;
         el("copyRoom").hidden = !host;
@@ -273,6 +294,7 @@ export function meet(
         join(data.spawn, ownVehicle);
         welcomed = true;
         connected = true;
+        notice.textContent = "Connected";
         panel.close();
         bar.hidden = false;
         state.textContent = "Connected · waiting for roster";
@@ -329,14 +351,27 @@ export function meet(
       bar.hidden = true;
       list.close();
       share.close();
+      const expired = /expired|not found|match locked/i.test(e.reason);
+      if (expired) {
+        activeKey = "";
+        resume = "";
+      }
       notice.textContent =
         (welcomed ? "Disconnected · " : "Connection failed · ") +
         (failure ||
-          e.reason ||
+          (expired
+            ? "Room unavailable. " +
+              e.reason +
+              (joining
+                ? " Ask for a new invitation."
+                : online
+                  ? " Retry to join a public room."
+                  : " Retry to create a new room.")
+            : e.reason) ||
           (welcomed
             ? "Connection interrupted."
-            : "Room server unreachable. Check Wi-Fi and port 4182."));
-      button.textContent = activeKey ? "Reconnect" : "Retry";
+            : "Room server unreachable. On the host run npm.cmd start, check the printed Wi-Fi address and retry."));
+      button.textContent = activeKey ? "Reconnect" : "Retry Connection";
       if (!panel.open) panel.showModal();
     };
   };

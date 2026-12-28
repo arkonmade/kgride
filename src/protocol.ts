@@ -1,3 +1,6 @@
+export const roomPort = 4182,
+  roomPath = "/meet",
+  protocolVersion = 1;
 export type Bike = "cycle" | "moto";
 export type Snapshot = [
   number,

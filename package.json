@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "node tools/rooms.mjs --build --lan",
     "rooms": "node tools/rooms.mjs",
     "build": "tsc --noEmit && vite build"
   },

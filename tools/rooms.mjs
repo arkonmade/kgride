@@ -1,11 +1,17 @@
 import { Match } from "./match.mjs";
-import { preview } from "vite";
-import { WebSocketServer } from "ws";
+import { build, preview } from "vite";
+import { WebSocket, WebSocketServer } from "ws";
 import { randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-const port = 4182;
+import {
+  roomPort as port,
+  roomPath,
+  protocolVersion,
+} from "../src/protocol.ts";
+import { createServer as probe } from "node:net";
+import { once } from "node:events";
 const local = Object.values(networkInterfaces())
   .flat()
   .filter(
@@ -29,16 +35,60 @@ if (flag >= 0 && !lan)
     "Specify --lan followed by one of these private interface addresses: " +
       local.map((x) => x.address),
   );
+const addresses = ["127.0.0.1", ...(lan ? [lan.address] : [])];
+const url = (host) => "http://" + host + ":" + port;
+for (const address of addresses) {
+  const test = probe();
+  try {
+    test.listen(port, address);
+    await once(test, "listening");
+  } catch (err) {
+    console.error(
+      "Cannot bind " +
+        url(address) +
+        " (" +
+        err.code +
+        "). Check the existing service at " +
+        url(address) +
+        "/health. Stop only your old game terminal before restarting.",
+    );
+    process.exit(1);
+  }
+  await new Promise((resolve) => test.close(resolve));
+}
+if (process.argv.includes("--build")) await build();
 const app = await preview({
+  plugins: [
+    {
+      name: "room-health",
+      configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url !== "/health") return next();
+          res.writeHead(200, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(
+            JSON.stringify({
+              service: "KGRide",
+              protocol: protocolVersion,
+              local: url(addresses[0]),
+              lan: lan && url(lan.address),
+              socket: roomPath,
+            }),
+          );
+        });
+      },
+    },
+  ],
   preview: { host: "127.0.0.1", port, strictPort: true },
 });
 const servers = [app.httpServer];
 if (lan) {
   const http = createServer(app.middlewares);
   servers.push(http);
-  http.listen(port, lan.address, () =>
-    console.log("LAN game http://" + lan.address + ":" + port + "/"),
-  );
+  http.listen(port, lan.address);
+  await once(http, "listening");
 }
 const rooms = new Map();
 const allowed = ["127.0.0.1", "localhost", lan?.address].filter(Boolean);
@@ -47,9 +97,9 @@ for (const server of servers)
   server.on("upgrade", (req, socket, head) => {
     const host = req.headers.host?.split(":")[0];
     if (
-      req.url !== "/meet" ||
+      req.url !== roomPath ||
       !allowed.includes(host) ||
-      !["4182", "5173"].some(
+      ![String(port), "5173"].some(
         (p) => req.headers.origin === "http://" + host + ":" + p,
       )
     )
@@ -176,6 +226,7 @@ wss.on("connection", (ws) => {
       ws.send(
         JSON.stringify({
           id,
+          protocol: protocolVersion,
           resume,
           key,
           spawn,
@@ -289,4 +340,23 @@ setInterval(() => {
     });
   messages = bytes = 0;
 }, 5000);
-app.printUrls();
+for (const host of addresses) {
+  const base = url(host);
+  const res = await fetch(base + "/health", {
+    signal: AbortSignal.timeout(4000),
+  });
+  if ((await res.json()).protocol !== protocolVersion)
+    throw Error("Health check failed " + base);
+  const ws = new WebSocket(base.replace("http:", "ws:") + roomPath, {
+    origin: base,
+    handshakeTimeout: 4000,
+  });
+  await once(ws, "open");
+  ws.close();
+  console.log("READY HTTP + WebSocket", base + "/");
+}
+console.log(
+  lan
+    ? "Open the LAN address on both devices on the same trusted Wi-Fi. Keep this window open."
+    : "Local only. For a phone use npm.cmd start.",
+);
