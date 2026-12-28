@@ -28,6 +28,23 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
   button("inviteMatch").onclick = invite;
   panel.querySelector("a")!.onclick = () => fire(["leave"]);
   panel.oncancel = (e) => e.preventDefault();
+  const heading = hud.querySelector("strong")!,
+    message = hud.querySelector("div")!,
+    bar = hud.querySelector("progress")!;
+  let lastSend = -Infinity,
+    previous = "",
+    drawn = "";
+  // Send changed controls on the next rendered frame, with a bounded heartbeat.
+  function transmit(m: Command, heartbeat = false) {
+    if (!view || hud.hidden || m[0] !== "drive") return;
+    const key = m[2] * 10 + m[3] * 3 + m[4] + "";
+    const now = performance.now();
+    if (now - lastSend < 60 || (!heartbeat && key === previous)) return;
+    lastSend = now;
+    previous = key;
+    m[1] = ++seq;
+    fire(m);
+  }
   let signature = "",
     view: View | undefined,
     seq = 0,
@@ -50,7 +67,8 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     const count = v.members.filter((m) => m.online).length;
     if (document.body.dataset.hunt !== v.phase)
       document.body.dataset.hunt = v.phase;
-    hud.hidden = inset.hidden = lobby || result;
+    if (hud.hidden !== (lobby || result))
+      hud.hidden = inset.hidden = lobby || result;
     if (hud.hidden) {
       if (!panel.open) panel.showModal();
       const sig = JSON.stringify([v.phase, v.members, v.host, v.round]);
@@ -135,8 +153,9 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     signature = "";
     const seconds = Math.ceil(v.remaining / 1000),
       search = v.phase === "Searching";
-    hud.dataset.role = hiding ? "hide" : "seek";
-    hud.querySelector("strong")!.textContent =
+    const role = hiding ? "hide" : "seek";
+    if (hud.dataset.role !== role) hud.dataset.role = role;
+    const title =
       (hiding ? "HIDER" : "SEEKER") +
       " · " +
       v.phase +
@@ -147,28 +166,32 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
       " · " +
       count +
       " online";
-    const progress = hud.querySelector("progress")!;
-    progress.value = v.progress;
-    progress.hidden = !v.progress;
+    if (heading.textContent !== title) heading.textContent = title;
+    if (bar.value !== v.progress) bar.value = v.progress;
+    if (bar.hidden !== !v.progress) bar.hidden = !v.progress;
     const clue = v.clue,
       a = v.visible.find((row) => row[0] === self)!;
-    const ctx = inset.getContext("2d")!;
-    const unit = 160 / (rules.half * 2);
-    ctx.clearRect(0, 0, 160, 160);
-    ctx.fillStyle = "#fff3";
-    for (const n of [40, 80, 120]) {
-      ctx.fillRect(0, n, 160, 1);
-      ctx.fillRect(n, 0, 1, 160);
+    const stamp = [a[3], a[4], ...(clue || [])].join();
+    if (stamp !== drawn) {
+      drawn = stamp;
+      const ctx = inset.getContext("2d")!;
+      const unit = 160 / (rules.half * 2);
+      ctx.clearRect(0, 0, 160, 160);
+      ctx.fillStyle = "#fff3";
+      for (const n of [40, 80, 120]) {
+        ctx.fillRect(0, n, 160, 1);
+        ctx.fillRect(n, 0, 1, 160);
+      }
+      const dot = (x: number, z: number, r: number, color: string) => {
+        ctx.beginPath();
+        ctx.arc(80 + x * unit, 80 + z * unit, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+      if (clue) dot(clue[0], clue[1], clue[2] * unit, "#ffd347af");
+      dot(a[3], a[4], 9, "#122a31");
+      dot(a[3], a[4], 6, "white");
     }
-    const dot = (x: number, z: number, r: number, color: string) => {
-      ctx.beginPath();
-      ctx.arc(80 + x * unit, 80 + z * unit, r, 0, 2 * Math.PI);
-      ctx.fillStyle = color;
-      ctx.fill();
-    };
-    if (clue) dot(clue[0], clue[1], clue[2] * unit, "#ffd347af");
-    dot(a[3], a[4], 9, "#122a31");
-    dot(a[3], a[4], 6, "white");
     const hint = clue
       ? " · " +
         Math.round(Math.hypot(clue[0] - a[3], clue[1] - a[4])) +
@@ -176,7 +199,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         clue[2] +
         " m)"
       : "";
-    hud.querySelector("div")!.textContent = v.paused
+    const detail = v.paused
       ? "Waiting for reconnect"
       : v.edge < 20
         ? "Boundary · turn back"
@@ -191,6 +214,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
               " · clue in " +
               Math.ceil(v.next / 1000) +
               "s";
+    if (message.textContent !== detail) message.textContent = detail;
   }
   return {
     close,
@@ -207,6 +231,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         held("ArrowLeft", "KeyA") - held("ArrowRight", "KeyD"),
       ];
       last = performance.now();
+      transmit(input);
     },
     pulse() {
       if (!view || hud.hidden) return;
@@ -215,10 +240,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         document.body.dataset.mode === "riding"
           ? input
           : ["drive", 0, 0, 1, 0];
-      if (m[0] === "drive") {
-        m[1] = ++seq;
-        fire(m);
-      }
+      transmit(m, true);
     },
     draw(c: CanvasRenderingContext2D, x: number, z: number) {
       if (!view) return;

@@ -1,3 +1,5 @@
+import { instrument, summary } from "./profile31.mjs";
+const profile = process.argv.includes("--profile");
 import { chromium } from "playwright-core";
 import WS from "ws";
 import { once } from "node:events";
@@ -67,7 +69,8 @@ try {
   const a = await client(false),
     b = await client(true);
   console.log(browser.version());
-  await a.goto(base + "?meet=private");
+  if (profile) await instrument(a);
+  await a.goto((profile ? "http://127.0.0.1:5173/" : base) + "?meet=private");
   await a.selectOption("#modeChoice", "find");
   await a.fill("#alias", "Lou");
   await a.click("#connect");
@@ -119,6 +122,7 @@ try {
         document.querySelector("#hud").getBoundingClientRect().top,
     ),
   );
+  if (profile) await a.evaluate(() => (window.meters = {}));
   await a.keyboard.down("w");
   await a.waitForTimeout(900);
   await a.keyboard.up("w");
@@ -138,6 +142,10 @@ try {
         m.value,
       ]),
     );
+  if (profile) {
+    await trace.send("Profiler.enable");
+    await trace.send("Profiler.start");
+  }
   const before = await metrics();
   await sample(a);
   await sample(a);
@@ -154,6 +162,13 @@ try {
       ].map((k) => [k, after[k] - before[k]]),
     ),
   );
+  if (profile) {
+    const { profile: cpu } = await trace.send("Profiler.stop");
+    const gc = cpu.nodes
+      .filter((node) => node.callFrame.functionName === "(garbage collector)")
+      .reduce((sum, node) => sum + node.hitCount, 0);
+    console.log("GC samples / total", gc, cpu.samples.length);
+  }
   await trace.detach();
   const pedal = await b.locator('[data-key="ArrowUp"]').boundingBox();
   const session = await b.context().newCDPSession(b);
@@ -174,6 +189,7 @@ try {
     touchPoints: [],
   });
   await b.tap('[data-key="ArrowDown"]');
+  if (profile) await summary(a);
   console.log("mixed checks passed");
 } finally {
   for (const s of sockets) s.close();
