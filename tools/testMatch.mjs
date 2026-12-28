@@ -43,6 +43,10 @@ assert.equal(b.pose.z, before);
 assert(a.pose.distance > 1);
 assert(!g.act(a, ["drive", 1, 0, 0, 0], 4500));
 assert.equal(g.view(b, 4500).visible.length, 1);
+a.obstacle = "Wall or fence";
+assert.equal(g.view(a, 4500).obstacle, "Wall or fence");
+assert.equal(g.view(b, 4500).obstacle, undefined);
+a.obstacle = undefined;
 assert(!join(3));
 g.tick(48000);
 assert(g.view(b, 48000).clue);
@@ -134,5 +138,6 @@ const rider = {
   last: 1,
 };
 move(rider, 0.1, 1);
+assert.equal(rider.obstacle, "Arena edge");
 assert(rider.pose.x < 500 && rider.pose.speed === 0);
 console.log("match checks passed");

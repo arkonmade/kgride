@@ -43,6 +43,7 @@ export type View = {
   edge: number;
   speed: number;
   grade: number;
+  obstacle?: string;
   visible: Snapshot[];
 };
 export const bike = (v: unknown): v is Bike => v === "cycle" || v === "moto";
@@ -131,6 +132,10 @@ export function validView(v: View, id: number) {
       v.duration,
       v.next,
     ].every(Number.isFinite) &&
+    (v.obstacle === undefined ||
+      ["Arena edge", "Building", "Restricted road", "Wall or fence"].includes(
+        v.obstacle,
+      )) &&
     Array.isArray(v.members) &&
     v.members.length <= rules.limit &&
     v.members.some((p) => p?.id === id) &&

@@ -36,7 +36,7 @@ export const vehicles = {
     drive: 6.6,
     brake: 16,
     max: 26,
-    pivot: 1.4,
+    pivot: 2.05,
     tight: 0.035,
     turn: 2.22,
     corner: 10,

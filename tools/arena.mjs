@@ -82,12 +82,15 @@ export function height(x, z) {
   );
 }
 export function blocked(x, z, sight = false) {
-  if (Math.max(Math.abs(x), Math.abs(z)) >= R.half) return true;
+  return Boolean(obstacle(x, z, sight));
+}
+export function obstacle(x, z, sight = false) {
+  if (Math.max(Math.abs(x), Math.abs(z)) >= R.half) return "Arena edge";
   for (const { poly, wall } of cells.get(
     Math.floor(x / 20) * 1000 + Math.floor(z / 20),
   ) || []) {
     if (!wall) {
-      if (footprint(x, z, poly)) return true;
+      if (footprint(x, z, poly)) return "Building";
       continue;
     }
     const [[a, b], [c, d]] = poly;
@@ -96,9 +99,8 @@ export function blocked(x, z, sight = false) {
         ? !sight && closedRoad(x, z, [a, b, c, d])
         : segmentDistance2(x, z, a, b, c, d) < 0.09
     )
-      return true;
+      return wall === "access" ? "Restricted road" : "Wall or fence";
   }
-  return false;
 }
 export function contact(a, b) {
   const dx = b.x - a.x,
@@ -128,5 +130,9 @@ export function move(p, dt, now) {
         ArrowRight: turn === -1,
       }[k],
     );
-  p.pose = advance(p.pose, vehicles[p.bike], dt, held, height, blocked);
+  p.obstacle = undefined;
+  p.pose = advance(p.pose, vehicles[p.bike], dt, held, height, (x, z) => {
+    p.obstacle = obstacle(x, z);
+    return !!p.obstacle;
+  });
 }

@@ -265,7 +265,8 @@ async function start() {
       return (
         !blocked(a, b) &&
         !blocked(a - Math.sin(h) * probe, b - Math.cos(h) * probe) &&
-        !cityLife.occupied(a, b)
+        !cityLife.occupied(a, b) &&
+        !cityLife.occupied(a - Math.sin(h) * probe, b - Math.cos(h) * probe)
       );
     },
     (a, b, h) => {
@@ -472,7 +473,7 @@ async function start() {
         speed = 0;
         keys.clear();
       }
-      let reason: string | undefined;
+      let reason: string | undefined = room?.obstacle;
       const state =
         room?.competitive(dt, { x, z, yaw, distance }, held) ??
         advance(

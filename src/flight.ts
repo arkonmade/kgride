@@ -1,3 +1,4 @@
+import { alternateStart, landingIssue } from "./landing";
 import { inside, clamp } from "./city";
 import * as T from "three";
 import type { MapData } from "./world";
@@ -85,9 +86,11 @@ export function flight(
       : "overview",
   );
 
+  let adjusted = false;
   function select(x: number, z: number) {
     pending = false;
     let best = Infinity;
+    adjusted = false;
     street = "";
     target = [...clamp(x, z), 0];
     for (const [a, b, c, d, w, n] of world.streets(x, z, 125)) {
@@ -103,8 +106,12 @@ export function flight(
         Z = b + t * v;
       const dist = Math.hypot(x - X, z - Z);
       if (dist < best && dist < 125 && inside(X, Z)) {
+        const yaw = Math.atan2(-u, -v);
+        const pose = alternateStart(X, Z, yaw, w, world.obstruction);
+        // Keep the nearest road selected even when closed. Never jump to another street.
         best = dist;
-        target = [X, Z, Math.atan2(-u, -v)];
+        adjusted = !!pose && (pose[0] !== X || pose[1] !== Z);
+        target = [pose?.[0] ?? X, pose?.[1] ?? Z, yaw];
         street = n || "Local street";
       }
     }
@@ -177,7 +184,7 @@ export function flight(
       mode === "overview" &&
       street &&
       world.status().ready &&
-      !world.blocked(target[0], target[1])
+      !landingIssue(target[0], target[1], target[2], world.obstruction)
     ) {
       elapsed = 0;
       set("descent");
@@ -231,7 +238,11 @@ export function flight(
         select(x, z);
         return;
       }
-      const valid = s.ready && street && !world.blocked(x, z);
+      const issue =
+        s.ready && street
+          ? landingIssue(x, z, yaw, world.obstruction)
+          : undefined;
+      const valid = s.ready && street && !issue;
       (get("land") as HTMLButtonElement).disabled =
         !valid || mode === "descent";
       get("progress").textContent = world.failing()
@@ -239,10 +250,14 @@ export function flight(
         : !s.ready
           ? "Loading streets... " + s.matched + " / " + s.total
           : !valid
-            ? "Choose another road"
+            ? issue
+              ? issue + " - choose another start"
+              : "Choose another road"
             : mode === "descent"
               ? "Descending..."
-              : street;
+              : adjusted
+                ? street + " - clear start nearby"
+                : street;
       if (mode === "descent" && !valid) {
         elapsed = 0;
         set("overview");

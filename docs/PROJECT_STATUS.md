@@ -1,3 +1,14 @@
+## A continuation | Road and handling checks
+
+Combined baseline regression completed, static cross-sections quantified, KG 609 Street landing tested. Motorcycle wall escape initially failed the new test and passed with revised low-speed steering. Verified passing on both two-wheel vehicles. Authoritative collision messages added. Vehicle expansion and the full production programme remain open.
+
+---
+
+## Production continuation
+Road cross-section audit and full regression rerun underway from 688caa0.
+
+---
+
 ## KGRide 1.0 | Local production work authorized
 
 Clean start fa4a7cc. Package A partial at bc0f0bd. Road survey, mapped collision alignment, named stops and solo recovery verified locally. Full vehicle work, B through H and physical acceptance pending. [A report](reports/KGRIDE_1_0_A_WORLD_GAMEPLAY_REPORT.md) and [release hold](reports/KGRIDE_1_0_RELEASE_CANDIDATE_REPORT.md). [Dependencies and gap audit](PRODUCTION_PROGRAMME.md). No public release approval.

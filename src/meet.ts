@@ -409,6 +409,9 @@ export function meet(
         distance: ride.distance + d * k,
       };
     },
+    get obstacle() {
+      return game.view?.obstacle;
+    },
     get active() {
       return connected && !returning;
     },

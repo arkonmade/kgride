@@ -132,6 +132,7 @@ export class Match {
     this.end = now + R.count;
     const order = [0, 2, 4, 6, 1, 3, 5, 7];
     [h, ...this.players.filter((q) => q !== h)].forEach((q, i) => {
+      q.obstacle = undefined;
       q.pose = place(this.spawns[order[i]]);
       q.last = now;
     });
@@ -284,6 +285,7 @@ export class Match {
       ),
       speed: p.pose.speed,
       grade: p.pose.grade,
+      obstacle: p.obstacle,
       members,
       visible,
     };

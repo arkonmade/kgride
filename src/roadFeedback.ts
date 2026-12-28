@@ -24,8 +24,14 @@ export function roadFeedback(
   back.onclick = () => {
     if (panel.hidden || back.hidden) return;
     const pose = history.find((p) => safe(...p));
+    if (!pose) {
+      label.textContent = "No clear position - use Reset";
+      back.hidden = true;
+      history.length = 0;
+      return;
+    }
     clear();
-    if (pose) restore(...pose);
+    restore(...pose);
   };
   return {
     clear,

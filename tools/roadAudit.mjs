@@ -1,3 +1,4 @@
+import { alternateStart } from "../src/landing.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import {
@@ -75,35 +76,89 @@ for (const [x, z] of read("public/city/map.json").trees) {
 }
 const hits = {},
   examples = {};
+const totals = { restricted: 0, offset: 0, unresolved: 0 },
+  combinations = {},
+  conflicts = [];
+function collisions(x, z, raw = false) {
+  const seen = new Set();
+  for (const { kind, poly } of cells.get(cell(x) * 1000 + cell(z)) || []) {
+    if (seen.has(kind) || (!raw && kind === "rawTree")) continue;
+    const [[u, v], [U, V] = []] = poly;
+    if (
+      kind === "building"
+        ? footprint(x, z, poly)
+        : kind === "barrier"
+          ? segmentDistance2(x, z, u, v, U, V) < 0.09
+          : kind === "access"
+            ? closedRoad(x, z, [u, v, U, V])
+            : Math.hypot(x - u, z - v) < 0.55
+    ) {
+      seen.add(kind);
+    }
+  }
+  return seen;
+}
+function classify(seen) {
+  if (seen.has("access")) return "Restricted road";
+  if (seen.has("barrier")) return "Wall or fence";
+  if (seen.has("building")) return "Building";
+  if (seen.has("placedTree")) return "Tree or fixture";
+}
+function stop(x, z) {
+  if (!tiles.has(Math.floor(x / 250) + "_" + Math.floor(z / 250)))
+    return "Map edge";
+  return classify(collisions(x, z));
+}
 let samples = 0;
-for (const [a, b, c, d, , name] of roads.values()) {
+for (const [a, b, c, d, width, name] of roads.values()) {
   const n = Math.ceil(Math.hypot(c - a, d - b) / 2);
   for (let i = 0; i < n; i++) {
     const x = a + ((c - a) * (i + 0.5)) / n,
       z = b + ((d - b) * (i + 0.5)) / n;
     if (!tiles.has(Math.floor(x / 250) + "_" + Math.floor(z / 250))) continue;
     samples++;
-    const seen = new Set();
-    for (const { kind, poly } of cells.get(cell(x) * 1000 + cell(z)) || []) {
-      if (seen.has(kind)) continue;
-      const [[u, v], [U, V] = []] = poly;
-      if (
-        kind === "building"
-          ? footprint(x, z, poly)
-          : kind === "barrier"
-            ? segmentDistance2(x, z, u, v, U, V) < 0.09
-            : kind === "access"
-              ? closedRoad(x, z, [u, v, U, V])
-              : Math.hypot(x - u, z - v) < 0.55
-      ) {
-        seen.add(kind);
-        hits[kind] = (hits[kind] || 0) + 1;
-        (examples[kind] ??= []).push([x, z, name]);
-      }
+    const seen = collisions(x, z, true);
+    const issue = classify(seen);
+    if (issue) {
+      const yaw = Math.atan2(a - c, b - d);
+      const alternative =
+        issue === "Restricted road"
+          ? undefined
+          : alternateStart(x, z, yaw, width, stop);
+      const category =
+        issue === "Restricted road"
+          ? "restricted"
+          : alternative
+            ? "offset"
+            : "unresolved";
+      totals[category]++;
+      const combination = [...seen]
+        .filter((k) => k !== "rawTree")
+        .sort()
+        .join("+");
+      combinations[combination] = (combinations[combination] || 0) + 1;
+      conflicts.push({ x, z, yaw, width, name, issue, category, alternative });
+    }
+    for (const kind of seen) {
+      hits[kind] = (hits[kind] || 0) + 1;
+      (examples[kind] ??= []).push([x, z, name]);
     }
   }
 }
+const startCounts = {};
+for (const { width, category, issue } of conflicts) {
+  if (category === "restricted") continue;
+  const key = [width >= 4 ? "eligible" : "narrow", issue, category].join(" / ");
+  startCounts[key] = (startCounts[key] ?? 0) + 1;
+}
+assert.equal(samples, 196424);
+assert.equal(totals.restricted, 2506);
+assert.equal(conflicts.length, 2963);
+assert.equal(totals.offset, 127);
 const result = {
+  startCounts,
+  totals,
+  combinations,
   tiles: tiles.size,
   roads: roads.size,
   samples,
@@ -113,7 +168,10 @@ const result = {
   hits,
 };
 console.log(result);
-writeFileSync("data/rcA-road.json", JSON.stringify({ result, examples }));
+writeFileSync(
+  "data/rcA-road.json",
+  JSON.stringify({ result, examples, conflicts }),
+);
 assert.equal(tiles.size, 400);
 assert(blocked(153, 340));
 assert(closedRoad(153, 340, read("public/city/access.json")["554690139"][0]));

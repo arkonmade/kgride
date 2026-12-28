@@ -1,3 +1,19 @@
+## Cross-section review from 688caa0
+
+The same 196,424 samples contain 2,963 distinct centreline conflicts. The access count of 2,506 includes five simultaneous building hits. Of the other 457, 415 hit buildings and 42 hit barriers. Zero touch a resolved source tree.
+
+| Road sample | Clear lateral alternative | No clear alternative |
+|---|---:|---:|
+| Building, width at least 4 m | 70 | 97 |
+| Wall or fence, width at least 4 m | 40 | 2 |
+| Building, narrower than 4 m | 17 | 231 |
+
+Aerial road selection requires at least four metres. Of 209 eligible conflicts, 110 have a candidate on the same road and 99 remain blocked in the static survey. Narrow roads remain ineligible even if an offset exists. These are sampled points, not counts of impassable routes. Offsets move the starting position only. The geometry, property boundaries and access restrictions remain intact.
+
+Run `node tools/roadAudit.mjs` to reproduce data/rcA-road.json with category, issue, name, yaw and candidate for each conflict. Starting at the projected point, test both sides every 25 cm up to half the mapped width minus 55 cm. Check 40 cm ahead and behind. Unloaded terrain, landmarks, map edges and access restrictions do not qualify for this adjustment. The static scan excludes additional rendered objects and vehicle-specific body checks. The live browser must revalidate. KG 609 Street at (976.46475,573.16775) passed a browser landing and departure via `node tools/testLanding.mjs`. KK 697 Street at (265.585,1482.3575) remains a building conflict requiring source investigation.
+
+---
+
 # Road accessibility survey
 
 Run `node tools/roadAudit.mjs` from the repository root with the local data directory present. The tool follows city.json region precedence, visits 400 unique tiles, deduplicates identical road tuples and samples 17,028 tuples at intervals up to two metres. A 20 m spatial index tests 196,424 in-bound centreline samples. See data/rcA-road.json for all matching X,Z coordinates in local metres. Categories can overlap.
