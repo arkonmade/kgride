@@ -1,3 +1,11 @@
+## Package A road recovery | bc0f0bd
+
+Windows i7-1255U, Edge automation, software WebGL permitted. The KG 2 benchmark (node tools/avenue.mjs, 980 by 600) covered 983.446 m in 104.245 s including the stop timer, six tiles and 6,161 frames. p95 interval 16.8 ms. The separate 390 by 844 touch emulation (node tools/pivotTouch.mjs) reported 16.4/19.1/20.1 ms at sorted samples 50/95/99, 63 calls and 372,176 triangles. Five returns in the interrupted validation suite recorded identical counts of 92 geometries and 21 textures. A separate activity sample reached 1,138 ms at tile p95. This needs isolated profiling.
+
+There was no paired pre-change timing run. Do not infer an improvement, sustained phone performance or server capacity. See [road survey](ROAD_ACCESSIBILITY_AUDIT.md) for source comparisons and [release assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_REPORT.md) for capacity limits.
+
+---
+
 ## Connectivity revision
 
 [Phase 3.1 controlled comparisons and caveats](PERFORMANCE_RECOVERY_RESULTS.md). The prior review below ran under different host conditions.

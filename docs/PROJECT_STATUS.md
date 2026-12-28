@@ -1,3 +1,9 @@
+## KGRide 1.0 | Local production work authorized
+
+Clean start fa4a7cc. Package A partial at bc0f0bd. Road survey, mapped collision alignment, named stops and solo recovery verified locally. Full vehicle work, B through H and physical acceptance pending. [A report](reports/KGRIDE_1_0_A_WORLD_GAMEPLAY_REPORT.md) and [release hold](reports/KGRIDE_1_0_RELEASE_CANDIDATE_REPORT.md). [Dependencies and gap audit](PRODUCTION_PROGRAMME.md). No public release approval.
+
+---
+
 ## Phase 3.1 / 4.1.1 | Local recovery verified
 
 The owner could open a public join form but received “Room server unreachable. Check Wi-Fi and port 4182.” Gameplay and enjoyment ratings remain untested. Phase 1 accepted, Phase 2 conditional, Phase 3 and limited Find Me not accepted. No later scope authorized.

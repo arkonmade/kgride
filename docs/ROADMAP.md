@@ -1,6 +1,6 @@
 # KGRide | Ride. Race. Hide. Chase.
 
-Phase 1 accepted. Phase 2 conditionally accepted with handling, camera, appearance and frame pacing debt. Phase 3 and only the Find Me portion of Phase 4.1 authorized, pending owner acceptance. Later scope locked. Owner requested connectivity revisions 3.1 and 4.1.1 before rating gameplay. No change to phase order or acceptance.
+Phase 1 accepted. Phase 2 conditionally accepted with handling, camera, appearance and frame pacing debt. Phase 3 and only the Find Me portion of Phase 4.1 authorized, pending owner acceptance. Owner subsequently authorized the local KGRide 1.0 programme in PRODUCTION_PROGRAMME.md. Owner requested connectivity revisions 3.1 and 4.1.1 before rating gameplay. No change to phase order or acceptance.
 
 ### Phase 1 — Product Pivot and Technical Cleanup
 

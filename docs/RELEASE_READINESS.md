@@ -1,3 +1,9 @@
+## KGRide 1.0 decision
+
+Hold public release. The road recovery milestone covers part of A. No persistent economy, complete mode suite, production deployment, operational support or release qualification. [Programme](PRODUCTION_PROGRAMME.md) and [assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_REPORT.md).
+
+---
+
 ## Revision requested
 
 Owner connection failed before the new gameplay review. The missing local service was reproduced and recovered. [Diagnostics](MULTIPLAYER_CONNECTIVITY_REGRESSION.md). A separate-device retest, human Find Me evaluation and stable performance remain open. No release or advancement.

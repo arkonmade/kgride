@@ -1,3 +1,9 @@
+## KGRide 1.0 movement
+
+See [collision policy](WORLD_COLLISION.md). Browser and authoritative server share geometric tests in src/solids.ts. Local recovery keeps bounded session memory. No map format, public asset, wire format or persistence migration.
+
+---
+
 ## Multiplayer foundation and limited Find Me
 
 [src/protocol.ts](../src/protocol.ts) defines commands and snapshot types. [Network authority](MULTIPLAYER_ARCHITECTURE.md), [gameplay](FIND_ME_GAME_DESIGN.md) and [test guide](MULTIPLAYER_PLAYTEST_GUIDE.md) supersede older feasibility notes. Use Node 26 for direct typed imports. No changes to public world or HTML.

@@ -1,3 +1,9 @@
+## Local driving and recovery
+
+Run `npm start` from the installed project and open [KGRide](http://127.0.0.1:4182/). Use the printed LAN address on trusted Wi-Fi. Keep the terminal running. In solo riding, stop against an obstacle and choose **Back up** when a recent clear position exists. Otherwise use Reset. See the [road audit](docs/ROAD_ACCESSIBILITY_AUDIT.md) for development checks.
+
+---
+
 # KGRide | Ride. Race. Hide. Chase.
 
 For multiplayer on a trusted private Wi-Fi network run `npm.cmd start` with Node 26 after installing dependencies. Keep the terminal open and use the printed LAN URL on port 4182. Vite dev alone does not start rooms. See [startup and recovery](docs/MULTIPLAYER_STARTUP_GUIDE.md).
