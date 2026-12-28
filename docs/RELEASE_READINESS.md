@@ -1,3 +1,9 @@
+## Current decision | Hold
+
+[Release update 01](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_01.md) supersedes the previous local assessment. Three vehicles and the road recovery work are locally playable. Production gates remain open.
+
+---
+
 ## KGRide 1.0 decision
 
 Hold public release. The road recovery milestone covers part of A. No persistent economy, complete mode suite, production deployment, operational support or release qualification. [Programme](PRODUCTION_PROGRAMME.md) and [assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_REPORT.md).

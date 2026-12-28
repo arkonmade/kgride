@@ -1,3 +1,13 @@
+## Hatchback and competitive feedback
+
+Protocol 2 adds a private per-player obstacle reason to Find Me. An input that hits arena bounds, a building, wall, fence or restricted road returns a short message to that player. Rival obstacle messages are excluded. Existing encounter filtering remains in effect.
+
+The car uses 16 perimeter probes and a centre point, half-width 0.58 m and half-length 1.56 m before clearance padding. The 20 cm travel subdivision remains. This is approximate collision geometry. The server checks mapped arena solids. Local fixture and traffic behavior can still differ. A stopped car can reverse with both pedals. This uses collision checks in all modes and never restores a competitive pose from client history. Solo safe-pose validation also checks the car body. Traffic slows on fresh contact using the existing rider-centre hit test. Doors, mirrors and the full swept volume of other vehicles are not simulated.
+
+See [survey](ROAD_ACCESSIBILITY_AUDIT.md) for the revised start selection and [verification](reports/KGRIDE_1_0_A_CONTINUATION.md) for measurements. Earlier policy below describes the first implementation.
+
+---
+
 # Movement and collision policy
 
 The browser uses per-tile spatial indexes and Find Me uses 20 m server cells. Both call solids.ts for polygon interiors with 35 cm clearance, wall segments with 30 cm clearance, and access strips extending 1.8 m each side of the centreline. Each end of a restricted segment has a junction allowance of 15% up to four metres. These are game rules. They do not determine real-world access rights.

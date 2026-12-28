@@ -1,3 +1,9 @@
+## Hatchback | Arkon Studio
+
+Original procedural design in src/exterior.ts and src/dashboard.ts. Painted body, driver, articulated steering, wheels and interior use local Three.js geometry. Engine audio reuses the existing synthesized powered-vehicle layer. No external models, imagery, recordings or new licensing obligations. Private browser captures remain under ignored data/.
+
+---
+
 ## Find Me
 
 No new third-party files or licences. Existing terrain relief, mapped footprints and barrier segments drive the server arena. Vehicles and map artwork reuse existing rendering. UI shapes and labels are original. Test media stays local outside the production build.

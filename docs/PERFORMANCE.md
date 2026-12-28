@@ -1,3 +1,19 @@
+## Final combined run
+
+validate5 rcA4 at 948e48d passed including tile recovery, geography and KG 2. The bicycle travelled 983.57 m over six tiles in 100.268 s including stop detection, 5,904 frames at p95 16.8 ms. The 688caa0 comparison measured 983.45 m and p95 16.8 ms. No measurable change at this precision.
+
+---
+
+## Hatchback measurements | 948e48d
+
+Windows i7-1255U, Edge via Playwright, SwiftShader allowed. Production testCar captures 100 animation intervals while coasting after reaching 12 km/h. Desktop 1080×720 p50/p95 16.6/16.8 ms, emulated touch 390×844 16.7/16.8 ms. These brief samples do not measure sustained driving. The two-browser WebM replay decoded 46 frames in 4.263 seconds while other tests ran. Capture cadence is separate from display cadence.
+
+The 60 Hz motorcycle wall escape measured 0.417 seconds versus 0.717 previously. Car escape including reverse took 0.8 seconds at 30 and 60 Hz. The 60 Hz car reached 10 m/s in 2.383 seconds. Static passing scenarios use the real movement integrator and fixed synthetic traffic paths.
+
+Eight localhost WebSocket clients received 9.46 updates/s per client for 12.049 s (3,649 B/s down, 320 B/s up per client). Eight car starts were clear with 4.023 m minimum separation. In-process benchMatch --car with eight steering participants and no throttle recorded p95 simulation 0.541 and 0.451 ms, serialization 0.130 and 0.105 ms across two 500-tick runs. This excludes network and rendering. No physical phone, internet load, capacity at 1K or above, endurance or security certification.
+
+---
+
 ## Package A road recovery | bc0f0bd
 
 Windows i7-1255U, Edge automation, software WebGL permitted. The KG 2 benchmark (node tools/avenue.mjs, 980 by 600) covered 983.446 m in 104.245 s including the stop timer, six tiles and 6,161 frames. p95 interval 16.8 ms. The separate 390 by 844 touch emulation (node tools/pivotTouch.mjs) reported 16.4/19.1/20.1 ms at sorted samples 50/95/99, 63 calls and 372,176 triangles. Five returns in the interrupted validation suite recorded identical counts of 92 geometries and 21 textures. A separate activity sample reached 1,138 ms at tile p95. This needs isolated profiling.

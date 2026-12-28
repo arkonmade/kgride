@@ -1,3 +1,19 @@
+## Boundary-adjusted result | Use for gameplay
+
+The initial cross-section report below covers source tile extent. Applying the live inside() function from city.ts removes the outer 20 m margin. Eight building overlaps belong to this excluded strip, including the KK 697 point. The live browser ignored that out-of-bounds URL and loaded the default KG 2 start. KG 295 Street at (2904.673214,-1549.496429) correctly reported Building and disabled landing. See [browser evidence](http://127.0.0.1:5173/data/KG295.png).
+
+| Mutually exclusive centreline classification | Samples |
+|---|---:|
+| Outside playable inset | 3,248 |
+| Access restriction | 2,506 |
+| Clear in tested static layers | 190,221 |
+| Other physical conflict | 449 |
+| Total | 196,424 |
+
+Of 449 physical conflicts, 207 are on roads at least 4 m wide. 110 have a static lateral candidate. 97 lack one (95 buildings, 2 barriers). Ten are on KG 295 and 87 are unnamed. Narrow roads account for 242 building hits (17 with offsets and 225 without). These are sampled positions, not blocked road counts. The centreline itself remains obstructed. Live body clearance, generated scenery and road selection can reject a static candidate. Inspect data/rcA-road.json playArea and edgeCases separately from raw conflicts.
+
+---
+
 ## Cross-section review from 688caa0
 
 The same 196,424 samples contain 2,963 distinct centreline conflicts. The access count of 2,506 includes five simultaneous building hits. Of the other 457, 415 hit buildings and 42 hit barriers. Zero touch a resolved source tree.

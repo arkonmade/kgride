@@ -1,6 +1,6 @@
 ## Package A | Hatchback integrated
 
-Road clearance checkpoint 9b78d19. Hatchback, protocol 2, private room rendering, Find Me movement, reverse, touch emulation and desktop verification passed. Final combined suite rerun pending. Local only. The complete programme remains open.
+Road clearance checkpoint 9b78d19. Hatchback, protocol 2, private room rendering, Find Me movement, reverse, touch emulation and desktop verification passed. Vehicle checkpoint 948e48d passed the complete validate5 rcA4 rerun. Eight local sockets verified. After map inset correction, 97 wider-road samples lack a lateral start. A remains partial. Next inspect KG 295 Street and narrow switch clearance before the B lifecycle extraction. [A continuation](reports/KGRIDE_1_0_A_CONTINUATION.md) and [release assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_01.md). Local only. The complete programme remains open.
 
 ---
 

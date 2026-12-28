@@ -1,3 +1,11 @@
+## Package A continuation
+
+Browser and server share the vehicle registry and handling primitives. Hatchback movement tests a rotated perimeter and centre on translation and a candidate orientation before turning. The caller supplies indexed geometry tests. Reverse requires both inputs at rest and uses the same probes at 2 m/s. Reverse travel drives local wheel animation separately from the forward odometer. Do not use client distance or visual interpolation for competitive rewards.
+
+Flight projects onto the nearest eligible road and searches only across its width for a clear start. The landing and survey use src/landing.ts. The car adds a full-body veto at landing. Match views carry only the requesting player's optional obstacle label. Protocol 2 adds car to the vehicle union. Update client and server together. Original room limits and authority boundaries remain in place.
+
+---
+
 ## KGRide 1.0 movement
 
 See [collision policy](WORLD_COLLISION.md). Browser and authoritative server share geometric tests in src/solids.ts. Local recovery keeps bounded session memory. No map format, public asset, wire format or persistence migration.

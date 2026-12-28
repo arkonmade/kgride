@@ -9,6 +9,16 @@ import {
   segmentDistance2,
 } from "../src/solids.ts";
 import { blocked } from "./arena.mjs";
+import { createServer } from "vite";
+const server = await createServer({
+  server: { middlewareMode: true, watch: null, hmr: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
+});
+const { inside } = await server
+  .ssrLoadModule("/src/city.ts")
+  .finally(() => server.close());
+const playArea = {},
+  edgeCases = [];
 const read = (p) => JSON.parse(readFileSync(p));
 const tiles = new Map(),
   roads = new Map(),
@@ -119,6 +129,23 @@ for (const [a, b, c, d, width, name] of roads.values()) {
     samples++;
     const seen = collisions(x, z, true);
     const issue = classify(seen);
+    // Keep original raw tile metrics for comparison, then apply the live outer inset.
+    let cause = "clear";
+    if (!inside(x, z)) {
+      cause = "edge";
+      edgeCases.push([x, z, name, issue]);
+    } else if (issue === "Restricted road") cause = "restricted";
+    else if (issue) {
+      const yaw = Math.atan2(a - c, b - d);
+      const pose = alternateStart(x, z, yaw, width, (u, v) =>
+        inside(u, v) ? stop(u, v) : "Map edge",
+      );
+      cause =
+        (width < 4 ? "narrow " : "wide ") +
+        issue +
+        (pose ? " offset" : " blocked");
+    }
+    playArea[cause] = (playArea[cause] ?? 0) + 1;
     if (issue) {
       const yaw = Math.atan2(a - c, b - d);
       const alternative =
@@ -155,7 +182,12 @@ assert.equal(samples, 196424);
 assert.equal(totals.restricted, 2506);
 assert.equal(conflicts.length, 2963);
 assert.equal(totals.offset, 127);
+assert.equal(
+  Object.values(playArea).reduce((a, b) => a + b, 0),
+  samples,
+);
 const result = {
+  playArea,
   startCounts,
   totals,
   combinations,
@@ -170,7 +202,7 @@ const result = {
 console.log(result);
 writeFileSync(
   "data/rcA-road.json",
-  JSON.stringify({ result, examples, conflicts }),
+  JSON.stringify({ result, examples, conflicts, edgeCases }),
 );
 assert.equal(tiles.size, 400);
 assert(blocked(153, 340));

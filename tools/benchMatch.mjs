@@ -14,10 +14,11 @@ const starts = Array.from({ length: 8 }, (_, i) => {
     Math.atan2(u - x, v - y) - Math.PI,
   ];
 });
+const vehicle = process.argv.includes("--car") ? "car" : "moto";
 for (const n of [2, 8, 2, 8]) {
   const g = new Match(starts, 0);
   const ps = Array.from({ length: n }, (_, i) =>
-    g.connect({}, i + 1, "Rider" + i, "moto", null, 0),
+    g.connect({}, i + 1, "Rider" + i, vehicle, null, 0),
   );
   for (const p of ps) g.act(p, ["ready"], 0);
   g.act(ps[0], ["start"], 0);
@@ -38,7 +39,13 @@ for (const n of [2, 8, 2, 8]) {
     bytes.push(size / n);
   }
   const p95 = (arr) => arr.sort((a, b) => a - b)[474];
-  console.log({ n, sim: p95(sim), serialize: p95(snap), payload: p95(bytes) });
+  console.log({
+    vehicle,
+    n,
+    sim: p95(sim),
+    serialize: p95(snap),
+    payload: p95(bytes),
+  });
   assert.equal(g.phase, "Searching");
   ps[1].pose.distance = 3;
   if (n === 8) ps[2].pose.distance = 12;

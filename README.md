@@ -1,3 +1,11 @@
+## Driving the hatchback
+
+With Node 26 on this Windows checkout, run `npm ci` for a fresh install, then `npm start`. Open [KGRide](http://127.0.0.1:4182/). Choose **Change ride → Hatchback**, choose a clear road and land. Accelerate with W or Up, brake with S or Down, steer with A/D or Left/Right and use C to switch cameras. From a stop, hold W and S together to reverse, or hold Gas and Brake on touch. Release both to stop reversing. In a narrow spot use Back up in solo or Reset. Protocol 2 requires refreshed clients. Use only the printed private address on trusted Wi-Fi.
+
+[Road review](docs/ROAD_ACCESSIBILITY_AUDIT.md) · [Current local release assessment](docs/reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_01.md)
+
+---
+
 ## Local driving and recovery
 
 Run `npm start` from the installed project and open [KGRide](http://127.0.0.1:4182/). Use the printed LAN address on trusted Wi-Fi. Keep the terminal running. In solo riding, stop against an obstacle and choose **Back up** when a recent clear position exists. Otherwise use Reset. See the [road audit](docs/ROAD_ACCESSIBILITY_AUDIT.md) for development checks.
