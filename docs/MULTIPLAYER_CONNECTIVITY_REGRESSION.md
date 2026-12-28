@@ -1,0 +1,7 @@
+# Connectivity regression | Phase 3.1
+
+The owner saw “Room server unreachable. Check Wi-Fi and port 4182” before play. No new ratings were possible. The earlier owner-reported nine physical checks stand for Phase 2.2.
+
+On clean main 823f221 two Vite development processes served 5173 (wildcard and IPv6 loopback). No Node room process, preview listener on 4182 or retained failure log was found. Private IPv4 was unchanged. Headless Edge at /?meet=online on 5173 showed the same message and ERR_CONNECTION_REFUSED for ws://127.0.0.1:4182/meet. Starting node tools/rooms.mjs --lan without editing runtime code brought up the HTTP preview and WebSocket listener and the same browser flow joined public Free Roam. This confirms the local availability fault. There is no retrospective evidence about why the process stopped or the exact phone conditions. Windows Public profile was on with default inbound blocking and enabled inbound Node TCP and UDP allow rules. No firewall changes. No external reachability inference.
+
+The diff from f9f22a8 retained startup scripts, LAN detection, port, upgrade route, origin restrictions and code links. Shared entry validation still accepts Free Roam. Private Find Me adds a fifth option, matches, filtered views and limited rejoin. A refused socket precedes that parsing. The operational fix was starting the service. Reliability changes guard subsequent sessions.

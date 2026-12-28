@@ -1,3 +1,7 @@
+## Connectivity revision in progress
+
+Owner blocked before gameplay. No new ratings. Phase 3 and limited Find Me remain unaccepted.
+
 ## Phase 3 and limited Find Me | Local demonstration
 
 Implementation in local review. [Phase 3](reports/PIVOT_PHASE_3_REPORT.md) · [Find Me](reports/PIVOT_PHASE_4_1_FIND_ME_REPORT.md) · [physical instructions](MULTIPLAYER_PLAYTEST_GUIDE.md). Performance, physical competitive verification and owner acceptance remain open.
