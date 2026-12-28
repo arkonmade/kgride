@@ -108,6 +108,25 @@ export function navigation(
       c.arc(a, b, compact ? 9 : 6, 0, 7);
       c.fill();
     }
+    if (
+      import.meta.env.DEV &&
+      !room &&
+      new URLSearchParams(location.search).has("collisions")
+    ) {
+      for (let a = Math.floor(x) - 24; a <= x + 24; a += 2)
+        for (let b = Math.floor(z) - 24; b <= z + 24; b += 2) {
+          const reason = terrain.obstruction(a, b);
+          if (reason) {
+            c.fillStyle =
+              reason === "Restricted road"
+                ? "#ffc43d"
+                : reason === "Street loading"
+                  ? "#ac96ff"
+                  : "#ff5353";
+            c.fillRect(a - 1, b - 1, 2, 2);
+          }
+        }
+    }
     drill?.draw(c);
 
     c.restore();

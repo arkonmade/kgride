@@ -889,3 +889,10 @@ body[data-hunt] :is(#online, #reset, #restart) {
     height: 40px;
   }
 }
+
+#road-alert button {
+  position: static;
+  white-space: nowrap;
+  background: #c4fa69;
+  color: #102326;
+}

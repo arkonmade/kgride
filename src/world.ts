@@ -1,3 +1,4 @@
+import { segmentDistance2, footprint, closedRoad } from "./solids";
 import { Index, inside, source, west, north, east, south } from "./city";
 import { landmarks } from "./landmarks";
 import { finish } from "./materials";
@@ -70,19 +71,7 @@ export function world(
       Math.max(r[1], r[3]),
     );
   function restricted(x: number, z: number) {
-    for (const [a, b, c, d] of closed.near(x, z, 2)) {
-      const dx = c - a,
-        dz = d - b,
-        len = Math.hypot(dx, dz);
-      const along = ((x - a) * dx + (z - b) * dz) / len;
-      if (
-        along > Math.min(4, len * 0.15) &&
-        along < len - Math.min(4, len * 0.15) &&
-        Math.abs((x - a) * dz - (z - b) * dx) < 1.8 * len
-      )
-        return true;
-    }
-    return false;
+    return closed.near(x, z, 2).some((r) => closedRoad(x, z, r));
   }
   const places = new Index<MapData["places"][number]>();
   for (const p of data.places) places.add(p, p[0], p[1]);
@@ -381,30 +370,21 @@ export function world(
       ready: wanted.size > 0 && matched === wanted.size && !pending.size,
     };
   }
-  function blocked(x: number, z: number) {
-    if (
-      sites.blocked(x, z) ||
-      restricted(x, z) ||
-      !inside(x, z) ||
-      !loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level
-    )
-      return true;
+  function obstruction(x: number, z: number) {
+    if (!inside(x, z)) return "Map edge";
+    if (!loaded.get(Math.floor(x / 250) + "_" + Math.floor(z / 250))?.level)
+      return "Street loading";
+    if (restricted(x, z)) return "Restricted road";
+    if (sites.blocked(x, z)) return "Landmark";
     for (const { colliders } of indexes.values())
       for (const t of colliders.near(x, z, 1))
         if (t.level > 0) {
-          for (const [a, b, c, d] of t.walls) {
-            const dx = c - a,
-              dz = d - b,
-              f = T.MathUtils.clamp(
-                ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1),
-                0,
-                1,
-              );
-            if ((x - a - dx * f) ** 2 + (z - b - dz * f) ** 2 < 0.3 ** 2)
-              return true;
-          }
+          for (const [a, b, c, d] of t.walls)
+            if (segmentDistance2(x, z, a, b, c, d) < 0.09)
+              return "Wall or fence";
           for (const [a, b] of t.points)
-            if ((x - a) ** 2 + (z - b) ** 2 < 0.55 ** 2) return true;
+            if ((x - a) ** 2 + (z - b) ** 2 < 0.55 ** 2)
+              return "Tree or fixture";
           for (let k = 0; k < t.buildings.length; k++) {
             const bounds = t.bounds[k];
             if (
@@ -414,29 +394,13 @@ export function world(
               z > bounds[3]
             )
               continue;
-            const pts = t.buildings[k][0];
-            let inside = false;
-            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-              const [a, b] = pts[i],
-                [c, d] = pts[j];
-              const u = c - a,
-                v = d - b,
-                f = T.MathUtils.clamp(
-                  ((x - a) * u + (z - b) * v) / (u * u + v * v || 1),
-                  0,
-                  1,
-                );
-              if ((x - a - u * f) ** 2 + (z - b - v * f) ** 2 < 0.35 ** 2)
-                return true;
-              if (b > z != d > z && x < ((c - a) * (z - b)) / (d - b) + a)
-                inside = !inside;
-            }
-            if (inside) return true;
+            if (footprint(x, z, t.buildings[k][0])) return "Building";
           }
         }
-    return false;
   }
+  const blocked = (x: number, z: number) => !!obstruction(x, z);
   return {
+    obstruction,
     commit,
     material,
     height,

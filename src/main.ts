@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { roadFeedback } from "./roadFeedback";
 import { city } from "./city";
 import { activity } from "./activity";
 import { sound } from "./sound";
@@ -178,6 +179,7 @@ async function start() {
             view.reset();
           }
           cityLife.clear();
+          feedback.clear();
           x = a;
           z = b;
           speed = 0;
@@ -236,6 +238,7 @@ async function start() {
     }
   }
   function reset() {
+    feedback.clear();
     drill?.reset();
     cityLife.clear();
     [x, z, yaw] = startPose;
@@ -256,6 +259,25 @@ async function start() {
     height,
   );
   const view = cockpit(camera, bars, height);
+  const feedback = roadFeedback(
+    (a, b, h) => {
+      const probe = player.vehicle.probe || 0;
+      return (
+        !blocked(a, b) &&
+        !blocked(a - Math.sin(h) * probe, b - Math.cos(h) * probe) &&
+        !cityLife.occupied(a, b)
+      );
+    },
+    (a, b, h) => {
+      if (room || speed || tour.mode !== "riding") return;
+      x = a;
+      z = b;
+      yaw = h;
+      steering = lean = 0;
+      keys.clear();
+      view.reset();
+    },
+  );
   const tour = flight(
     camera,
     renderer.domElement,
@@ -440,6 +462,7 @@ async function start() {
       cityLife.audio,
       player.vehicle.audio === "engine",
     );
+    if (tour.mode !== "riding") feedback.hide();
     if (tour.mode !== "riding") player.idle(tour.mode, speed);
     if (tour.mode !== "pause") bars.visible = tour.mode === "riding";
     if (tour.mode === "riding") {
@@ -449,6 +472,7 @@ async function start() {
         speed = 0;
         keys.clear();
       }
+      let reason: string | undefined;
       const state =
         room?.competitive(dt, { x, z, yaw, distance }, held) ??
         advance(
@@ -457,17 +481,20 @@ async function start() {
           dt,
           held,
           height,
-          room
-            ? (a, b) =>
-                Math.hypot(a + 129.55, b - 22.365) > 184 ||
-                blocked(a, b) ||
-                (player.vehicle.id === "moto" && cityLife.occupied(a, b))
-            : player.vehicle.id === "moto"
-              ? (a, b) => blocked(a, b) || cityLife.occupied(a, b)
-              : blocked,
+          (a, b) => {
+            reason =
+              room && Math.hypot(a + 129.55, b - 22.365) > 184
+                ? "Room edge - turn back"
+                : terrain.obstruction(a, b);
+            return !!reason;
+          },
         );
       ({ x, z, yaw, speed, distance, steering, lean } = state);
-      if (cityLife.contact(x, z)) speed *= 0.55;
+      if (cityLife.contact(x, z)) {
+        speed *= 0.55;
+        reason ??= "Traffic - steer around";
+      }
+      feedback.update(x, z, yaw, speed, !room && !drill, reason);
       const { grade } = state;
       view.update(
         dt,

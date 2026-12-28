@@ -1,3 +1,9 @@
+import {
+  barrierSpans,
+  closedRoad,
+  footprint,
+  segmentDistance2,
+} from "../src/solids.ts";
 import { readFileSync } from "node:fs";
 import { advance } from "../src/handling.ts";
 import { vehicles } from "../src/vehicles.ts";
@@ -8,13 +14,13 @@ function register(poly, wall = false) {
   const xs = poly.map((p) => p[0]),
     zs = poly.map((p) => p[1]);
   for (
-    let i = Math.floor((Math.min(...xs) - 1) / 20);
-    i <= Math.floor((Math.max(...xs) + 1) / 20);
+    let i = Math.floor((Math.min(...xs) - 2) / 20);
+    i <= Math.floor((Math.max(...xs) + 2) / 20);
     i++
   )
     for (
-      let j = Math.floor((Math.min(...zs) - 1) / 20);
-      j <= Math.floor((Math.max(...zs) + 1) / 20);
+      let j = Math.floor((Math.min(...zs) - 2) / 20);
+      j <= Math.floor((Math.max(...zs) + 2) / 20);
       j++
     ) {
       const k = i * 1000 + j;
@@ -29,15 +35,36 @@ for (let i = -3; i <= 2; i++)
     );
     relief.set(i * 100 + j, tile.relief);
     for (const [poly] of tile.buildings) register(poly);
-    for (const [a, b, c, d] of tile.barriers || [])
+    for (const [a, b, c, d, kind] of barrierSpans(
+      tile.barriers || [],
+      tile.gates || [],
+    ))
+      if (kind !== "gate")
+        register(
+          [
+            [a, b],
+            [c, d],
+          ],
+          true,
+        );
+  }
+for (const list of Object.values(
+  JSON.parse(readFileSync("public/city/access.json")),
+))
+  for (const [a, b, c, d] of list)
+    if (
+      Math.min(a, c) < 752 &&
+      Math.max(a, c) > -752 &&
+      Math.min(b, d) < 752 &&
+      Math.max(b, d) > -752
+    )
       register(
         [
           [a, b],
           [c, d],
         ],
-        true,
+        "access",
       );
-  }
 export function height(x, z) {
   const i = Math.floor(x / 250),
     j = Math.floor(z / 250),
@@ -54,26 +81,22 @@ export function height(x, z) {
     100
   );
 }
-export function blocked(x, z) {
+export function blocked(x, z, sight = false) {
   if (Math.max(Math.abs(x), Math.abs(z)) >= R.half) return true;
   for (const { poly, wall } of cells.get(
     Math.floor(x / 20) * 1000 + Math.floor(z / 20),
   ) || []) {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [a, b] = poly[j],
-        [c, d] = poly[i],
-        u = c - a,
-        v = d - b;
-      const t = Math.min(
-        1,
-        Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)),
-      );
-      if ((x - a - u * t) ** 2 + (z - b - v * t) ** 2 < 0.09) return true;
-      if (!wall && b > z !== d > z && x < a + (u * (z - b)) / v)
-        inside = !inside;
+    if (!wall) {
+      if (footprint(x, z, poly)) return true;
+      continue;
     }
-    if (inside) return true;
+    const [[a, b], [c, d]] = poly;
+    if (
+      wall === "access"
+        ? !sight && closedRoad(x, z, [a, b, c, d])
+        : segmentDistance2(x, z, a, b, c, d) < 0.09
+    )
+      return true;
   }
   return false;
 }
@@ -89,7 +112,7 @@ export function contact(a, b) {
     const f = i / steps,
       x = a.x + dx * f,
       z = a.z + dz * f;
-    if (blocked(x, z) || height(x, z) > y + dy * f) return Infinity;
+    if (blocked(x, z, true) || height(x, z) > y + dy * f) return Infinity;
   }
   return Math.hypot(d, dy);
 }

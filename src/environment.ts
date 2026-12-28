@@ -1,3 +1,4 @@
+import { roadTree } from "./solids";
 import { plant, palms } from "./vegetation";
 import * as T from "three";
 import type { MapData } from "./world";
@@ -21,32 +22,9 @@ export function environment(
   const accents: [number, number][] = [];
   const points = data.trees
     .filter(([x, z]) => owns(x, z))
-    .map(([x, z]): [number, number] => {
-      // Retain source coordinates in the manifest. Resolve contradictory tree and carriageway tags only in expanded regions.
-      if (z >= -1500 && x < 2000 && x >= -1250) return [x, z];
-      let closest = Infinity,
-        placed: [number, number] = [x, z];
-      for (const [a, b, c, d, width] of data.roads) {
-        if (width < 4) continue;
-        const u = c - a,
-          v = d - b,
-          L = Math.hypot(u, v);
-        if (!L) continue;
-        const t = T.MathUtils.clamp(
-          ((x - a) * u + (z - b) * v) / (L * L),
-          0,
-          1,
-        );
-        const h = x - a - t * u,
-          k = z - b - t * v,
-          dist = Math.hypot(h, k);
-        if (dist >= closest || dist > width * 0.5) continue;
-        closest = dist;
-        const offset =
-          ((width * 0.5 + 2.35) * (u * k - v * h >= 0 ? 1 : -1)) / L;
-        placed = [a + t * u - v * offset, b + t * v + u * offset];
-      }
-      return placed;
+    .flatMap(([x, z]) => {
+      const p = roadTree(x, z, data.roads);
+      return p ? [p] : [];
     });
   for (const [x, z, X, Z, w, name] of data.roads) {
     const len = Math.hypot(X - x, Z - z),

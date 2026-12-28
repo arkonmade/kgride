@@ -1,3 +1,4 @@
+import { barrierSpans } from "./solids";
 import type { Batch, Building } from "./architecture";
 import type { Road } from "./roads";
 type Point = [number, number];
@@ -149,21 +150,8 @@ export function frontage(
     if ((mapped || kind.startsWith("pilot")) && !gate)
       walls.push([x, z, X, Z, kind]);
   }
-  for (const [x, z, X, Z, kind] of barriers) {
-    const n = Math.ceil(Math.hypot(X - x, Z - z) / 2);
-    for (let j = 0; j < n; j++) {
-      const a = x + ((X - x) * j) / n,
-        b = z + ((Z - z) * j) / n;
-      span(
-        a,
-        b,
-        a + (X - x) / n,
-        b + (Z - z) / n,
-        gates.some(([u, v]) => Math.hypot(u - a, v - b) < 1.7) ? "gate" : kind,
-        true,
-      );
-    }
-  }
+  for (const [a, b, c, d, kind] of barrierSpans(barriers, gates))
+    if (kind !== "gate") span(a, b, c, d, kind, true);
   // Only nearby footprints can affect the 36 m frontage test or its garden.
   const boxes = buildings.map(([pts]) => {
     const xs = pts.map((p) => p[0]),
