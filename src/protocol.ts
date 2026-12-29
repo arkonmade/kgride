@@ -40,6 +40,7 @@ export type Member = {
   gate?: number;
 };
 export type View = {
+  saveError?: boolean;
   mode: Mode;
   race?: {
     a: number;

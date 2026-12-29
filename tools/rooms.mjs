@@ -1,4 +1,7 @@
 import { map as raceMap } from "./courses.mjs";
+import { profiles } from "./profiles.mjs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { Match } from "./match.mjs";
 import { build, preview } from "vite";
 import { WebSocket, WebSocketServer } from "ws";
@@ -56,12 +59,14 @@ for (const address of addresses) {
 }
 const output = port === 4183 ? { build: { outDir: "data/review-dist" } } : {};
 if (process.argv.includes("--build")) await build(output);
+const accounts = profiles(join(homedir(), ".kgride-" + port + ".sqlite"), port);
 const app = await preview({
   ...output,
   plugins: [
     {
       name: "room-health",
       configurePreviewServer(server) {
+        server.middlewares.use(accounts.api);
         server.middlewares.use((req, res, next) => {
           if (req.url !== "/health") return next();
           res.writeHead(200, {
@@ -134,7 +139,13 @@ const token = () => randomBytes(9).toString("hex").toUpperCase();
 let bytes = 0,
   messages = 0,
   serial = 0;
-wss.on("connection", (ws) => {
+wss.on("connection", (ws, req) => {
+  const identity = () =>
+    ["127.0.0.1:" + port, "localhost:" + port].includes(req.headers.host) &&
+    req.headers.origin === "http://" + req.headers.host
+      ? accounts.identify(req)
+      : undefined;
+
   let room,
     key,
     id,
@@ -203,6 +214,11 @@ wss.on("connection", (ws) => {
       let resume;
       if (room.game) {
         const g = room.game;
+        const playerId = identity();
+        const prior =
+          invite && m[4] ? g.players.find((q) => q.token === m[4]) : undefined;
+        if (prior && prior.playerId !== playerId)
+          return ws.close(1008, "Profile changed");
         const p = g.connect(
           ws,
           ++serial,
@@ -212,6 +228,8 @@ wss.on("connection", (ws) => {
           now,
         );
         if (!p) return ws.close(1008, "Match locked or session expired");
+        p.playerId = playerId;
+        p.identity = identity;
         id = p.id;
         resume = p.token;
         spawn = [p.pose.x, p.pose.z, p.pose.yaw];
@@ -252,6 +270,7 @@ wss.on("connection", (ws) => {
         delete room.game;
         return;
       }
+      if (g.saveError && m[0] !== "leave") return;
       if (!g.act(p, m, now)) return;
       if (!p.ws) ws.close();
       return;
@@ -306,6 +325,17 @@ setInterval(() => {
       const now = performance.now(),
         g = room.game;
       g.tick(now);
+      if (g.phase === "Results" && g.persisted !== g.round) {
+        try {
+          for (const p of g.players)
+            if (p.playerId && p.identity() === p.playerId)
+              accounts.record(p.playerId, g, p);
+          g.persisted = g.round;
+          g.saveError = false;
+        } catch {
+          g.saveError = true;
+        }
+      }
       if (!g.players.length) rooms.delete(key);
       for (const p of g.players)
         if (p.ws?.readyState === 1 && p.ws.bufferedAmount < 4096) {

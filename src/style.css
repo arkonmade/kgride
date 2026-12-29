@@ -896,3 +896,11 @@ body[data-hunt] :is(#online, #reset, #restart) {
   background: #c4fa69;
   color: #102326;
 }
+
+.goldTrim #hud, .goldTrim #flight {box-shadow:inset 0 0 0 2px #f9c65c}
+#profile #closeProfile {float:right}
+#profile article {clear:both}
+#profile button {margin:6px 6px 6px 0}
+#profile h3 {border-top:1px solid #365453;padding-top:14px}
+#profile article strong,#profile [role=status] {color:#c4fa69}
+#profile input {margin-bottom:6px}

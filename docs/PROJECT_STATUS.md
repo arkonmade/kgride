@@ -1,3 +1,9 @@
+## Profiles and results | Local verification
+
+Competitive checkpoint 9afef63. SQLite profile lifecycle, friend requests, recovery and ledger tests passed. A browser saved a 16.37 s trial with 100 XP and 65 coins. Production accounts, internet operation and release remain unqualified.
+
+---
+
 ## Local competitive modes
 
 Road switch guard afde15f. Fixed and free races finished via live sockets, browser time trial completed, chase and circuit rule tests passed. Profile and progression work underway. Release gates open.

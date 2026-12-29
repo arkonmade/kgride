@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { profilePanel } from "./profile";
 import { roadFeedback } from "./roadFeedback";
 import { city } from "./city";
 import { activity } from "./activity";
@@ -403,6 +404,7 @@ async function start() {
     el("flight").querySelector("h1")!.after(links);
     el("land").textContent = "Play Solo";
     links.prepend(el("land"));
+    profilePanel(links);
   }
   const map = navigation(data, terrain, tour, drill, room);
   const mix = sound();

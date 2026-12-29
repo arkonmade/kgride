@@ -81,6 +81,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         v.host,
         v.round,
         v.mode,
+        v.saveError,
         v.race,
       ]);
       if (signature === sig) return;
@@ -131,6 +132,8 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
               ? "Invite a friend."
               : "Ready up to start.");
       }
+      if (v.saveError)
+        button("brief").textContent = "Results pending. Retrying local save...";
       panel.querySelector("#participants")!.replaceChildren(
         ...v.members.map((m) => {
           const row = document.createElement("div");

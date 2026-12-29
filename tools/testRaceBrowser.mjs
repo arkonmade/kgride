@@ -16,11 +16,34 @@ try {
   );
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(30000);
-  await p.goto("http://127.0.0.1:4183/?meet=private");
+  const base = "http://127.0.0.1:4183/";
+  await p.goto(base);
+  await p.getByText("My profile", { exact: true }).click();
+  await p.getByText("Start guest profile").click();
+  await p.getByText("Keep this guest profile").waitFor();
+  await p.goto(base + "?meet=private");
   await p.selectOption("#modeChoice", "trial");
   await p.click("#connect");
   await p.waitForSelector("#round[open]");
   await p.screenshot({ path: "data/trial-lobby.png" });
+  const canvas = p.locator("#round canvas");
+  const box = await canvas.boundingBox();
+  async function choose(x, z) {
+    await canvas.click({
+      position: {
+        x: ((x + 500) * box.width) / 1000,
+        y: ((z + 500) * box.height) / 1000,
+      },
+    });
+  }
+  await choose(-73, 159);
+  await choose(-130, 22);
+  await p.waitForTimeout(500);
+  assert.equal(state.race.a, 326);
+  await choose(-130, 22);
+  await choose(-73, 159);
+  await p.waitForTimeout(500);
+  assert.equal(state.race.a, 295);
   await p.click("#ready");
   await p.click("#begin");
   await p.waitForSelector("#hunt:visible");
@@ -51,6 +74,10 @@ try {
   await p.screenshot({ path: "data/trial-end.png" });
   assert.equal(state.phase, "Results");
   assert.equal(state.members[0].points, 100);
+  await p.goto(base);
+  await p.getByText(/Level 1.*Guest/).click();
+  await p.getByText(/100 XP.*65 coins/).waitFor();
+  await p.screenshot({ path: "data/trial-profile.png" });
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

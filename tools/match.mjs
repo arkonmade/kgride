@@ -337,6 +337,7 @@ export class Match {
       metres: this.phase === "Results" ? Math.floor(q.pose.distance) : 0,
     }));
     return {
+      saveError: this.saveError,
       mode: this.mode,
       race: this.track
         ? {
