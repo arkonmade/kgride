@@ -140,6 +140,29 @@ export function meet(
     mode.onchange = () => {
       el("traffic").parentElement!.hidden = mode.value !== "free";
     };
+  if (mode && query.get("event") === "trial") {
+    mode.value = "trial";
+    mode.dispatchEvent(new Event("change"));
+  }
+  if (mode) {
+    const help = document.createElement("p");
+    help.className = "modeHelp";
+    mode.parentElement!.after(help);
+    const descriptions: Record<string, string> = {
+      free: "Explore together with no timer.",
+      trial: "Solo. Choose a route on the map and beat your best time.",
+      chase: "Two or more. Catch the runner after an eight-second head start.",
+      fixed: "Two or more. Follow the green checkpoints in order.",
+      open: "Two or more. Pick your own path to the finish.",
+      circuit: "Two or more. Complete two laps of a connected loop.",
+      find: "Two or more. Hide, follow clues or catch the hider.",
+    };
+    const refresh = () => {
+      help.textContent = descriptions[mode.value];
+    };
+    mode.addEventListener("change", refresh);
+    refresh();
+  }
   const game = matchUI(
     (s) => {
       if (socket?.readyState === 1 && socket.bufferedAmount < 2048)

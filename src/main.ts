@@ -404,6 +404,11 @@ async function start() {
     el("flight").querySelector("h1")!.after(links);
     el("land").textContent = "Play Solo";
     links.prepend(el("land"));
+    const trial = document.createElement("a");
+    trial.href = "/?meet=private&event=trial";
+    trial.textContent = "Time trial";
+    trial.id = "quickTrial";
+    links.append(trial);
     profilePanel(links);
   }
   const map = navigation(data, terrain, tour, drill, room);

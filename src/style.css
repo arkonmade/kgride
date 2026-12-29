@@ -904,3 +904,19 @@ body[data-hunt] :is(#online, #reset, #restart) {
 #profile h3 {border-top:1px solid #365453;padding-top:14px}
 #profile article strong,#profile [role=status] {color:#c4fa69}
 #profile input {margin-bottom:6px}
+
+#entry #quickTrial { background:#fbbe62;color:#12292f }
+#profile textarea { width:100%;box-sizing:border-box;min-height:92px;padding:12px;border-radius:9px;margin:8px 0;color:white;background:#14292e;font:inherit }
+#profile details {margin:12px 0;border-block:1px solid #3e6260}
+#profile summary {padding:12px 0;cursor:pointer;color:#93e3db}
+#profile code {display:block;padding:12px 6px;user-select:all}
+#profile input, #profile textarea {user-select:text}
+.modeHelp {color:#b5dad5;line-height:1.4}
+#round #actions button,#profile button {min-height:42px}
+@media(max-width:540px){
+ #flight.compact #entry{grid-template-columns:1fr 1fr}
+ #flight.compact #entry #land{grid-column:1/-1}
+ #flight.compact #entry a{display:grid}
+ #flight.compact #entry a,#flight.compact #entry button{font-size:12px;padding:8px;min-height:39px;box-sizing:border-box}
+ #flight.compact{max-height:68dvh;overflow:auto}
+}

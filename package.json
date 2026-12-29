@@ -7,6 +7,8 @@
     "dev": "vite",
     "start": "node tools/rooms.mjs --build --lan",
     "rooms": "node tools/rooms.mjs",
+    "review": "tsc --noEmit && node tools/rooms.mjs --review --build",
+    "package:review": "tsc --noEmit && vite build --outDir data/review-dist && py tools/packageReview.py",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {

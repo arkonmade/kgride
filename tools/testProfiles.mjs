@@ -16,11 +16,26 @@ const port = server.address().port,
 db = profiles(file, port);
 function client() {
   let cookie = "";
-  return async (action, name, password, recovery, source = origin) => {
+  return async (
+    action,
+    name,
+    password,
+    recovery,
+    source = origin,
+    details,
+    category,
+  ) => {
     const r = await fetch(origin + "/api/profile", {
       method: "POST",
       headers: { "Content-Type": "application/json", origin: source, cookie },
-      body: JSON.stringify({ action, name, password, recovery }),
+      body: JSON.stringify({
+        action,
+        name,
+        password,
+        recovery,
+        details,
+        category,
+      }),
     });
     if (r.headers.has("set-cookie"))
       cookie = r.headers.get("set-cookie").split(";")[0];
@@ -52,6 +67,17 @@ try {
   assert(!db.record(id, g, p));
   const u = await a("register", "Alpha", pass);
   assert.equal(u.coins, 65);
+  const report = await a(
+    "report",
+    null,
+    null,
+    null,
+    origin,
+    "Reproduce on a steep hill",
+    "Bug",
+  );
+  assert.equal(report.tickets[0].state, "Open");
+  assert(!JSON.stringify(report).includes("steep hill"));
   assert.equal(u.leaders[0].ms, 16600);
   assert((await a("trim")).error);
   await b("guest");

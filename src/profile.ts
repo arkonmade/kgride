@@ -6,6 +6,7 @@ type Profile = {
   coins: number;
   recovery?: string;
   error?: string;
+  tickets: { id: number; category: string; state: string }[];
   runs: { mode: string; ms: number; vehicle: string; points: number }[];
   badges: string[];
   friends: { name: string; status: string }[];
@@ -60,6 +61,8 @@ export function profilePanel(links: HTMLElement) {
     name?: string,
     password?: string,
     recovery?: string,
+    details?: string,
+    category?: string,
   ) {
     if (busy) return;
     busy = true;
@@ -68,7 +71,14 @@ export function profilePanel(links: HTMLElement) {
       const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, name, password, recovery }),
+        body: JSON.stringify({
+          action,
+          name,
+          password,
+          recovery,
+          details,
+          category,
+        }),
       });
       const p: Profile = await res.json();
       if (p.error) {
@@ -76,6 +86,9 @@ export function profilePanel(links: HTMLElement) {
         return;
       }
       status.textContent = "";
+      launch.textContent = p.id
+        ? "Level " + p.level + " / " + (p.name || "Guest")
+        : "My profile";
       article.replaceChildren();
       document.body.classList.toggle(
         "goldTrim",
@@ -96,6 +109,41 @@ export function profilePanel(links: HTMLElement) {
         button("Start guest profile", () => request("guest"));
       } else {
         line(p.name || "Guest " + p.id, "h2");
+        const support = document.createElement("details");
+        const title = document.createElement("summary");
+        title.textContent = "Help and reports";
+        support.append(title);
+        const guide = document.createElement("p");
+        guide.textContent =
+          "Stuck? Use Reset or reverse. Room offline? Check /health. Reports stay on this host. Omit passwords, room codes and personal details.";
+        const kind = document.createElement("select");
+        kind.setAttribute("aria-label", "Report type");
+        for (const option of ["Feedback", "Bug", "Player", "Support"])
+          kind.add(new Option(option));
+        const text = document.createElement("textarea");
+        text.maxLength = 600;
+        text.placeholder = "Describe the issue and steps to reproduce";
+        text.setAttribute("aria-label", "Report details");
+        const send = document.createElement("button");
+        send.textContent = "Submit report";
+        send.onclick = () =>
+          request(
+            "report",
+            undefined,
+            undefined,
+            undefined,
+            text.value,
+            kind.value,
+          );
+        support.append(guide, kind, text, send);
+        support.open = action === "report";
+        for (const ticket of p.tickets) {
+          const row = document.createElement("p");
+          row.textContent =
+            "#" + ticket.id + " / " + ticket.category + " / " + ticket.state;
+          support.append(row);
+        }
+        article.append(support);
         line(
           "Level " + p.level + " · " + p.xp + " XP · " + p.coins + " coins",
           "strong",

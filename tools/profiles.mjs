@@ -26,8 +26,16 @@ CREATE INDEX score ON result(mode,course,vehicle,ms);
 CREATE INDEX awards ON ledger(player,created);
 PRAGMA user_version=1;
 COMMIT;`);
+  if (db.prepare("PRAGMA user_version").get().user_version === 1)
+    db.exec(`
+  BEGIN;
+  CREATE TABLE ticket(id INTEGER PRIMARY KEY AUTOINCREMENT,player INTEGER REFERENCES player ON DELETE CASCADE,category TEXT,details TEXT,state TEXT DEFAULT 'Open',created INTEGER);
+  CREATE INDEX inbox ON ticket(player,created);
+  CREATE TABLE review(id INTEGER PRIMARY KEY,ticket INTEGER REFERENCES ticket ON DELETE CASCADE,state TEXT,created INTEGER);
+  PRAGMA user_version=2;
+  COMMIT;`);
   requireValue(
-    db.prepare("PRAGMA user_version").get().user_version === 1,
+    db.prepare("PRAGMA user_version").get().user_version === 2,
     "Unsupported database version",
   );
   const run = (sql, ...p) => db.prepare(sql).run(...p);
@@ -96,6 +104,10 @@ COMMIT;`);
         "SELECT DISTINCT kind FROM ledger WHERE player=? AND kind IN ('First finish','Daily ride','Weekly five','Gold trim')",
         id,
       ).map((x) => x.kind),
+      tickets: all(
+        "SELECT id,category,state FROM ticket WHERE player=? ORDER BY id DESC LIMIT 10",
+        id,
+      ),
       runs: all(
         "SELECT mode,ms,metres,points,vehicle FROM result WHERE player=? ORDER BY created DESC LIMIT 6",
         id,
@@ -198,7 +210,8 @@ COMMIT;`);
         buf += chunk;
         requireValue(buf.length <= 2048);
       }
-      const { action, name, password, recovery } = JSON.parse(buf);
+      const { action, name, password, recovery, details, category } =
+        JSON.parse(buf);
       let id = identify(req),
         key;
       if (["register", "login", "recover", "delete"].includes(action)) {
@@ -278,6 +291,30 @@ COMMIT;`);
       } else if (action === "logout") {
         id = undefined;
         login(req, res, id);
+      } else if (action === "report") {
+        requireValue(
+          id &&
+            ["Feedback", "Player", "Bug", "Support"].includes(category) &&
+            typeof details === "string" &&
+            details.trim().length >= 8 &&
+            details.length <= 600,
+          "Enter 8 to 600 characters",
+        );
+        requireValue(
+          one(
+            "SELECT count(*) n FROM ticket WHERE player=? AND created>?",
+            id,
+            Date.now() - 3600000,
+          ).n < 5,
+          "Limit of five reports per hour",
+        );
+        run(
+          "INSERT INTO ticket(player,category,details,created) VALUES(?,?,?,?)",
+          id,
+          category,
+          details.trim(),
+          Date.now(),
+        );
       } else if (action === "trim") {
         requireValue(id);
         transaction(() => {
