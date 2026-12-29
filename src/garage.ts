@@ -68,7 +68,7 @@ export function garage(
     renderer.setSize(size.x, size.y);
   }
   let id: keyof typeof vehicles = "cycle",
-    third = false,
+    third = true,
     smoothYaw = 0,
     ground = 0,
     arm = 0;
@@ -77,7 +77,8 @@ export function garage(
     choose = document.createElement("button"),
     swap = document.createElement("button");
   toggle.id = "perspective";
-  toggle.textContent = "Chase · C";
+  toggle.textContent = "Cockpit · C";
+  toggle.setAttribute("aria-pressed", "true");
   document.body.append(toggle);
   get("land").before(choose);
   get("restart").before(swap);
@@ -167,6 +168,7 @@ export function garage(
       speed: number,
       dt: number,
     ) {
+      if (third && !models) prepare();
       if (!models) return false;
       models.car.root.visible =
         models.cycle.root.visible =
@@ -190,7 +192,7 @@ export function garage(
         ranges[1].valueAsNumber +
         Math.min(0.55, speed * 0.03) +
         0.16 * Math.abs(lean) +
-        (camera.aspect < 0.8 ? 1 : 0);
+        (camera.aspect < 0.8 ? 2 : 0);
       let safe = desired;
       for (let i = 0.35; i < desired + 0.25; i += 0.25) {
         const u = x + dx * i,
@@ -231,7 +233,7 @@ export function garage(
       const ahead = Math.min(arm * 0.32, 0.45 + speed * 0.055);
       camera.lookAt(
         x - dx * ahead - dz * lean * 0.43,
-        ground + 0.97 + Math.sin(pitch) * ahead,
+        ground + (camera.aspect < 0.8 ? 0.58 : 0.97) + Math.sin(pitch) * ahead,
         z - dz * ahead + dx * lean * 0.43,
       );
       return true;

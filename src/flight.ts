@@ -1,4 +1,5 @@
 import { alternateStart, landingIssue } from "./landing";
+import { meetingPoint } from "./protocol";
 import { carContact } from "./handling";
 import { inside, clamp } from "./city";
 import * as T from "three";
@@ -49,11 +50,11 @@ export function flight(
   }
   let pending = false;
   let mode = "overview",
-    target: Pose = data.spawn,
+    target: Pose = mode === "overview" ? meetingPoint() : data.spawn,
     angle = 0,
     altitude = 205,
     elapsed = 0,
-    street = "KG 2 Avenue";
+    street = "BK Arena";
   const pin = new T.Mesh(
     new T.ConeGeometry(3, 9, 16),
     new T.MeshBasicMaterial({ color: 0xc4fa69, depthTest: false }),

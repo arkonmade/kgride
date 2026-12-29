@@ -96,7 +96,9 @@ try {
     await p.waitForFunction(
       () => parseFloat(document.querySelector("#stats").textContent) === 0,
     );
-    assert.match(await p.locator("#street").innerText(), /KG 2 Avenue/);
+    assert.equal(await p.locator("#street").innerText(), "Remera");
+    assert.match(await p.locator("#place").innerText(), /BK Arena/);
+    assert.equal(await p.getAttribute("#perspective", "aria-pressed"), "true");
     assert.deepEqual(errors, []);
     await p.close();
   }

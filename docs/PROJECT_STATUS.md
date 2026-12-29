@@ -1,3 +1,9 @@
+## Verified locally | Room access and welcome
+
+[Development record](reports/KGRIDE_ROOM_AND_WELCOME.md). Free Roam now follows city bounds. Bicycle and third-person defaults, BK Arena meeting road and refreshed opening controls passed local Edge checks on port 4183. Physical LAN validation remains open. RC1 remains on hold.
+
+---
+
 ## Current state | Local review only
 
 Clearance afde15f, competitive modes 9afef63, local profiles and progression cb71c28, UI, support and review package 8f6c7c0. Eight packages touched. RC1 remains on hold. [Latest assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_02.md) and [setup](LOCAL_REVIEW.md). Next priority is durable result persistence and recovery across crashes before hosted qualification.

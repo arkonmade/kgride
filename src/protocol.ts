@@ -1,6 +1,12 @@
 export const roomPort = 4182,
   roomPath = "/meet",
   protocolVersion = 3;
+// Eight positions along the mapped southern access road at BK Arena.
+export function meetingPoint(slot = 0): [number, number, number] {
+  const yaw = Math.atan2(-40.45, 5.44);
+  const offset = 3 + slot * 4.85;
+  return [3510.7 - Math.sin(yaw) * offset, -94.31 - Math.cos(yaw) * offset, yaw];
+}
 export type Bike = "cycle" | "moto" | "car";
 export type Snapshot = [
   number,

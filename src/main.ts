@@ -19,6 +19,7 @@ import { configureFiltering, finish } from "./materials";
 import * as T from "three";
 import { world, type MapData } from "./world";
 import "./style.css";
+import { welcome } from "./welcome";
 const el = (id: string) => document.getElementById(id)!;
 async function start() {
   async function load(): Promise<MapData> {
@@ -412,11 +413,12 @@ async function start() {
     profilePanel(links);
   }
   const map = navigation(data, terrain, tour, drill, room);
+  welcome();
   const mix = sound();
   const monitor = diagnostics(renderer, status, cityLife.stats);
   function updateLocation() {
     let best = Infinity,
-      street = "Kimihurura";
+      street = "";
     for (const [a, b, c, d, , name] of data.roads) {
       if (!name) continue;
       const u = c - a,
@@ -432,7 +434,6 @@ async function start() {
         street = name;
       }
     }
-    el("street").textContent = street;
     el("district").textContent =
       x >= 3000
         ? "Remera"
@@ -452,6 +453,7 @@ async function start() {
         label = name + " · " + Math.round(d) + " m";
       }
     }
+    el("street").textContent = street || el("district").textContent;
     el("place").textContent = label;
   }
   // Prepare both static material variants against the live lights without
@@ -513,10 +515,7 @@ async function start() {
           held,
           height,
           (a, b) => {
-            reason =
-              room && Math.hypot(a + 129.55, b - 22.365) > 184
-                ? "Room edge - turn back"
-                : terrain.obstruction(a, b);
+            reason = terrain.obstruction(a, b);
             return !!reason;
           },
         );

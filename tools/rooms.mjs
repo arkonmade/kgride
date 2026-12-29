@@ -1,3 +1,5 @@
+import { inside } from "../src/city.ts";
+import { meetingPoint } from "../src/protocol.ts";
 import { map as raceMap } from "./courses.mjs";
 import { profiles } from "./profiles.mjs";
 import { homedir } from "node:os";
@@ -129,8 +131,9 @@ for (const t of [10, 14, 18, 22, 26, 30, 34, 38])
       sign > 0 ? angle : angle - Math.PI,
     ]);
   }
+const meeting = Array.from({ length: rules.limit }, (_, i) => meetingPoint(i));
 function available(room) {
-  return spawns.find(([x, z]) =>
+  return meeting.find(([x, z]) =>
     [...room.values()].every((p) => Math.hypot(p[3] - x, p[4] - z) > 3),
   );
 }
@@ -263,7 +266,7 @@ wss.on("connection", (ws, req) => {
       if (m.length === 1 && m[0] === "free" && p.id === g.host && !g.live) {
         for (const q of g.players)
           if (q.ws) {
-            const at = spawns[g.players.indexOf(q)];
+            const at = meeting[g.players.indexOf(q)];
             room.set(q.ws, [q.id, q.name, q.bike, ...at, 0, 0]);
             q.ws.send(JSON.stringify({ free: at, bike: q.bike }));
           }
@@ -302,7 +305,7 @@ wss.on("connection", (ws, req) => {
       Math.abs(yaw) > 10000 ||
       Math.abs(steering) > 1 ||
       Math.abs(lean) > 1.3 ||
-      Math.hypot(x + 129.55, z - 22.365) > 185
+      !inside(x, z)
     )
       return reject();
     const delta = Math.hypot(x - prev[3], z - prev[4]);

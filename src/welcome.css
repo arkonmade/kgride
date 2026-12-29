@@ -1,0 +1,147 @@
+#flight,
+dialog.social,
+#garage {
+  color-scheme: dark;
+  color: #f4fbf7;
+  background:
+    radial-gradient(
+      260px circle at var(--sx, 85%) var(--sy, 0%),
+      #3bcdb926,
+      transparent
+    ),
+    linear-gradient(152deg, #122f33fa, #081b20fa);
+  border: 1px solid #9be6dc42;
+  box-shadow: 0 18px 48px #021c2355;
+  scrollbar-width: thin;
+  scrollbar-color: #526e6e transparent;
+}
+#flight h1,
+#meet h2 {
+  translate: var(--dx, 0) var(--dy, 0);
+  letter-spacing: -0.04em;
+}
+#flight .placeCount {
+  float: right;
+  letter-spacing: 0;
+  color: #c5dedc;
+  font-variant-numeric: tabular-nums;
+}
+#flight #entry {
+  gap: 7px;
+  margin-block: 14px;
+}
+#flight #entry :is(button, a) {
+  margin: 0;
+  border-radius: 12px;
+  place-items: center;
+  min-height: 42px;
+  box-sizing: border-box;
+  font: 650 13px system-ui;
+}
+#flight #entry #land {
+  background: #c4fa69;
+  color: #112426;
+}
+#flight #land:disabled {
+  opacity: 0.55;
+}
+#flight #progress {
+  color: #c4fa69;
+  font-weight: 600;
+}
+#flight #ideas button,
+#flight #flightTools button {
+  background: #d3fcff10;
+  border: 1px solid #e7ffff21;
+  color: #e3f2ef;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+#flight #flightTools {
+  display: flex;
+  gap: 4px;
+}
+#flight #flightTools button {
+  flex: 1;
+  font-size: 17px;
+}
+#flight #query,
+dialog.social :is(input:not([type="checkbox"]), textarea, select) {
+  box-sizing: border-box;
+  background-color: #0a2025;
+  color: #effffa;
+  border: 1px solid #779e9d80;
+  border-radius: 12px;
+  padding: 12px;
+  font: 500 15px system-ui;
+}
+dialog.social :is(textarea, select) {
+  width: 100%;
+}
+dialog.social select[id],
+#menu select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 35px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #c4fa69 50%),
+    linear-gradient(135deg, #c4fa69 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 14px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+dialog.social select[id]:is(:focus, :open),
+#menu select:focus {
+  border-radius: 18px 18px 6px 6px;
+  border-color: #a4e2cd;
+}
+dialog.social select[id]:open {
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 20px) 50%;
+}
+dialog.social :is(summary, input[type="checkbox"]) {
+  cursor: pointer;
+  accent-color: #c4fa69;
+}
+#meet #connect {
+  background: #c4fa69;
+  color: #102326;
+}
+:is(#flight, dialog.social, #garage) :is(button, a, select) {
+  transition:
+    translate 0.16s,
+    filter 0.16s,
+    border-radius 0.2s,
+    background-position 0.2s;
+}
+:is(#flight, dialog.social, #garage) :is(button:enabled, a, select):hover {
+  filter: brightness(1.15);
+}
+body:has(#reduce:checked) :is(#flight, dialog.social, #garage) * {
+  transition: none;
+}
+body[data-mode="descent"] #flight #entry {
+  display: none;
+}
+@media (max-width: 760px) {
+  #flight #entry {
+    margin-block: 8px;
+  }
+  #flight #entry :is(button, a) {
+    font-size: 12px;
+    min-height: 39px;
+    padding: 7px;
+  }
+  #flight #flightTools {
+    margin-block: 4px;
+  }
+}
+@media (forced-colors: active) {
+  dialog.social select,
+  #menu select {
+    appearance: auto;
+  }
+}

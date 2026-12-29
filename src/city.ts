@@ -1,4 +1,4 @@
-import city from "./city.json";
+import city from "./city.json" with { type: "json" };
 export { city };
 if (city.version !== 1) throw Error("Unsupported world version");
 const boxes = city.regions.map((r) => r.box);

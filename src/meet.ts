@@ -1,4 +1,5 @@
 import {
+  meetingPoint,
   modes,
   roomPort as defaultPort,
   roomPath,
@@ -23,7 +24,7 @@ export function meet(
   const kind = location.hash ? "join" : query.get("meet") || "private";
   const joining = kind === "join",
     online = kind === "online";
-  panel.innerHTML = `<form><small>KGRIDE / KG 2 AVENUE</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
+  panel.innerHTML = `<form><small>KGRIDE / KIGALI</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
  <label>Nickname<input id="alias" required maxlength="14" value="Rider"></label>
  <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option><option value="car">Hatchback</option></select></label>
  ${
@@ -149,7 +150,7 @@ export function meet(
     help.className = "modeHelp";
     mode.parentElement!.after(help);
     const descriptions: Record<string, string> = {
-      free: "Explore together with no timer.",
+      free: "Start at BK Arena and explore Kigali together.",
       trial: "Solo. Choose a route on the map and beat your best time.",
       chase: "Two or more. Catch the runner after an eight-second head start.",
       fixed: "Two or more. Follow the green checkpoints in order.",
@@ -476,8 +477,9 @@ export function meet(
     draw(c: CanvasRenderingContext2D, X: number, Z: number) {
       if (resume) game.draw(c, X, Z);
       else {
-        const hx = -129.55 - X,
-          hz = 22.365 - Z,
+        const [homeX, homeZ] = meetingPoint();
+        const hx = homeX - X,
+          hz = homeZ - Z,
           k = Math.min(1, 142 / Math.hypot(hx, hz));
         c.fillStyle = "#57dfdc";
         c.fillRect(171 + hx * k, 171 + hz * k, 18, 18);
