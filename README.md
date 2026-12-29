@@ -1,3 +1,9 @@
+## KGRide local review
+
+Run `npm run review` from the installed project and visit [port 4183](http://127.0.0.1:4183/). Use **My profile** to start saving progress. This protocol 3 review uses a separate database from port 4182. [ZIP and operator guide](docs/LOCAL_REVIEW.md) · [Current assessment](docs/reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_02.md). Earlier startup and protocol notes below are historical.
+
+---
+
 ## Driving the hatchback
 
 With Node 26 on this Windows checkout, run `npm ci` for a fresh install, then `npm start`. Open [KGRide](http://127.0.0.1:4182/). Choose **Change ride → Hatchback**, choose a clear road and land. Accelerate with W or Up, brake with S or Down, steer with A/D or Left/Right and use C to switch cameras. From a stop, hold W and S together to reverse, or hold Gas and Brake on touch. Release both to stop reversing. In a narrow spot use Back up in solo or Reset. Protocol 2 requires refreshed clients. Use only the printed private address on trusted Wi-Fi.

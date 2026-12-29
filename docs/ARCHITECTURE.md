@@ -1,3 +1,9 @@
+## Protocol 3 | Race and player services
+
+Match manages shared room roles, countdown, reconnect grace and outcome transitions. courses.mjs constructs a graph of cleared road segments and orders gates. All race advancement uses server movement. Profiles receive only eligible completion aggregates. SQLite and the operator boundary are described in [local review](LOCAL_REVIEW.md). The review port is 4183.
+
+---
+
 ## Package A continuation
 
 Browser and server share the vehicle registry and handling primitives. Hatchback movement tests a rotated perimeter and centre on translation and a candidate orientation before turning. The caller supplies indexed geometry tests. Reverse requires both inputs at rest and uses the same probes at 2 m/s. Reverse travel drives local wheel animation separately from the forward odometer. Do not use client distance or visual interpolation for competitive rewards.

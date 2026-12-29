@@ -1,3 +1,9 @@
+## Local programme progress
+
+[Assessment 02](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_02.md) records work across A through H. Roadmap order and owner acceptance remain unchanged.
+
+---
+
 # KGRide | Ride. Race. Hide. Chase.
 
 Phase 1 accepted. Phase 2 conditionally accepted with handling, camera, appearance and frame pacing debt. Phase 3 and only the Find Me portion of Phase 4.1 authorized, pending owner acceptance. Owner subsequently authorized the local KGRide 1.0 programme in PRODUCTION_PROGRAMME.md. Owner requested connectivity revisions 3.1 and 4.1.1 before rating gameplay. No change to phase order or acceptance.

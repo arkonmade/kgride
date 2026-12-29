@@ -1,3 +1,9 @@
+## Current state | Local review only
+
+Clearance afde15f, competitive modes 9afef63, local profiles and progression cb71c28, UI, support and review package 8f6c7c0. Eight packages touched. RC1 remains on hold. [Latest assessment](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_02.md) and [setup](LOCAL_REVIEW.md). Next priority is durable result persistence and recovery across crashes before hosted qualification.
+
+---
+
 ## Local review build | Protocol 3
 
 Quick trial entry, account UI, support and operator workflow, packaged host and recovery tools integrated. Fresh extracted install passed startup. Tests verified local profile saving and two race finishes. Private review only, pending release qualification.

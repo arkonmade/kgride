@@ -1,3 +1,11 @@
+## Protocol 3 local package
+
+Edge with software WebGL permitted, Windows i7-1255U. Measured 120 animation frame intervals after accelerating above 5 km/h in solo. Desktop 1100×740 p50/p95/p99 16.8/19.2/20.4 ms, touch viewport 390×844 16.6/19.0/20.9 ms. No claim of sustained phone performance. Eight sockets across four local rooms passed. Circuit simulations reached 162 gates using controls at 50 ms intervals. Bicycle 326.5 s, motorcycle 316.9 s, car 321.35 s at limited simulated speed.
+
+At eight clients per full room, 1K, 10K, 100K and 1M would require at least 125, 1,250, 12,500 and 125,000 rooms respectively. These are occupancy calculations only. A 32-room process cap implies at least 4, 40, 391 and 3,907 such processes even before CPU, database, bandwidth or redundancy allowances. No cluster or gateway has been tested or deployed.
+
+---
+
 ## Final combined run
 
 validate5 rcA4 at 948e48d passed including tile recovery, geography and KG 2. The bicycle travelled 983.57 m over six tiles in 100.268 s including stop detection, 5,904 frames at p95 16.8 ms. The 688caa0 comparison measured 983.45 m and p95 16.8 ms. No measurable change at this precision.

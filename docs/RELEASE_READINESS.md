@@ -1,3 +1,9 @@
+## Hold public release
+
+Use [update 02](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_02.md) for current gate status. The ZIP is a local review build only.
+
+---
+
 ## Current decision | Hold
 
 [Release update 01](reports/KGRIDE_1_0_RELEASE_CANDIDATE_UPDATE_01.md) supersedes the previous local assessment. Three vehicles and the road recovery work are locally playable. Production gates remain open.
