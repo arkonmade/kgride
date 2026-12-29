@@ -259,6 +259,16 @@ async function start() {
     camera,
     (a, b) => blocked(a, b) || cityLife.occupied(a, b),
     height,
+    (id) => {
+      const occupied = (u: number, v: number) =>
+        blocked(u, v) || cityLife.occupied(u, v);
+      if (id === "car") return !carContact(x, z, yaw, occupied);
+      const d = id === "moto" ? 0.39 : 0;
+      return (
+        !occupied(x, z) &&
+        !occupied(x - d * Math.sin(yaw), z - d * Math.cos(yaw))
+      );
+    },
   );
   let reverseTravel = 0;
   const dash = dashboard(camera);

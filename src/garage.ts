@@ -7,6 +7,7 @@ export function garage(
   camera: T.PerspectiveCamera,
   blocked: (x: number, z: number) => boolean,
   height: (x: number, z: number) => number,
+  canSwitch: (id: keyof typeof vehicles) => boolean,
 ) {
   let models:
     Record<keyof typeof vehicles, ReturnType<typeof exterior>> | undefined;
@@ -52,6 +53,11 @@ export function garage(
         "</small>";
       panel.querySelector("div")!.append(button);
       button.onclick = () => {
+        if (document.body.dataset.mode === "pause" && !canSwitch(key)) {
+          panel.querySelector("p")!.textContent =
+            "Too little room. Move to an open road before switching.";
+          return;
+        }
         id = key;
         refresh();
         panel.close();
