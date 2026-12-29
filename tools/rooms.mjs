@@ -1,3 +1,4 @@
+import { map as raceMap } from "./courses.mjs";
 import { Match } from "./match.mjs";
 import { build, preview } from "vite";
 import { WebSocket, WebSocketServer } from "ws";
@@ -5,13 +6,10 @@ import { randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import {
-  roomPort as port,
-  roomPath,
-  protocolVersion,
-} from "../src/protocol.ts";
+import { roomPort, roomPath, protocolVersion } from "../src/protocol.ts";
 import { createServer as probe } from "node:net";
 import { once } from "node:events";
+const port = process.argv.includes("--review") ? 4183 : roomPort;
 const local = Object.values(networkInterfaces())
   .flat()
   .filter(
@@ -56,8 +54,10 @@ for (const address of addresses) {
   }
   await new Promise((resolve) => test.close(resolve));
 }
-if (process.argv.includes("--build")) await build();
+const output = port === 4183 ? { build: { outDir: "data/review-dist" } } : {};
+if (process.argv.includes("--build")) await build(output);
 const app = await preview({
+  ...output,
   plugins: [
     {
       name: "room-health",
@@ -193,7 +193,7 @@ wss.on("connection", (ws) => {
         if (rooms.size >= 32) return ws.close(1008, "Server full");
         const group = new Map();
         group.public = online;
-        if (m[4] === "find") group.game = new Match(spawns, now);
+        if (!invite && m[4]) group.game = new Match(spawns, now, m[4]);
         group.ai = !group.game && !!m[3];
         rooms.set(key, group);
       }
@@ -227,6 +227,7 @@ wss.on("connection", (ws) => {
         JSON.stringify({
           id,
           protocol: protocolVersion,
+          courseMap: room.game?.track ? raceMap : undefined,
           resume,
           key,
           spawn,

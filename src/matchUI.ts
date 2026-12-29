@@ -1,3 +1,4 @@
+import { competitionText, routePicker } from "./raceUI";
 import { packet, rules, type Command, type View } from "./protocol";
 export function matchUI(send: (s: string) => void, invite: () => void) {
   const panel = document.createElement("dialog"),
@@ -21,6 +22,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
   const button = (id: string) =>
     panel.querySelector<HTMLButtonElement>("#" + id)!;
   const fire = (cmd: Command) => send(packet(cmd));
+  const picker = routePicker(panel, fire);
   button("ready").onclick = () => fire(["ready"]);
   button("begin").onclick = () => fire(["start"]);
   button("toLobby").onclick = () => fire(["lobby"]);
@@ -59,6 +61,8 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
   }
   function render(v: View, self: number, key: string) {
     view = v;
+    const alt = v.mode !== "find" ? competitionText(v, self) : undefined;
+    const min = v.mode === "trial" ? 1 : 2;
     const lobby = v.phase === "Lobby",
       result = ["Results", "Cancelled"].includes(v.phase);
     const me = v.members.find((m) => m.id === self)!,
@@ -71,9 +75,17 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
       hud.hidden = inset.hidden = lobby || result;
     if (hud.hidden) {
       if (!panel.open) panel.showModal();
-      const sig = JSON.stringify([v.phase, v.members, v.host, v.round]);
+      const sig = JSON.stringify([
+        v.phase,
+        v.members,
+        v.host,
+        v.round,
+        v.mode,
+        v.race,
+      ]);
       if (signature === sig) return;
       signature = sig;
+      picker.update(v, host);
       const same = v.members.every((m) => m.bike === me.bike);
       const winner = v.members.find((m) => m.id === v.captor);
       button("roomInfo").textContent =
@@ -106,6 +118,19 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
           : count < 2
             ? "Invite a friend."
             : "Everyone ready up. Host starts.");
+      if (alt) {
+        panel.querySelector("h2")!.textContent = lobby
+          ? alt.title
+          : alt.summary;
+        button("brief").textContent =
+          (lobby ? alt.brief : "Round over.") +
+          " " +
+          (!same
+            ? "Choose matching rides."
+            : count < min
+              ? "Invite a friend."
+              : "Ready up to start.");
+      }
       panel.querySelector("#participants")!.replaceChildren(
         ...v.members.map((m) => {
           const row = document.createElement("div");
@@ -119,7 +144,15 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
             m.bike +
             (result
               ? " · " +
-                (m.id === v.hider ? "Hider" : "Seeker") +
+                (alt
+                  ? v.race
+                    ? m.time === undefined
+                      ? "DNF"
+                      : (m.time / 1000).toFixed(2) + " s"
+                    : alt.role(m.id)
+                  : m.id === v.hider
+                    ? "Hider"
+                    : "Seeker") +
                 " · " +
                 m.metres +
                 " m · +" +
@@ -146,10 +179,13 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
           : "Ready";
       button("begin").hidden = !host;
       button("begin").disabled =
-        !same || count < 2 || !v.members.every((m) => m.online && m.ready);
+        !!v.race?.error ||
+        !same ||
+        count < min ||
+        !v.members.every((m) => m.online && m.ready);
       button("toLobby").hidden = !host || lobby;
       button("toFree").hidden = !host;
-      button("inviteMatch").hidden = !lobby;
+      button("inviteMatch").hidden = !lobby || v.mode === "trial";
       return;
     }
     panel.close();
@@ -159,9 +195,15 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     const role = hiding ? "hide" : "seek";
     if (hud.dataset.role !== role) hud.dataset.role = role;
     const title =
-      (hiding ? "HIDER" : "SEEKER") +
+      (alt ? alt.role(self).toUpperCase() : hiding ? "HIDER" : "SEEKER") +
       " · " +
-      v.phase +
+      (alt && search
+        ? v.race
+          ? "Race"
+          : "Chase"
+        : alt && v.phase === "Hiding"
+          ? "Head start"
+          : v.phase) +
       " " +
       Math.floor(seconds / 60) +
       ":" +
@@ -174,7 +216,13 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
     if (bar.hidden !== !v.progress) bar.hidden = !v.progress;
     const clue = v.clue,
       a = v.visible.find((row) => row[0] === self)!;
-    const stamp = [a[3], a[4], ...(clue || [])].join();
+    const stamp = [
+      a[3],
+      a[4],
+      ...(clue || []),
+      ...(alt?.target || []),
+      v.race?.gate,
+    ].join();
     if (stamp !== drawn) {
       drawn = stamp;
       const ctx = inset.getContext("2d")!;
@@ -191,6 +239,7 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         ctx.fillStyle = color;
         ctx.fill();
       };
+      if (alt?.target) dot(alt.target[0], alt.target[1], 7, "#c4fa69");
       if (clue) dot(clue[0], clue[1], clue[2] * unit, "#ffd347af");
       dot(a[3], a[4], 9, "#122a31");
       dot(a[3], a[4], 6, "white");
@@ -202,24 +251,27 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
         clue[2] +
         " m)"
       : "";
-    const detail = v.paused
-      ? "Waiting for reconnect"
-      : v.edge < 20
-        ? "Boundary · turn back"
-        : v.progress
-          ? "Capture " + Math.round(v.progress * 100) + "%"
-          : !search
-            ? hiding
-              ? "Hide before release"
-              : "Locked until search"
-            : (hiding ? "Stay clear" : "Move 1 m · hold within 5 m for 2s") +
-              hint +
-              " · clue in " +
-              Math.ceil(v.next / 1000) +
-              "s";
+    const detail = alt
+      ? alt.detail
+      : v.paused
+        ? "Waiting for reconnect"
+        : v.edge < 20
+          ? "Boundary · turn back"
+          : v.progress
+            ? "Capture " + Math.round(v.progress * 100) + "%"
+            : !search
+              ? hiding
+                ? "Hide before release"
+                : "Locked until search"
+              : (hiding ? "Stay clear" : "Move 1 m · hold within 5 m for 2s") +
+                hint +
+                " · clue in " +
+                Math.ceil(v.next / 1000) +
+                "s";
     if (message.textContent !== detail) message.textContent = detail;
   }
   return {
+    map: picker.set,
     close,
     render,
     get view() {
@@ -255,6 +307,27 @@ export function matchUI(send: (s: string) => void, invite: () => void) {
       c.lineWidth = 8;
       const r = rules.half;
       c.strokeRect(180 - x - r, 180 - z - r, 2 * r, 2 * r);
+      const race = view.race;
+      if (race) {
+        const pos = race.gate % race.gates.length;
+        const [a, b] = race.gates[pos],
+          dx = a - x,
+          dz = b - z,
+          k = Math.min(1, 145 / (Math.hypot(dx, dz) || 1));
+        if (view.mode !== "open") {
+          c.beginPath();
+          c.moveTo(180, 180);
+          for (const [u, v] of race.gates.slice(pos))
+            c.lineTo(180 + u - x, 180 + v - z);
+          c.strokeStyle = "#bdfa72";
+          c.lineWidth = 6;
+          c.stroke();
+        }
+        c.beginPath();
+        c.arc(180 + dx * k, 180 + dz * k, 11, 0, 7);
+        c.fillStyle = "#c4fa69";
+        c.fill();
+      }
       if (view.clue) {
         const [a, b, s] = view.clue,
           dx = a - x,

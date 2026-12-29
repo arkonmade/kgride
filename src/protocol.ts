@@ -1,6 +1,6 @@
 export const roomPort = 4182,
   roomPath = "/meet",
-  protocolVersion = 2;
+  protocolVersion = 3;
 export type Bike = "cycle" | "moto" | "car";
 export type Snapshot = [
   number,
@@ -14,7 +14,17 @@ export type Snapshot = [
 ];
 export type Phase =
   "Lobby" | "Countdown" | "Hiding" | "Searching" | "Results" | "Cancelled";
+export const modes = {
+  find: "Find Me",
+  chase: "The Chase",
+  fixed: "Fixed route",
+  open: "Free route",
+  circuit: "Circuit",
+  trial: "Time trial",
+} as const;
+export type Mode = keyof typeof modes;
 export type Command =
+  | ["course", number, number]
   | ["ready" | "start" | "lobby" | "free" | "leave"]
   | ["drive", number, number, number, number]
   | ["bike", Bike];
@@ -26,8 +36,20 @@ export type Member = {
   online: boolean;
   points: number;
   metres: number;
+  time?: number;
+  gate?: number;
 };
 export type View = {
+  mode: Mode;
+  race?: {
+    a: number;
+    b: number;
+    gate: number;
+    gates: number[][];
+    laps: number;
+    metres: number;
+    error?: string;
+  };
   phase: Phase;
   round: string;
   host: number;
@@ -52,6 +74,11 @@ export function command(m: unknown): m is Command {
   if (!Array.isArray(m)) return false;
   if (m.length === 1)
     return ["ready", "start", "lobby", "free", "leave"].includes(m[0]);
+  if (m[0] === "course")
+    return (
+      m.length === 3 &&
+      m.slice(1).every((n) => Number.isSafeInteger(n) && n >= 0 && n < 10000)
+    );
   if (m[0] === "bike") return m.length === 2 && bike(m[1]);
   return (
     m[0] === "drive" &&
@@ -96,7 +123,7 @@ export function entry(m: unknown): m is Entry {
   return (
     typeof option === "string" &&
     (key === ""
-      ? option === "find"
+      ? Object.hasOwn(modes, option)
       : /^[A-F0-9]{18}$/.test(key) && /^[a-f0-9-]{36}$/.test(option))
   );
 }
@@ -122,6 +149,7 @@ export function validView(v: View, id: number) {
       "Results",
       "Cancelled",
     ].includes(v.phase) &&
+    Object.hasOwn(modes, v.mode) &&
     [
       v.remaining,
       v.progress,

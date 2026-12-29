@@ -3,8 +3,9 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open() {
-  const s = new WS("ws://127.0.0.1:4182/meet", {
-    origin: "http://127.0.0.1:4182",
+  const port = process.argv.includes("--review") ? 4183 : 4182;
+  const s = new WS("ws://127.0.0.1:" + port + "/meet", {
+    origin: "http://127.0.0.1:" + port,
   });
   await once(s, "open");
   s.sendJSON = (m) => s.send(JSON.stringify(m));

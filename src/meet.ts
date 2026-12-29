@@ -1,8 +1,14 @@
-import { roomPort, roomPath, protocolVersion } from "./protocol";
+import {
+  modes,
+  roomPort as defaultPort,
+  roomPath,
+  protocolVersion,
+} from "./protocol";
 import { matchUI } from "./matchUI";
 import * as T from "three";
 import { exterior } from "./exterior";
 import { vehicles } from "./vehicles";
+const roomPort = location.port === "4183" ? 4183 : defaultPort;
 type Id = keyof typeof vehicles;
 import { joinRequest, validView, type Snapshot } from "./protocol";
 export function meet(
@@ -20,7 +26,22 @@ export function meet(
   panel.innerHTML = `<form><small>KGRIDE / KG 2 AVENUE</small><h2>${joining ? "Join Room" : online ? "Play Online" : "Create Private Room"}</h2>
  <label>Nickname<input id="alias" required maxlength="14" value="Rider"></label>
  <label>Ride<select id="rideChoice"><option value="cycle">Bicycle</option><option value="moto">Motorcycle</option><option value="car">Hatchback</option></select></label>
- ${joining ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>' : online ? "<p>Join the local public session. Traffic is off.</p>" : '<label>Mode<select id="modeChoice"><option value="free">Free Roam</option><option value="find">Find Me</option></select></label><label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>'}
+ ${
+   joining
+     ? '<label>Room code or invitation<input id="code" required autocomplete="off"></label>'
+     : online
+       ? "<p>Join the local public session. Traffic is off.</p>"
+       : `<label>Mode<select id="modeChoice"><option value="free">Free Roam</option>${Object.entries(
+           modes,
+         )
+           .map(
+             ([key, label]) =>
+               '<option value="' + key + '">' + label + "</option>",
+           )
+           .join(
+             "",
+           )}</select></label><label><input type="checkbox" id="traffic"> Enable AI traffic for everyone</label>`
+ }
  <p role="alert" id="notice"></p><button id="connect">${joining ? "Join Room" : online ? "Play Online" : "Create room"}</button><a href="/">Back to game</a></form>`;
   const bar = document.createElement("div");
   bar.id = "online";
@@ -77,7 +98,17 @@ export function meet(
       label = document.createElement("div");
     label.className = "guest";
     label.textContent =
-      (game.view ? (s[0] === game.view.hider ? "Hider / " : "Seeker / ") : "") +
+      (game.view
+        ? game.view.race
+          ? "Racer / "
+          : game.view.mode === "chase"
+            ? s[0] === game.view.hider
+              ? "Runner / "
+              : "Pursuer / "
+            : s[0] === game.view.hider
+              ? "Hider / "
+              : "Seeker / "
+        : "") +
       s[1] +
       " #" +
       s[0];
@@ -107,7 +138,7 @@ export function meet(
   const mode = panel.querySelector<HTMLSelectElement>("#modeChoice");
   if (mode)
     mode.onchange = () => {
-      el("traffic").parentElement!.hidden = mode.value === "find";
+      el("traffic").parentElement!.hidden = mode.value !== "free";
     };
   const game = matchUI(
     (s) => {
@@ -215,7 +246,10 @@ export function meet(
           user.value.trim(),
           choice.value,
           !!panel.querySelector<HTMLInputElement>("#traffic")?.checked,
-          resume || (!activeKey && mode?.value === "find" ? "find" : undefined),
+          resume ||
+            (!activeKey && mode && mode.value !== "free"
+              ? mode.value
+              : undefined),
         ),
       );
     ws.onmessage = (e) => {
@@ -272,6 +306,7 @@ export function meet(
           return fail(
             "Protocol incompatibility. Refresh both devices and restart the game host.",
           );
+        if (data.courseMap) game.map(data.courseMap);
         self = data.id;
         resume = data.resume || "";
         activeKey = data.key;
@@ -533,7 +568,10 @@ export function meet(
           pitch,
         });
         const point = new T.Vector3(p.x, y + 2.12, p.z).project(camera);
+        p.model.root.visible =
+          !game.view?.race || Math.hypot(x - p.x, z - p.z) > 3.6;
         p.label.hidden =
+          !p.model.root.visible ||
           Math.abs(point.x) > 1 ||
           Math.abs(point.y) > 1 ||
           Math.abs(point.z) > 1;
